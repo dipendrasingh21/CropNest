@@ -15,6 +15,12 @@ enum UserRole {
   FPO
   ADMIN
   SUPER_ADMIN
+  OPERATIONS_MANAGER
+  LOGISTICS_LEAD
+  FINANCE_ANALYST
+  VERIFICATION_OFFICER
+  COLD_CHAIN_MONITOR
+  SUPPORT_ADMIN
 }
 enum UserStatus {
   ACTIVE
@@ -22,10 +28,81 @@ enum UserStatus {
   SUSPENDED
   PENDING
   PERMANENTLY_BANNED
+  MONITORED
+  FEATURE_RESTRICTED
 }
 enum VerificationStatus {
+  UNVERIFIED
   PENDING
+  IN_REVIEW
+  NEEDS_RESUBMISSION
   VERIFIED
+  REJECTED
+  EXPIRED
+}
+enum EnforcementTier {
+  NONE
+  SOFT_WARNING
+  FEATURE_RESTRICTION
+  TEMPORARY_SUSPENSION
+  PERMANENT_BAN
+}
+enum AdminPermission {
+  FULL_CONTROL
+  USER_MANAGEMENT
+  DATA_REQUEST_MANAGEMENT
+  COMMISSION_CONFIG
+  ROLE_ASSIGNMENT
+  DISPUTE_MANAGEMENT
+  ORDER_HANDOFF
+  TRANSPORT_MANAGEMENT
+  ESCROW_MANAGEMENT
+  PAYOUT_APPROVAL
+  MARKET_PRICE_SYNC
+  VERIFICATION_REVIEW
+  IOT_MONITORING
+  TICKET_MANAGEMENT
+  AUDIT_LOG_VIEW
+  CONFIGURATION
+}
+enum ConsentType {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+  MARKETING_COMMUNICATIONS
+  DATA_PROCESSING
+}
+enum EscrowStatus {
+  HELD
+  PARTIALLY_RELEASED
+  RELEASED
+  FROZEN
+  DISPUTED
+}
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  PROCESSING
+  READY_FOR_PSP
+  COMPLETED
+  FAILED
+  FROZEN
+}
+enum EPODStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  DISPUTED
+}
+enum DataRequestType {
+  ACCESS
+  CORRECTION
+  ERASURE
+}
+enum DataRequestStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  FULFILLED
   REJECTED
 }
 enum FPOMembershipStatus {
@@ -242,9 +319,10 @@ model User {
   role UserRole
   status UserStatus @default(ACTIVE)
   suspensionEndDate DateTime?
+  monitoringEndsAt DateTime?
   suspensionReason String?
   appealText String?
-  verificationStatus VerificationStatus @default(PENDING)
+  verificationStatus VerificationStatus @default(UNVERIFIED)
   avatarUrl String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -277,6 +355,14 @@ model User {
   refreshSessions RefreshSession[]
   notificationPreferences NotificationPreference[]
   cart Cart?
+  roleAssignments UserRoleAssignment[]
+  activeRoleSession ActiveRoleSession?
+  adminPermissions AdminPermissionAssignment[]
+  mfa UserMFA?
+  enforcementActions EnforcementAction[]
+  verificationRequests VerificationRequest[]
+  consentRecords ConsentRecord[]
+  dataRequests DataRequest[]
   @@index([role])
   @@index([status])
   @@index([verificationStatus])
@@ -632,6 +718,7 @@ model StorageBooking {
   serviceCost Decimal @default(0) @db.Decimal(14, 2)
   transportCost Decimal @default(0) @db.Decimal(14, 2)
   totalCost Decimal @default(0) @db.Decimal(14, 2)
+  cancellationFee Decimal @default(0) @db.Decimal(14, 2)
   notes String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -791,6 +878,10 @@ model Order {
   payments Payment[]
   transports TransportBooking[]
   disputes Dispute[]
+  escrowAccount EscrowAccount?
+  payoutMilestones PayoutMilestone[]
+  dispatchPass DispatchPass?
+  electronicPOD ElectronicPOD?
   @@index([buyerId])
   @@index([farmerId])
   @@index([status])
@@ -820,6 +911,7 @@ model Payment {
   amount Decimal @db.Decimal(14, 2)
   status PaymentStatus @default(PENDING)
   provider String?
+  providerOrderId String? @unique
   providerPaymentId String?
   currency String @default("INR")
   metadata Json?
@@ -897,6 +989,8 @@ model TransportBooking {
   quantityKg Decimal @db.Decimal(14, 3)
   status TransportStatus @default(PENDING)
   price Decimal @default(0) @db.Decimal(14, 2)
+  platformFee Decimal @default(0) @db.Decimal(14, 2)
+  cancellationFee Decimal @default(0) @db.Decimal(14, 2)
   pickupAt DateTime?
   deliveredAt DateTime?
   proofOfDeliveryUrl String?
@@ -916,7 +1010,7 @@ model TransportBooking {
   proofOfDeliveryTimestamp DateTime?
   proofOfDeliveryLatitude Decimal? @db.Decimal(10, 8)
   proofOfDeliveryLongitude Decimal? @db.Decimal(11, 8)
-  routeId String?
+  routeId String? @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   transporter Transporter? @relation(fields: [transporterId], references: [id])
@@ -933,11 +1027,10 @@ model TransportBooking {
 
 model TransportRoute {
   id String @id @default(cuid())
-  transportBookingId String @unique
   points TransportRoutePoint[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  transportBooking TransportBooking @relation(fields: [transportBookingId], references: [id])
+  transportBooking TransportBooking?
 }
 
 model TransportRoutePoint {
@@ -962,6 +1055,7 @@ model SensorDevice {
   name String
   deviceType String
   isActive Boolean @default(true)
+  doorOpenSince DateTime?
   lastSeenAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1227,6 +1321,8 @@ model AuditLog {
 model RefreshSession {
   id String @id @default(cuid())
   userId String
+  role UserRole?
+  scopeKey String @default("GLOBAL")
   tokenHash String @unique
   expiresAt DateTime
   revokedAt DateTime?
@@ -1240,4 +1336,334 @@ model RefreshSession {
   @@index([userId])
   @@index([expiresAt])
   @@index([revokedAt])
+}
+
+// Multi-Role & Identity Management
+model UserRoleAssignment {
+  id String @id @default(cuid())
+  userId String
+  role UserRole
+  scopeKey String @default("GLOBAL")
+  isActive Boolean @default(true)
+  isPrimary Boolean @default(false)
+  assignedAt DateTime @default(now())
+  expiresAt DateTime?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, role, scopeKey])
+  @@index([userId])
+  @@index([role])
+}
+
+model ActiveRoleSession {
+  id String @id @default(cuid())
+  userId String
+  activeRole UserRole
+  scopeKey String @default("GLOBAL")
+  switchedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId])
+}
+
+// Admin Permissions
+model AdminPermissionAssignment {
+  id String @id @default(cuid())
+  userId String
+  permission AdminPermission
+  grantedAt DateTime @default(now())
+  grantedBy String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, permission])
+  @@index([userId])
+  @@index([permission])
+}
+
+// MFA (Two-Factor Authentication)
+model UserMFA {
+  id String @id @default(cuid())
+  userId String @unique
+  secret String
+  backupCodes String[]
+  isEnabled Boolean @default(false)
+  verifiedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+// Enforcement & Blacklist
+model EnforcementAction {
+  id String @id @default(cuid())
+  userId String
+  tier EnforcementTier
+  reason String
+  actionDetails Json?
+  appliedBy String
+  appliedAt DateTime @default(now())
+  expiresAt DateTime?
+  isActive Boolean @default(true)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([tier])
+  @@index([isActive])
+}
+
+model Blacklist {
+  id String @id @default(cuid())
+  entityType String // PHONE, PAN, GST, VEHICLE_RC, EMAIL
+  entityValue String
+  reason String
+  addedBy String
+  addedAt DateTime @default(now())
+  expiresAt DateTime?
+  isActive Boolean @default(true)
+  @@unique([entityType, entityValue])
+  @@index([entityType])
+  @@index([isActive])
+}
+
+// Verification Lifecycle
+model VerificationRequest {
+  id String @id @default(cuid())
+  userId String
+  documentType String
+  status VerificationStatus @default(PENDING)
+  submittedAt DateTime @default(now())
+  reviewedAt DateTime?
+  reviewedBy String?
+  reviewNotes String?
+  expiresAt DateTime?
+  manualOverride Boolean @default(false)
+  overrideReason String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([status])
+  @@index([expiresAt])
+}
+
+// Escrow & Payout Splitting
+model EscrowAccount {
+  id String @id @default(cuid())
+  orderId String @unique
+  totalAmount Decimal @db.Decimal(14, 2)
+  heldAmount Decimal @db.Decimal(14, 2)
+  releasedAmount Decimal @default(0) @db.Decimal(14, 2)
+  status EscrowStatus @default(HELD)
+  holdReceiptNumber String?
+  holdIssuedAt DateTime?
+  fullyReleasedAt DateTime?
+  frozenAt DateTime?
+  freezeReason String?
+  disputedAt DateTime?
+  disputeReason String?
+  order Order @relation(fields: [orderId], references: [id])
+  payoutSplits PayoutSplit[]
+  @@index([orderId])
+  @@index([status])
+}
+
+model PayoutSplit {
+  id String @id @default(cuid())
+  escrowAccountId String
+  recipientType String // FARMER, FPO, TRANSPORTER, STORAGE_OWNER, PLATFORM
+  recipientId String?
+  amount Decimal @db.Decimal(14, 2)
+  status PayoutStatus @default(PENDING)
+  scheduledFor DateTime
+  processedAt DateTime?
+  transactionReference String?
+  escrowAccount EscrowAccount @relation(fields: [escrowAccountId], references: [id], onDelete: Cascade)
+  @@index([escrowAccountId])
+  @@index([recipientType])
+  @@index([status])
+  @@index([scheduledFor])
+}
+
+model PayoutMilestone {
+  id String @id @default(cuid())
+  orderId String
+  milestoneType String // DISPATCH, EPOD, DELIVERY
+  percentage Decimal @db.Decimal(5, 2)
+  achievedAt DateTime?
+  otp String?
+  otpVerifiedAt DateTime?
+  qrCode String?
+  qrScannedAt DateTime?
+  order Order @relation(fields: [orderId], references: [id])
+  @@unique([orderId, milestoneType])
+  @@index([orderId])
+}
+
+// Chain-of-Custody & ePOD
+model DispatchPass {
+  id String @id @default(cuid())
+  orderId String
+  qrCode String @unique
+  otp String
+  grossWeightKg Decimal @db.Decimal(14, 3)
+  tareWeightKg Decimal @db.Decimal(14, 3)
+  netWeightKg Decimal @db.Decimal(14, 3)
+  moisturePercentage Decimal?
+  dispatchedAt DateTime
+  dispatchedBy String
+  locationLat Decimal @db.Decimal(10, 8)
+  locationLng Decimal @db.Decimal(11, 8)
+  imageUrl String?
+  weighSlipUrl String?
+  order Order @relation(fields: [orderId], references: [id])
+  @@unique([orderId])
+  @@index([qrCode])
+}
+
+model ElectronicPOD {
+  id String @id @default(cuid())
+  orderId String
+  transportId String
+  buyerConfirmationMethod String // QR, OTP
+  buyerConfirmationCode String?
+  confirmedAt DateTime?
+  confirmedBy String
+  destinationGrossWeightKg Decimal @db.Decimal(14, 3)
+  destinationTareWeightKg Decimal @db.Decimal(14, 3)
+  destinationNetWeightKg Decimal @db.Decimal(14, 3)
+  destinationMoisturePercentage Decimal?
+  weightVarianceKg Decimal @db.Decimal(14, 3)
+  locationLat Decimal @db.Decimal(10, 8)
+  locationLng Decimal @db.Decimal(11, 8)
+  imageUrl String?
+  weighSlipUrl String?
+  status EPODStatus @default(PENDING)
+  disputeRaised Boolean @default(false)
+  disputeRaisedAt DateTime?
+  disputeReason String?
+  order Order @relation(fields: [orderId], references: [id])
+  @@unique([orderId])
+  @@index([transportId])
+  @@index([status])
+}
+
+// SaaS Configuration
+model FeeSchedule {
+  id String @id @default(cuid())
+  feeType String // CANCELLATION, CONVENIENCE, SERVICE
+  name String
+  description String?
+  rateType String // PERCENTAGE, FIXED, TIERED
+  rateValue Decimal @db.Decimal(10, 2)
+  minAmount Decimal? @db.Decimal(12, 2)
+  maxAmount Decimal? @db.Decimal(12, 2)
+  conditions Json?
+  isActive Boolean @default(true)
+  effectiveFrom DateTime @default(now())
+  effectiveUntil DateTime?
+  @@index([feeType])
+  @@index([isActive])
+  @@index([effectiveFrom, effectiveUntil])
+}
+
+model FPODiscountTier {
+  id String @id @default(cuid())
+  minVolumeKg Decimal @db.Decimal(14, 3)
+  maxVolumeKg Decimal @db.Decimal(14, 3)
+  discountPercentage Decimal @db.Decimal(5, 2)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([isActive])
+}
+
+model CommoditySafeBand {
+  id String @id @default(cuid())
+  commodityKey String @unique
+  temperatureMin Decimal @db.Decimal(8, 2)
+  temperatureMax Decimal @db.Decimal(8, 2)
+  humidityMin Decimal @db.Decimal(8, 2)
+  humidityMax Decimal @db.Decimal(8, 2)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([isActive])
+}
+
+model OperationsHandoff {
+  id String @id @default(cuid())
+  enforcementActionId String @unique
+  affectedUserId String
+  reason String
+  activeTripIds String[]
+  activeBookingIds String[]
+  status String @default("OPEN")
+  createdAt DateTime @default(now())
+  resolvedAt DateTime?
+  @@index([affectedUserId, status])
+  @@index([status, createdAt])
+}
+
+// DPDP Act 2023 Compliance
+model TermsVersion {
+  id String @id @default(cuid())
+  version String @unique
+  type ConsentType
+  contentUrl String
+  effectiveFrom DateTime @default(now())
+  isActive Boolean @default(true)
+  consentRecords ConsentRecord[]
+  @@unique([type, version])
+  @@index([type])
+  @@index([isActive])
+}
+
+model ConsentRecord {
+  id String @id @default(cuid())
+  userId String
+  termsVersionId String
+  consentType ConsentType
+  acceptedAt DateTime
+  ipAddress String
+  deviceMetadata Json
+  isCurrent Boolean @default(true)
+  withdrawnAt DateTime?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  termsVersion TermsVersion @relation(fields: [termsVersionId], references: [id])
+  @@unique([userId, termsVersionId, consentType])
+  @@index([userId])
+  @@index([termsVersionId])
+  @@index([isCurrent])
+}
+
+model DataRequest {
+  id String @id @default(cuid())
+  userId String
+  requestType DataRequestType
+  status DataRequestStatus @default(PENDING)
+  details Json?
+  requestedAt DateTime @default(now())
+  processedAt DateTime?
+  processedBy String?
+  processingNotes String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([status])
+  @@index([requestedAt])
+}
+
+// Enhanced Audit Log (Immutable)
+model ImmutableAuditLog {
+  id String @id @default(cuid())
+  actorId String
+  actorRole UserRole
+  action String
+  entity String
+  entityId String?
+  oldValues Json?
+  newValues Json?
+  reason String?
+  ipAddress String
+  userAgent String?
+  timestamp DateTime @default(now())
+  hash String // SHA-256 of record for tamper evidence
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@index([timestamp])
+  @@index([hash])
 }

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { featureRestrictionMiddleware } from "../../middleware/feature-restriction.middleware";
 import { validateBody } from "../../middleware/validation.middleware";
 import {
   marketplaceListingCreateSchema,
@@ -37,6 +38,7 @@ farmerMarketplaceRouter.use(authMiddleware, requireRole("FARMER"));
 farmerMarketplaceRouter.get("/listings", listMyListingsController);
 farmerMarketplaceRouter.post(
   "/listings",
+  featureRestrictionMiddleware,
   validateBody(marketplaceListingCreateSchema),
   createListingController,
 );

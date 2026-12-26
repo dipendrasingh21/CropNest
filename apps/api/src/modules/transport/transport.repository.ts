@@ -81,10 +81,15 @@ export const transportRepository = {
       include: transportInclude,
     });
   },
-  updateStatus(id: string, status: TransportStatus) {
+  updateStatus(
+    id: string,
+    status: TransportStatus,
+    extraData: Prisma.TransportBookingUpdateInput = {},
+  ) {
     return prisma.transportBooking.update({
       where: { id },
       data: {
+        ...extraData,
         status,
         ...(status === "PICKED_UP" ? { pickupAt: new Date() } : {}),
         ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}),
@@ -110,10 +115,15 @@ export const transportRepository = {
     return prisma.transportBooking.findUnique({ where: { id }, include: transportInclude });
   },
 
-  updateAdminStatus(id: string, status: TransportStatus) {
+  updateAdminStatus(
+    id: string,
+    status: TransportStatus,
+    extraData: Prisma.TransportBookingUpdateInput = {},
+  ) {
     return prisma.transportBooking.update({
       where: { id },
       data: {
+        ...extraData,
         status,
         ...(status === "PICKED_UP" ? { pickupAt: new Date() } : {}),
         ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}),

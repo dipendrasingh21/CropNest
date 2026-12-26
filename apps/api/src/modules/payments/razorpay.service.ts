@@ -2,8 +2,9 @@ import Razorpay from "razorpay";
 import crypto from "crypto";
 import { AppError } from "../../common/errors";
 import { prisma } from "../../lib/prisma";
+import { env } from "../../config/env";
 import { paymentRepository } from "./payment.repository";
-import { PaymentStatus, PaymentType } from "@prisma/client";
+import { PaymentStatus } from "@prisma/client";
 
 /**
  * Razorpay Payment Service
@@ -54,10 +55,17 @@ function getRazorpayInstance(): Razorpay {
 export async function createRazorpayOrder(
   input: CreateRazorpayOrderRequest,
 ): Promise<{ orderId: string; amount: number; currency: string; keyId: string }> {
+  const amountPaise = Math.round(input.amount * 100);
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+    throw new AppError("Payment amount must be a positive INR amount", {
+      code: "PAYMENT_AMOUNT_INVALID",
+      statusCode: 422,
+    });
+  }
   const razorpay = getRazorpayInstance();
 
   const options = {
-    amount: input.amount * 100, // Razorpay expects amount in paise
+    amount: amountPaise,
     currency: input.currency || "INR",
     receipt: input.receipt,
     notes: input.notes,
@@ -68,7 +76,7 @@ export async function createRazorpayOrder(
 
     return {
       orderId: order.id,
-      amount: order.amount / 100,
+      amount: Number(order.amount) / 100,
       currency: order.currency,
       keyId: process.env.RAZORPAY_KEY_ID!,
     };
@@ -79,6 +87,40 @@ export async function createRazorpayOrder(
       statusCode: 500,
     });
   }
+}
+
+export async function createRazorpayOrderForPayment(
+  userId: string,
+  paymentId: string,
+): Promise<{ orderId: string; amount: number; currency: string; keyId: string }> {
+  const payment = await paymentRepository.findBuyerPayment(userId, paymentId);
+  if (!payment) {
+    throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+  }
+  if (payment.status !== "PENDING" || payment.providerOrderId) {
+    throw new AppError("Payment already has an active provider order", {
+      code: "PAYMENT_PROVIDER_ORDER_EXISTS",
+      statusCode: 409,
+    });
+  }
+
+  const order = await createRazorpayOrder({
+    amount: payment.amount.toNumber(),
+    currency: payment.currency,
+    receipt: payment.paymentNumber,
+    notes: { paymentId, userId },
+  });
+  const stored = await prisma.payment.updateMany({
+    where: { id: paymentId, userId, status: "PENDING", providerOrderId: null },
+    data: { provider: "RAZORPAY", providerOrderId: order.orderId },
+  });
+  if (stored.count !== 1) {
+    throw new AppError("Payment state changed while creating provider order", {
+      code: "PAYMENT_STATE_CONFLICT",
+      statusCode: 409,
+    });
+  }
+  return order;
 }
 
 /**
@@ -103,7 +145,9 @@ export function verifyRazorpaySignature(
     .update(`${razorpayOrderId}|${razorpayPaymentId}`)
     .digest("hex");
 
-  return generatedSignature === razorpaySignature;
+  const generated = Buffer.from(generatedSignature, "hex");
+  const supplied = Buffer.from(razorpaySignature, "hex");
+  return generated.length === supplied.length && crypto.timingSafeEqual(generated, supplied);
 }
 
 /**
@@ -114,6 +158,7 @@ export async function processRazorpayPaymentSuccess(
   paymentId: string,
   razorpayPaymentId: string,
   razorpayOrderId: string,
+  providerDetails: { amountPaise: number; currency: string },
 ): Promise<void> {
   const payment = await paymentRepository.findPaymentById(paymentId);
 
@@ -121,6 +166,25 @@ export async function processRazorpayPaymentSuccess(
     throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
   }
 
+  if (
+    payment.userId !== userId ||
+    !payment.providerOrderId ||
+    payment.providerOrderId !== razorpayOrderId ||
+    providerDetails.amountPaise !== Math.round(payment.amount.toNumber() * 100) ||
+    providerDetails.currency !== payment.currency
+  ) {
+    throw new AppError("Payment does not match the authenticated order", {
+      code: "PAYMENT_ORDER_MISMATCH",
+      statusCode: 403,
+    });
+  }
+
+  if (
+    payment.status === "SUCCESS" &&
+    payment.providerPaymentId === razorpayPaymentId
+  ) {
+    return;
+  }
   if (payment.status !== "PENDING") {
     throw new AppError("Payment already processed", {
       code: "PAYMENT_ALREADY_PROCESSED",
@@ -128,26 +192,43 @@ export async function processRazorpayPaymentSuccess(
     });
   }
 
-  // Update payment with Razorpay details
-  await prisma.payment.update({
-    where: { id: paymentId },
-    data: {
-      providerPaymentId: razorpayPaymentId,
-      metadata: {
-        razorpayOrderId,
-        razorpayPaymentId,
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.payment.updateMany({
+      where: { id: paymentId, userId, status: "PENDING", providerOrderId: razorpayOrderId },
+      data: {
+        providerPaymentId: razorpayPaymentId,
+        metadata: { razorpayOrderId, razorpayPaymentId },
+        status: PaymentStatus.SUCCESS,
       },
-      status: PaymentStatus.PROCESSING,
-    },
-  });
-
-  // Update order status
-  if (payment.orderId) {
-    await prisma.order.update({
-      where: { id: payment.orderId },
-      data: { status: "CONFIRMED" },
     });
-  }
+    if (updated.count !== 1) {
+      throw new AppError("Payment state changed before capture could be recorded", {
+        code: "PAYMENT_STATE_CONFLICT",
+        statusCode: 409,
+      });
+    }
+
+    if (payment.orderId) {
+      const order = await tx.order.update({
+        where: { id: payment.orderId },
+        data: { status: "CONFIRMED" },
+      });
+      if (env.escrowLedgerMode === "internal") {
+        await tx.escrowAccount.upsert({
+          where: { orderId: order.id },
+          create: {
+            orderId: order.id,
+            totalAmount: order.totalAmount,
+            heldAmount: order.totalAmount,
+            holdReceiptNumber: `HOLD-${payment.paymentNumber}`,
+            holdIssuedAt: new Date(),
+            status: "HELD",
+          },
+          update: {},
+        });
+      }
+    }
+  });
 }
 
 /**
@@ -164,6 +245,12 @@ export async function processRazorpayPaymentFailure(
 
   if (!payment) {
     throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+  }
+  if (!payment.providerOrderId || payment.providerOrderId !== razorpayOrderId) {
+    throw new AppError("Payment does not match the provider order", {
+      code: "PAYMENT_ORDER_MISMATCH",
+      statusCode: 409,
+    });
   }
 
   if (payment.status !== "PENDING") {
@@ -193,10 +280,11 @@ export async function processRazorpayPaymentFailure(
  * Create refund
  */
 export async function createRefund(
+  userId: string,
   paymentId: string,
   input: RefundRequest,
 ): Promise<{ refundId: string; amount: number; status: string }> {
-  const payment = await paymentRepository.findPaymentById(paymentId);
+  const payment = await paymentRepository.findBuyerPayment(userId, paymentId);
 
   if (!payment) {
     throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
@@ -205,6 +293,26 @@ export async function createRefund(
   if (payment.status !== "SUCCESS") {
     throw new AppError("Payment must be successful to refund", {
       code: "PAYMENT_NOT_ELIGIBLE_FOR_REFUND",
+      statusCode: 409,
+    });
+  }
+  if (
+    input.amount !== undefined &&
+    (!Number.isFinite(input.amount) ||
+      input.amount <= 0 ||
+      Math.round(input.amount * 100) > Math.round(payment.amount.toNumber() * 100))
+  ) {
+    throw new AppError("Refund amount must be positive and no greater than the payment", {
+      code: "REFUND_AMOUNT_INVALID",
+      statusCode: 422,
+    });
+  }
+  const escrow = payment.orderId
+    ? await prisma.escrowAccount.findUnique({ where: { orderId: payment.orderId } })
+    : null;
+  if (escrow && escrow.status !== "RELEASED") {
+    throw new AppError("Funds are held or frozen in escrow and cannot be refunded yet", {
+      code: "ESCROW_HOLD_ACTIVE",
       statusCode: 409,
     });
   }
@@ -219,7 +327,7 @@ export async function createRefund(
   const razorpay = getRazorpayInstance();
 
   const options = {
-    amount: input.amount ? input.amount * 100 : undefined, // Convert to paise
+    amount: input.amount ? Math.round(input.amount * 100) : undefined,
     notes: input.notes,
   };
 
@@ -227,7 +335,7 @@ export async function createRefund(
     const refund = await razorpay.payments.refund(payment.providerPaymentId, options);
 
     // Update payment status
-    if (refund.amount === payment.amount * 100) {
+    if (refund.amount !== undefined && refund.amount === Math.round(payment.amount.toNumber() * 100)) {
       await prisma.payment.update({
         where: { id: paymentId },
         data: { status: PaymentStatus.REFUNDED },
@@ -241,7 +349,7 @@ export async function createRefund(
 
     return {
       refundId: refund.id,
-      amount: refund.amount / 100,
+      amount: (refund.amount ?? 0) / 100,
       status: refund.status,
     };
   } catch (error) {
@@ -273,13 +381,13 @@ export async function getRazorpayPaymentDetails(razorpayPaymentId: string): Prom
 /**
  * Retry failed payment
  */
-export async function retryPayment(paymentId: string): Promise<{
+export async function retryPayment(userId: string, paymentId: string): Promise<{
   orderId: string;
   amount: number;
   currency: string;
   keyId: string;
 }> {
-  const payment = await paymentRepository.findPaymentById(paymentId);
+  const payment = await paymentRepository.findBuyerPayment(userId, paymentId);
 
   if (!payment) {
     throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
@@ -293,25 +401,45 @@ export async function retryPayment(paymentId: string): Promise<{
   }
 
   // Reset payment to pending
-  await prisma.payment.update({
-    where: { id: paymentId },
+  const reset = await prisma.payment.updateMany({
+    where: { id: paymentId, userId, status: "FAILED" },
     data: {
       status: PaymentStatus.PENDING,
+      providerOrderId: null,
       providerPaymentId: null,
       metadata: {},
     },
   });
+  if (reset.count !== 1) {
+    throw new AppError("Payment state changed and cannot be retried", {
+      code: "PAYMENT_STATE_CONFLICT",
+      statusCode: 409,
+    });
+  }
 
   // Create new Razorpay order
-  return createRazorpayOrder({
+  const order = await createRazorpayOrder({
     amount: payment.amount.toNumber(),
     currency: payment.currency,
     receipt: payment.paymentNumber,
+    notes: { paymentId, userId },
   });
+  const stored = await prisma.payment.updateMany({
+    where: { id: paymentId, userId, status: "PENDING", providerOrderId: null },
+    data: { provider: "RAZORPAY", providerOrderId: order.orderId },
+  });
+  if (stored.count !== 1) {
+    throw new AppError("Payment state changed while creating retry order", {
+      code: "PAYMENT_STATE_CONFLICT",
+      statusCode: 409,
+    });
+  }
+  return order;
 }
 
 export const razorpayService = {
   createRazorpayOrder,
+  createRazorpayOrderForPayment,
   verifyRazorpaySignature,
   processRazorpayPaymentSuccess,
   processRazorpayPaymentFailure,

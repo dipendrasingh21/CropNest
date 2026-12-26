@@ -31,6 +31,9 @@ jest.mock("../src/lib/prisma", () => {
         create: jest.fn(),
         findMany: jest.fn(),
       },
+      feeSchedule: { findFirst: jest.fn().mockResolvedValue(null) },
+      fPOMembership: { findFirst: jest.fn().mockResolvedValue(null) },
+      fPODiscountTier: { findMany: jest.fn().mockResolvedValue([]) },
       notification: {
         create: jest.fn(),
         findFirst: jest.fn(),
@@ -138,6 +141,9 @@ function makeBooking(
     expectedEndDate: overrides.expectedEndDate ?? daysFromNow(31),
     status: overrides.status ?? "PENDING",
     storageCost: new Prisma.Decimal(0),
+    serviceCost: new Prisma.Decimal(0),
+    transportCost: new Prisma.Decimal(0),
+    cancellationFee: new Prisma.Decimal(0),
     totalCost: new Prisma.Decimal(0),
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -1045,9 +1051,11 @@ describe("LIFECYCLE - happy path and transitions", () => {
 
     const result = await bookingService.cancelBookingForFarmer(FARMER_A, BOOKING_A);
 
-    expect(bookingRepository.updateBookingStatus).toHaveBeenCalledWith(BOOKING_A, {
-      set: "CANCELLED",
-    });
+    expect(bookingRepository.updateBookingStatus).toHaveBeenCalledWith(
+      BOOKING_A,
+      { set: "CANCELLED" },
+      { cancellationFee: new Prisma.Decimal(0), totalCost: new Prisma.Decimal(0) },
+    );
     expect(result.status).toBe("CANCELLED");
   });
 

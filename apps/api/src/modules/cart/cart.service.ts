@@ -133,6 +133,7 @@ export const cartService = {
           statusCode: 422,
         });
       let subtotal = new Prisma.Decimal(0);
+      let volumeKg = new Prisma.Decimal(0);
       const orderItems: Prisma.OrderItemCreateWithoutOrderInput[] = [];
       for (const item of cart.items) {
         validateListing(item.listing, item.quantityKg);
@@ -162,6 +163,7 @@ export const cartService = {
         });
         const total = item.quantityKg.mul(item.listing.pricePerKg).toDecimalPlaces(2);
         subtotal = subtotal.add(total);
+        volumeKg = volumeKg.add(item.quantityKg);
         orderItems.push({
           lot: { connect: { id: item.listing.lotId } },
           quantityKg: item.quantityKg,
@@ -179,13 +181,14 @@ export const cartService = {
           items: { create: orderItems },
         },
         tx,
+        { buyerId: userId, volumeKg },
       );
       await cartRepository.clear(cart.id, tx);
       return {
         id: order.id,
         orderNumber: order.orderNumber,
         subtotal: subtotal.toDecimalPlaces(2).toString(),
-        totalAmount: subtotal.toDecimalPlaces(2).toString(),
+        totalAmount: order.totalAmount.toDecimalPlaces(2).toString(),
       };
     });
   },

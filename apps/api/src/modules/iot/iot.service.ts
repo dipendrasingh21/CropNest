@@ -19,8 +19,10 @@ import type {
   UpdateAlertStatusRequest,
 } from "@scs/shared-types";
 import { AppError } from "../../common/errors";
+import { prisma } from "../../lib/prisma";
 import { notificationService } from "../notifications/notification.service";
 import { iotRepository } from "./iot.repository";
+import { mergeCommodityBands, normalizeCommodityKey } from "./commodity-safe-bands";
 
 function notFound(resource: string): AppError {
   return new AppError(`${resource} not found`, { code: "NOT_FOUND", statusCode: 404 });
@@ -84,13 +86,13 @@ function mapAlert(
   };
 }
 
-function resolveThresholds(
+async function resolveThresholds(
   device: NonNullable<Awaited<ReturnType<typeof iotRepository.findDeviceById>>>,
-): ThresholdBoundsDto {
+): Promise<ThresholdBoundsDto> {
   const chamber = device.chamber;
   const facility = device.facility;
 
-  return {
+  const fallback: ThresholdBoundsDto = {
     temperatureMin:
       chamber?.temperatureMin !== null && chamber?.temperatureMin !== undefined
         ? Number(chamber.temperatureMin)
@@ -116,6 +118,34 @@ function resolveThresholds(
           ? Number(facility.humidityMax)
           : null,
   };
+  if (!facility) return fallback;
+  const now = new Date();
+  const bookings = await prisma.storageBooking.findMany({
+    where: {
+      facilityId: facility.id,
+      ...(chamber?.id ? { chamberId: chamber.id } : {}),
+      status: { in: ["CONFIRMED", "ACTIVE"] },
+      startDate: { lte: now },
+      expectedEndDate: { gte: now },
+    },
+    select: { crop: { select: { name: true } } },
+  });
+  const commodityKeys = [...new Set(bookings
+    .map((booking) => normalizeCommodityKey(booking.crop.name))
+    .filter((key): key is string => key !== null))];
+  if (commodityKeys.length === 0) return fallback;
+  const bands = await prisma.commoditySafeBand.findMany({
+    where: { commodityKey: { in: commodityKeys }, isActive: true },
+  });
+  return mergeCommodityBands(
+    fallback,
+    bands.map((band) => ({
+      temperatureMin: Number(band.temperatureMin),
+      temperatureMax: Number(band.temperatureMax),
+      humidityMin: Number(band.humidityMin),
+      humidityMax: Number(band.humidityMax),
+    })),
+  );
 }
 
 export const iotService = {
@@ -281,6 +311,12 @@ export const iotService = {
         statusCode: 400,
       });
     }
+    if (recordedAt.getTime() > Date.now() + 5 * 60 * 1000) {
+      throw new AppError("Telemetry timestamp cannot be more than five minutes in the future", {
+        code: "TELEMETRY_TIMESTAMP_INVALID",
+        statusCode: 422,
+      });
+    }
 
     // 1. Persist sensor reading
     const reading = await iotRepository.createReading({
@@ -295,11 +331,52 @@ export const iotService = {
     });
 
     // 2. Evaluate thresholds
-    const thresholds = resolveThresholds(device);
+    const thresholds = await resolveThresholds(device);
     const locationName = device.chamber?.name
       ? `${device.chamber.name} (${device.facility.name})`
       : device.facility.name;
     const ownerUserId = device.facility.owner?.userId;
+
+    if (input.doorOpen === true) {
+      const doorOpenSince = device.doorOpenSince ?? new Date();
+      if (!device.doorOpenSince) {
+        await prisma.sensorDevice.update({
+          where: { id: device.id },
+          data: { doorOpenSince },
+        });
+      } else if (Date.now() - doorOpenSince.getTime() >= 5 * 60 * 1000) {
+        const existing = await iotRepository.findOpenAlerts(device.id, "Door Open Excursion");
+        if (existing.length === 0) {
+          const title = "Door Open Excursion";
+          const message = `Storage door remained open for at least five minutes in ${locationName}.`;
+          await iotRepository.createAlert({
+            device: { connect: { id: device.id } },
+            severity: AlertSeverity.WARNING,
+            status: AlertStatus.OPEN,
+            title,
+            message,
+          });
+          if (ownerUserId) {
+            await notificationService.createNotification(
+              {
+                userId: ownerUserId,
+                type: NotificationType.IOT,
+                title: `Cold-Chain Alert: ${title}`,
+                message,
+                data: { deviceId: device.id, facilityId: device.facilityId, metric: "doorOpen" },
+              },
+              { preventDuplicates: true, referenceId: `alert:${device.id}:door_open` },
+            );
+          }
+        }
+      }
+    } else if (input.doorOpen === false && device.doorOpenSince) {
+      await prisma.sensorDevice.update({
+        where: { id: device.id },
+        data: { doorOpenSince: null },
+      });
+      await iotRepository.resolveAlerts(device.id, "Door Open Excursion", recordedAt);
+    }
 
     // A. Temperature threshold evaluation
     if (input.temperature !== undefined && input.temperature !== null) {
@@ -534,7 +611,7 @@ export const iotService = {
     }
 
     const latestReading = await iotRepository.getLatestReading(device.id);
-    const thresholds = resolveThresholds(device);
+    const thresholds = await resolveThresholds(device);
     const activeAlertsCount = await iotRepository.countActiveAlertsForDevice(device.id);
 
     let conditionStatus: ClimateConditionStatus = "OPTIMAL";

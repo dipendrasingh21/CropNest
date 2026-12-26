@@ -59,20 +59,49 @@ function toRad(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
 
+function assertTransportParticipant(
+  transport: {
+    transporter?: { userId: string } | null;
+    order?: { buyerId: string; farmerId: string | null } | null;
+  } | null,
+  userId: string,
+): asserts transport {
+  if (!transport) {
+    throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
+  }
+  if (
+    transport.transporter?.userId !== userId &&
+    transport.order?.buyerId !== userId &&
+    transport.order?.farmerId !== userId
+  ) {
+    throw new AppError("You are not authorized to access this transport", {
+      code: "FORBIDDEN",
+      statusCode: 403,
+    });
+  }
+}
+
 /**
  * Update transport location
  */
 export async function updateTransportLocation(
+  userId: string,
   transportId: string,
   location: LocationUpdate,
 ): Promise<void> {
   const transport = await prisma.transportBooking.findUnique({
     where: { id: transportId },
-    include: { route: true },
+    include: { route: true, transporter: { select: { userId: true } } },
   });
 
   if (!transport) {
     throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
+  }
+  if (transport.transporter?.userId !== userId) {
+    throw new AppError("You are not assigned to this transport", {
+      code: "FORBIDDEN",
+      statusCode: 403,
+    });
   }
 
   if (transport.status !== "IN_TRANSIT" && transport.status !== "PICKUP_STARTED") {
@@ -80,17 +109,6 @@ export async function updateTransportLocation(
       code: "INVALID_TRANSPORT_STATUS",
       statusCode: 400,
     });
-  }
-
-  // Calculate distance from last known location
-  let distanceFromLast = 0;
-  if (transport.currentLatitude && transport.currentLongitude) {
-    distanceFromLast = calculateDistance(
-      Number(transport.currentLatitude),
-      Number(transport.currentLongitude),
-      location.latitude,
-      location.longitude,
-    );
   }
 
   // Update transport with new location
@@ -118,51 +136,13 @@ export async function updateTransportLocation(
     });
   }
 
-  // Check if destination is reached (within 100 meters)
-  if (transport.deliveryLatitude && transport.deliveryLongitude) {
-    const distanceToDestination = calculateDistance(
-      location.latitude,
-      location.longitude,
-      Number(transport.deliveryLatitude),
-      Number(transport.deliveryLongitude),
-    );
-
-    if (distanceToDestination < 0.1) {
-      // Auto-update status to DELIVERED if close to destination
-      await prisma.transportBooking.update({
-        where: { id: transportId },
-        data: { status: TransportStatus.DELIVERED },
-      });
-
-      // Notify buyer (if order exists)
-      if (transport.orderId) {
-        const order = await prisma.order.findUnique({
-          where: { id: transport.orderId },
-        });
-        if (order) {
-          await notificationService.createNotification({
-            userId: order.buyerId,
-            type: "TRANSPORT",
-            title: "Transport Delivered",
-            message: `Your transport has been delivered to the destination.`,
-            data: {
-              transportId: transport.id,
-              location: {
-                latitude: location.latitude,
-                longitude: location.longitude,
-              },
-            },
-          });
-        }
-      }
-    }
-  }
 }
 
 /**
  * Get transport tracking history
  */
 export async function getTransportTracking(
+  userId: string,
   transportId: string,
 ): Promise<{
   transport: {
@@ -181,6 +161,8 @@ export async function getTransportTracking(
   const transport = await prisma.transportBooking.findUnique({
     where: { id: transportId },
     include: {
+      transporter: { select: { userId: true } },
+      order: { select: { buyerId: true, farmerId: true } },
       route: {
         include: {
           points: {
@@ -194,6 +176,7 @@ export async function getTransportTracking(
   if (!transport) {
     throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
   }
+  assertTransportParticipant(transport, userId);
 
   return {
     transport: {
@@ -219,6 +202,7 @@ export async function getTransportTracking(
  * Get current transport location
  */
 export async function getCurrentLocation(
+  userId: string,
   transportId: string,
 ): Promise<{
   latitude: number | null;
@@ -229,6 +213,8 @@ export async function getCurrentLocation(
   const transport = await prisma.transportBooking.findUnique({
     where: { id: transportId },
     select: {
+      transporter: { select: { userId: true } },
+      order: { select: { buyerId: true, farmerId: true } },
       currentLatitude: true,
       currentLongitude: true,
       lastLocationUpdateAt: true,
@@ -239,6 +225,7 @@ export async function getCurrentLocation(
   if (!transport) {
     throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
   }
+  assertTransportParticipant(transport, userId);
 
   return {
     latitude: transport.currentLatitude ? Number(transport.currentLatitude) : null,
@@ -252,6 +239,7 @@ export async function getCurrentLocation(
  * Calculate ETA based on current location and destination
  */
 export async function calculateETA(
+  userId: string,
   transportId: string,
 ): Promise<{
   eta: Date | null;
@@ -260,11 +248,16 @@ export async function calculateETA(
 }> {
   const transport = await prisma.transportBooking.findUnique({
     where: { id: transportId },
+    include: {
+      transporter: { select: { userId: true } },
+      order: { select: { buyerId: true, farmerId: true } },
+    },
   });
 
   if (!transport) {
     throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
   }
+  assertTransportParticipant(transport, userId);
 
   if (!transport.currentLatitude || !transport.currentLongitude || !transport.deliveryLatitude || !transport.deliveryLongitude) {
     return {
@@ -298,15 +291,23 @@ export async function calculateETA(
  * Submit proof of delivery
  */
 export async function submitProofOfDelivery(
+  userId: string,
   transportId: string,
   pod: ProofOfDelivery,
 ): Promise<void> {
   const transport = await prisma.transportBooking.findUnique({
     where: { id: transportId },
+    include: { transporter: { select: { userId: true } } },
   });
 
   if (!transport) {
     throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
+  }
+  if (transport.transporter?.userId !== userId) {
+    throw new AppError("You are not assigned to this transport", {
+      code: "FORBIDDEN",
+      statusCode: 403,
+    });
   }
 
   if (transport.status !== "IN_TRANSIT" && transport.status !== "PICKED_UP") {
@@ -356,6 +357,7 @@ export async function submitProofOfDelivery(
  * Get transport route for display
  */
 export async function getTransportRoute(
+  userId: string,
   transportId: string,
 ): Promise<{
   pickup: { latitude: number; longitude: number } | null;
@@ -366,6 +368,8 @@ export async function getTransportRoute(
   const transport = await prisma.transportBooking.findUnique({
     where: { id: transportId },
     include: {
+      transporter: { select: { userId: true } },
+      order: { select: { buyerId: true, farmerId: true } },
       route: {
         include: {
           points: {
@@ -379,6 +383,7 @@ export async function getTransportRoute(
   if (!transport) {
     throw new AppError("Transport not found", { code: "TRANSPORT_NOT_FOUND", statusCode: 404 });
   }
+  assertTransportParticipant(transport, userId);
 
   return {
     pickup: transport.pickupLatitude && transport.pickupLongitude

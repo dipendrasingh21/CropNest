@@ -79,6 +79,14 @@ beforeAll(async () => {
       { id: ownerUserId, name: "Smart Rate Storage Owner", role: "STORAGE_OWNER" },
     ],
   });
+  await prisma.userRoleAssignment.createMany({
+    data: [
+      { userId: farmerId, role: "FARMER", isPrimary: true },
+      { userId: otherFarmerId, role: "FARMER", isPrimary: true },
+      { userId: buyerId, role: "BUYER", isPrimary: true },
+      { userId: ownerUserId, role: "STORAGE_OWNER", isPrimary: true },
+    ],
+  });
   await prisma.storageOwner.create({ data: { id: ownerId, userId: ownerUserId } });
   await prisma.storageCropCompatibility.create({ data: { storageTypeId, cropId } });
   const farm = await prisma.farm.create({

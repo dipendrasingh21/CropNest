@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
 import { validateBody } from "../../middleware/validation.middleware";
@@ -23,7 +24,18 @@ buyerPaymentRouter.get("/payments", listBuyerPaymentsController);
 buyerPaymentRouter.get("/payments/:paymentId", getBuyerPaymentController);
 buyerPaymentRouter.post("/payments/:paymentId/razorpay-order", createRazorpayOrderController);
 buyerPaymentRouter.post("/payments/:paymentId/verify", verifyRazorpayPaymentController);
-buyerPaymentRouter.post("/payments/:paymentId/refund", createRefundController);
+buyerPaymentRouter.post(
+  "/payments/:paymentId/refund",
+  validateBody(
+    z
+      .object({
+        amount: z.number().positive().optional(),
+        notes: z.record(z.string()).optional(),
+      })
+      .strict(),
+  ),
+  createRefundController,
+);
 buyerPaymentRouter.post("/payments/:paymentId/retry", retryPaymentController);
 
 export const farmerPaymentRouter = Router();

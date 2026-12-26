@@ -6,6 +6,7 @@ import { AppError } from "./common/errors";
 import { checkDatabaseHealth } from "./config/database";
 import { env } from "./config/env";
 import { errorMiddleware, notFoundMiddleware } from "./middleware/error.middleware";
+import { mandatoryReconsentMiddleware } from "./middleware/mandatory-reconsent.middleware";
 import { authRouter } from "./modules/auth/auth.routes";
 import { farmerRouter } from "./modules/farmers/farmer.routes";
 import { storageOwnerRouter, storageRouter } from "./modules/storage/storage.routes";
@@ -37,6 +38,7 @@ import { adminRouter } from "./modules/admin/admin.routes";
 import { transportRateCardAdminRouter } from "./modules/transport/rate-card.routes";
 import { smartRateAnalysisRouter } from "./modules/smart-rate/smart-rate.routes";
 import { adminFpoPayoutRouter, fpoRouter } from "./modules/fpo/fpo.routes";
+import { privacyAdminRouter, privacyRouter } from "./modules/privacy/privacy.routes";
 
 export const app = express();
 
@@ -113,7 +115,12 @@ const authRateLimiter = rateLimit({
 if (env.nodeEnv !== "development") {
   app.use(generalRateLimiter);
 }
+app.use(
+  "/api/v1/webhooks/payments",
+  express.raw({ type: "application/json", limit: "1mb" }),
+);
 app.use(express.json());
+app.use(mandatoryReconsentMiddleware);
 
 app.get("/health", async (_request, response) => {
   const databaseHealthy = await checkDatabaseHealth();
@@ -130,6 +137,8 @@ if (env.nodeEnv === "development") {
   app.use("/api/v1/auth", authRateLimiter, authRouter);
 }
 app.use("/api/v1/notifications", notificationRouter);
+app.use("/api/v1/privacy", privacyRouter);
+app.use("/api/v1/admin/privacy", privacyAdminRouter);
 app.use("/api/v1/notifications", deviceTokenRouter);
 app.use("/api/v1/disputes", disputeRouter);
 app.use("/api/v1/reviews", reviewRouter);

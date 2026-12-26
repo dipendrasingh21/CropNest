@@ -27,7 +27,7 @@ disputeRouter.get("/:id", getDisputeController);
 // Admin endpoint: Update dispute status and resolution
 disputeRouter.patch(
   "/:id/status",
-  requireRole("ADMIN"),
+  requireRole("ADMIN", "OPERATIONS_MANAGER"),
   validateBody(updateDisputeStatusSchema),
   updateDisputeStatusController,
 );

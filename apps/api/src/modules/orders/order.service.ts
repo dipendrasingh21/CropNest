@@ -6,6 +6,7 @@ import { notificationService } from "../notifications/notification.service";
 import { disputeService } from "../disputes/dispute.service";
 import { DisputeStatus } from "@prisma/client";
 import { orderRepository } from "./order.repository";
+import { calculateOrderPlatformFee } from "../fees/fee.service";
 
 function notFound(resource: string): AppError {
   return new AppError(`${resource} not found`, { code: "NOT_FOUND", statusCode: 404 });
@@ -102,8 +103,21 @@ function pageValues(page = 1, pageSize = 20) {
 }
 
 export const orderService = {
-  async createFromCart(data: Prisma.OrderCreateInput, db: Prisma.TransactionClient = prisma) {
-    return orderRepository.createOrder(data, db);
+  async createFromCart(
+    data: Prisma.OrderCreateInput,
+    db: Prisma.TransactionClient = prisma,
+    pricing: { buyerId: string; volumeKg: Prisma.Decimal },
+  ) {
+    const subtotal = new Prisma.Decimal(data.subtotal?.toString() ?? "0");
+    const platformFee = await calculateOrderPlatformFee(pricing.buyerId, subtotal, pricing.volumeKg, db);
+    return orderRepository.createOrder(
+      {
+        ...data,
+        platformFee,
+        totalAmount: subtotal.add(platformFee).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
+      },
+      db,
+    );
   },
 
   async createFromOffer(buyerId: string, input: CreateOrderFromOfferRequest) {
@@ -128,6 +142,12 @@ export const orderService = {
       const total = offer.quantityKg
         .mul(offer.offeredPricePerKg)
         .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+      const platformFee = await calculateOrderPlatformFee(
+        buyerId,
+        total,
+        offer.quantityKg,
+        tx,
+      );
       const order = await orderRepository.createOrder(
         {
           orderNumber: `ORD-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
@@ -136,7 +156,8 @@ export const orderService = {
           farmer: { connect: { id: offer.listing.farmerId } },
           status: "PENDING",
           subtotal: total,
-          totalAmount: total,
+          platformFee,
+          totalAmount: total.add(platformFee).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
           items: {
             create: {
               lot: { connect: { id: offer.lotId } },
@@ -300,7 +321,11 @@ export const orderService = {
     notes: string,
     actor: { userId: string; role: string },
   ) {
-    if (actor.role !== "ADMIN" && actor.role !== "SUPER_ADMIN") {
+    if (
+      actor.role !== "ADMIN" &&
+      actor.role !== "SUPER_ADMIN" &&
+      actor.role !== "OPERATIONS_MANAGER"
+    ) {
       throw new AppError("Administrator access required", { code: "FORBIDDEN", statusCode: 403 });
     }
     const order = await orderRepository.findAdminOrder(orderId);

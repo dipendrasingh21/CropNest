@@ -3,11 +3,12 @@ import type {
   UserBanRequest,
   UserAppealRequest,
   UserAppealReviewRequest,
-  UserRestoreRequest,
   UserRoleChangeRequest,
 } from "@scs/shared-types";
 import { sendSuccess } from "../../common/response";
 import { adminUsersService } from "./admin-users.service";
+import { enforcementService } from "./enforcement.service";
+import type { UserRole } from "@scs/shared-types";
 import type { UserQueryParams } from "@scs/shared-types";
 
 type ActorReq = Request & { user?: { userId: string; role: string } };
@@ -143,13 +144,14 @@ export async function restoreAdminUserController(
   next: NextFunction,
 ) {
   try {
+    const meta = getMeta(req);
     sendSuccess(
       res,
-      await adminUsersService.restoreUser(
-        getActor(req),
+      await enforcementService.reactivate(
+        { ...getActor(req), role: getActor(req).role as UserRole },
         req.params.userId!,
-        req.body as UserRestoreRequest,
-        getMeta(req),
+        req.body as { evidenceDocumentIds: string[]; auditReason: string },
+        { ipAddress: meta.ip, userAgent: meta.userAgent },
       ),
     );
   } catch (error) {
@@ -181,12 +183,33 @@ export async function reviewUserAppealController(
   next: NextFunction,
 ) {
   try {
+    const body = req.body as {
+      decision: UserAppealReviewRequest["decision"];
+      evidenceDocumentIds?: string[];
+      auditReason: string;
+    };
+    if (body.decision === "APPROVE") {
+      const meta = getMeta(req);
+      sendSuccess(
+        res,
+        await enforcementService.reactivate(
+          { ...getActor(req), role: getActor(req).role as UserRole },
+          req.params.userId!,
+          {
+            evidenceDocumentIds: body.evidenceDocumentIds ?? [],
+            auditReason: body.auditReason,
+          },
+          { ipAddress: meta.ip, userAgent: meta.userAgent },
+        ),
+      );
+      return;
+    }
     sendSuccess(
       res,
       await adminUsersService.reviewAppeal(
         getActor(req),
         req.params.userId!,
-        (req.body as UserAppealReviewRequest).decision,
+        body.decision,
         getMeta(req),
       ),
     );

@@ -7,7 +7,7 @@ import { AppError } from "../../common/errors";
  * Verify Razorpay webhook signature
  */
 function verifyWebhookSignature(
-  body: string,
+  body: string | Buffer,
   signature: string,
 ): boolean {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -27,6 +27,16 @@ function verifyWebhookSignature(
   return expectedSignature === signature;
 }
 
+function webhookBody(request: Request): Buffer {
+  if (Buffer.isBuffer(request.body)) return request.body;
+  return Buffer.from(JSON.stringify(request.body));
+}
+
+function webhookEvent(request: Request): any {
+  const body = webhookBody(request);
+  return JSON.parse(body.toString("utf8"));
+}
+
 /**
  * Handle Razorpay payment captured webhook
  */
@@ -37,7 +47,7 @@ export async function handlePaymentCapturedWebhook(
 ): Promise<void> {
   try {
     const signature = request.headers["x-razorpay-signature"] as string;
-    const body = JSON.stringify(request.body);
+    const body = webhookBody(request);
 
     // Verify webhook signature
     if (!verifyWebhookSignature(body, signature)) {
@@ -47,12 +57,12 @@ export async function handlePaymentCapturedWebhook(
       });
     }
 
-    const event = request.body;
-    const { payload } = event;
+    const event = webhookEvent(request);
+    const payload = event.payload;
 
     if (event.event === "payment.captured") {
-      const { payment } = payload.payment.entity;
-      const { notes } = payload.payment.entity;
+      const payment = payload.payment.entity;
+      const { notes } = payment;
 
       // Extract payment ID from notes
       const paymentId = notes?.paymentId;
@@ -70,6 +80,7 @@ export async function handlePaymentCapturedWebhook(
         paymentId,
         payment.id,
         payment.order_id,
+        { amountPaise: payment.amount, currency: payment.currency },
       );
 
       sendSuccess(response, { message: "Payment captured successfully" });
@@ -91,7 +102,7 @@ export async function handlePaymentFailedWebhook(
 ): Promise<void> {
   try {
     const signature = request.headers["x-razorpay-signature"] as string;
-    const body = JSON.stringify(request.body);
+    const body = webhookBody(request);
 
     // Verify webhook signature
     if (!verifyWebhookSignature(body, signature)) {
@@ -101,12 +112,12 @@ export async function handlePaymentFailedWebhook(
       });
     }
 
-    const event = request.body;
-    const { payload } = event;
+    const event = webhookEvent(request);
+    const payload = event.payload;
 
     if (event.event === "payment.failed") {
-      const { payment } = payload.payment.entity;
-      const { notes, error_code, error_description } = payload.payment.entity;
+      const payment = payload.payment.entity;
+      const { notes, error_code, error_description } = payment;
 
       // Extract payment ID from notes
       const paymentId = notes?.paymentId;
@@ -146,7 +157,7 @@ export async function handleRefundProcessedWebhook(
 ): Promise<void> {
   try {
     const signature = request.headers["x-razorpay-signature"] as string;
-    const body = JSON.stringify(request.body);
+    const body = webhookBody(request);
 
     // Verify webhook signature
     if (!verifyWebhookSignature(body, signature)) {
@@ -156,11 +167,11 @@ export async function handleRefundProcessedWebhook(
       });
     }
 
-    const event = request.body;
+    const event = webhookEvent(request);
 
     if (event.event === "refund.processed") {
-      const { refund } = event.payload.refund.entity;
-      const { notes } = event.payload.refund.entity;
+      const refund = event.payload.refund.entity;
+      const { notes } = refund;
 
       // Log refund processed
       console.log("Refund processed:", refund.id, notes);
@@ -184,7 +195,7 @@ export async function handleRazorpayWebhook(
 ): Promise<void> {
   try {
     const signature = request.headers["x-razorpay-signature"] as string;
-    const body = JSON.stringify(request.body);
+    const body = webhookBody(request);
 
     // Verify webhook signature
     if (!verifyWebhookSignature(body, signature)) {
@@ -194,7 +205,7 @@ export async function handleRazorpayWebhook(
       });
     }
 
-    const event = request.body;
+    const event = webhookEvent(request);
     console.log("Razorpay webhook received:", event.event);
 
     // Handle different event types

@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { LoginRequest, RefreshTokenRequest, RegisterRequest } from "@scs/shared-types";
+import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { authService } from "./auth.service";
 
@@ -100,6 +101,44 @@ export async function logoutController(
   try {
     const logoutResponse = await authService.logout(request.body);
     sendSuccess(response, logoutResponse, "Logout successful");
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function switchRoleController(
+  request: Request<
+    unknown,
+    unknown,
+    { refreshToken: string; role: import("@scs/shared-types").UserRole; scopeKey?: string }
+  >,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!request.user) {
+      throw new AppError("Unauthorized", { code: "UNAUTHORIZED", statusCode: 401 });
+    }
+    sendSuccess(
+      response,
+      await authService.switchRole(request.body, request.user.userId),
+      "Active role switched",
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function listRolesController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!request.user) {
+      throw new AppError("Unauthorized", { code: "UNAUTHORIZED", statusCode: 401 });
+    }
+    sendSuccess(response, await authService.listRoles(request.user.userId));
   } catch (error) {
     next(error);
   }

@@ -33,6 +33,8 @@ jest.mock("../src/modules/notifications/notification.service", () => ({
 
 jest.mock("../src/lib/prisma", () => ({
   prisma: {
+    storageBooking: { findMany: jest.fn().mockResolvedValue([]) },
+    commoditySafeBand: { findMany: jest.fn().mockResolvedValue([]) },
     $transaction: jest.fn(async (cb: any) => {
       if (typeof cb === "function") {
         return cb({});

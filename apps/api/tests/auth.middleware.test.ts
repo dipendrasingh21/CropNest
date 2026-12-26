@@ -2,7 +2,13 @@ import jwt from "jsonwebtoken";
 import { env } from "../src/config/env";
 import { signAccessToken } from "../src/common/utils/jwt";
 import { authMiddleware } from "../src/middleware/auth.middleware";
+import { prisma } from "../src/lib/prisma";
 
+jest.mock("../src/lib/prisma", () => ({
+  prisma: {
+    userRoleAssignment: { findFirst: jest.fn() },
+  },
+}));
 function makeRequest(headers: Record<string, string> = {}): any {
   return {
     get: (headerName: string) => headers[headerName.toLowerCase()],
@@ -10,54 +16,67 @@ function makeRequest(headers: Record<string, string> = {}): any {
 }
 
 describe("authMiddleware", () => {
-  it("accepts a valid access token and attaches the authenticated user", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (prisma.userRoleAssignment.findFirst as jest.Mock).mockResolvedValue({ id: "assignment-1" });
+  });
+
+  it("accepts a valid access token and attaches the authenticated user", async () => {
     const token = signAccessToken({ sub: "user-123", role: "FARMER" });
     const request = makeRequest({ authorization: `Bearer ${token}` });
     const response: any = {};
     const next = jest.fn();
 
-    authMiddleware(request, response, next);
+    await authMiddleware(request, response, next);
 
-    expect(request.user).toEqual({ userId: "user-123", role: "FARMER" });
+    expect(request.user).toEqual({
+      userId: "user-123",
+      role: "FARMER",
+      assignmentValidated: true,
+    });
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  it("accepts SUPER_ADMIN access tokens", () => {
+  it("accepts SUPER_ADMIN access tokens with an assignment", async () => {
     const token = signAccessToken({ sub: "super-admin-123", role: "SUPER_ADMIN" });
     const request = makeRequest({ authorization: `Bearer ${token}` });
     const next = jest.fn();
 
-    authMiddleware(request, {} as any, next);
+    await authMiddleware(request, {} as any, next);
 
-    expect(request.user).toEqual({ userId: "super-admin-123", role: "SUPER_ADMIN" });
+    expect(request.user).toEqual({
+      userId: "super-admin-123",
+      role: "SUPER_ADMIN",
+      assignmentValidated: true,
+    });
     expect(next).toHaveBeenCalledWith();
   });
 
-  it("rejects invalid or missing authorization headers", () => {
+  it("rejects invalid or missing authorization headers", async () => {
     const token = signAccessToken({ sub: "user-123", role: "FARMER" });
 
     const missing = makeRequest();
     let next = jest.fn();
-    authMiddleware(missing, {} as any, next);
+    await authMiddleware(missing, {} as any, next);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: "UNAUTHORIZED" }));
 
     const basic = makeRequest({ authorization: `Basic ${token}` });
     next = jest.fn();
-    authMiddleware(basic, {} as any, next);
+    await authMiddleware(basic, {} as any, next);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: "UNAUTHORIZED" }));
 
     const tokenScheme = makeRequest({ authorization: `Token ${token}` });
     next = jest.fn();
-    authMiddleware(tokenScheme, {} as any, next);
+    await authMiddleware(tokenScheme, {} as any, next);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: "UNAUTHORIZED" }));
 
     const malformed = makeRequest({ authorization: "Bearer" });
     next = jest.fn();
-    authMiddleware(malformed, {} as any, next);
+    await authMiddleware(malformed, {} as any, next);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: "UNAUTHORIZED" }));
   });
 
-  it("rejects tampered, expired, wrong-secret, wrong-type, missing-subject, and invalid-role tokens", () => {
+  it("rejects tampered, expired, wrong-secret, wrong-type, missing-subject, and invalid-role tokens", async () => {
     const valid = signAccessToken({ sub: "user-123", role: "FARMER" });
     const lastChar = valid.slice(-1);
     const tampered = `${valid.slice(0, -1)}${lastChar === "A" ? "B" : "A"}`;
@@ -94,9 +113,23 @@ describe("authMiddleware", () => {
       const request = makeRequest({ authorization: `Bearer ${token}` });
       const next = jest.fn();
 
-      authMiddleware(request, {} as any, next);
+      await authMiddleware(request, {} as any, next);
 
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: "UNAUTHORIZED" }));
     }
+  });
+
+  it("rejects an access token after its role assignment is revoked", async () => {
+    (prisma.userRoleAssignment.findFirst as jest.Mock).mockResolvedValue(null);
+    const request = makeRequest({
+      authorization: `Bearer ${signAccessToken({ sub: "user-123", role: "FARMER" })}`,
+    });
+    const next = jest.fn();
+
+    await authMiddleware(request, {} as any, next);
+
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "ROLE_ASSIGNMENT_INACTIVE", statusCode: 403 }),
+    );
   });
 });

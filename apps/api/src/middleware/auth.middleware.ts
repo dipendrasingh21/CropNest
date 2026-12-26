@@ -1,8 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../common/errors";
 import { verifyAccessToken } from "../common/utils/jwt";
+import { prisma } from "../lib/prisma";
 
-export function authMiddleware(request: Request, _response: Response, next: NextFunction): void {
+export async function authMiddleware(
+  request: Request,
+  _response: Response,
+  next: NextFunction,
+): Promise<void> {
+  let payload: ReturnType<typeof verifyAccessToken>;
   try {
     const authorizationHeader = request.get("authorization");
 
@@ -22,7 +28,7 @@ export function authMiddleware(request: Request, _response: Response, next: Next
       });
     }
 
-    const payload = verifyAccessToken(token);
+    payload = verifyAccessToken(token);
 
     if (!payload.sub || payload.sub.trim().length === 0) {
       throw new AppError("Unauthorized", {
@@ -31,12 +37,6 @@ export function authMiddleware(request: Request, _response: Response, next: Next
       });
     }
 
-    request.user = {
-      userId: payload.sub,
-      role: payload.role,
-    };
-
-    next();
   } catch (error) {
     if (error instanceof AppError) {
       next(error);
@@ -49,5 +49,40 @@ export function authMiddleware(request: Request, _response: Response, next: Next
         statusCode: 401,
       }),
     );
+    return;
+  }
+
+  try {
+    const scopeKey = payload.scopeKey ?? "GLOBAL";
+    const assignment = await prisma.userRoleAssignment.findFirst({
+      where: {
+        userId: payload.sub,
+        role: payload.role,
+        scopeKey,
+        isActive: true,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        user: { status: { in: ["ACTIVE", "MONITORED", "FEATURE_RESTRICTED"] } },
+      },
+      select: { id: true },
+    });
+    if (!assignment) {
+      next(
+        new AppError("Account or active role assignment is unavailable", {
+          code: "ROLE_ASSIGNMENT_INACTIVE",
+          statusCode: 403,
+        }),
+      );
+      return;
+    }
+
+    request.user = {
+      userId: payload.sub,
+      role: payload.role,
+      ...(payload.scopeKey ? { scopeKey: payload.scopeKey } : {}),
+      assignmentValidated: true,
+    };
+    next();
+  } catch (error) {
+    next(error);
   }
 }

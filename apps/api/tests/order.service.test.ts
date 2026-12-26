@@ -17,6 +17,9 @@ jest.mock("../src/modules/notifications/notification.service", () => ({
     createNotificationInTransaction: jest.fn().mockResolvedValue({}),
   },
 }));
+jest.mock("../src/modules/fees/fee.service", () => ({
+  calculateOrderPlatformFee: jest.fn().mockResolvedValue(new (require("@prisma/client").Prisma.Decimal)(0)),
+}));
 
 import { Prisma } from "@prisma/client";
 import { orderRepository } from "../src/modules/orders/order.repository";

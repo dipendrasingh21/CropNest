@@ -1,9 +1,11 @@
 import { prisma } from "../../lib/prisma";
-import type { PublicUserDto } from "@scs/shared-types";
+import type { PublicUserDto, UserRole } from "@scs/shared-types";
 
 export interface RefreshSessionRecord {
   id: string;
   userId: string;
+  role: UserRole | null;
+  scopeKey: string;
   tokenHash: string;
   expiresAt: Date;
   revokedAt: Date | null;
@@ -19,6 +21,8 @@ export const refreshSessionRepository = {
       select: {
         id: true,
         userId: true,
+        role: true,
+        scopeKey: true,
         tokenHash: true,
         expiresAt: true,
         revokedAt: true,
@@ -41,7 +45,13 @@ export const refreshSessionRepository = {
     }) as Promise<RefreshSessionRecord | null>;
   },
 
-  async create(data: { userId: string; tokenHash: string; expiresAt: Date }): Promise<void> {
+  async create(data: {
+    userId: string;
+    role: UserRole;
+    scopeKey?: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<void> {
     await prisma.refreshSession.create({ data });
   },
 
@@ -62,10 +72,12 @@ export const refreshSessionRepository = {
     tokenHash: string,
     expiresAt: Date,
     now: Date,
+    role: UserRole,
+    scopeKey: string,
   ): Promise<void> {
     await prisma.$transaction(async (transaction) => {
       const replacement = await transaction.refreshSession.create({
-        data: { userId, tokenHash, expiresAt },
+        data: { userId, role, scopeKey, tokenHash, expiresAt },
       });
       const revoked = await transaction.refreshSession.updateMany({
         where: {
@@ -84,6 +96,12 @@ export const refreshSessionRepository = {
       if (revoked.count !== 1) {
         throw new RefreshSessionRotationConflict("Refresh session is no longer valid");
       }
+
+      await transaction.activeRoleSession.upsert({
+        where: { userId },
+        create: { userId, activeRole: role, scopeKey, switchedAt: now },
+        update: { activeRole: role, scopeKey, switchedAt: now },
+      });
     });
   },
 

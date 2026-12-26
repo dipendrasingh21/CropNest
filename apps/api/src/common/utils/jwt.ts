@@ -10,13 +10,25 @@ const USER_ROLES: readonly UserRole[] = [
   "FPO",
   "ADMIN",
   "SUPER_ADMIN",
+  "OPERATIONS_MANAGER",
+  "LOGISTICS_LEAD",
+  "FINANCE_ANALYST",
+  "VERIFICATION_OFFICER",
+  "COLD_CHAIN_MONITOR",
+  "SUPPORT_ADMIN",
 ];
 
-export function signAccessToken(input: Pick<JwtAccessPayload, "sub" | "role">): string {
-  return jwt.sign({ sub: input.sub, role: input.role, type: "access" }, env.jwtSecret, {
+export function signAccessToken(
+  input: Pick<JwtAccessPayload, "sub" | "role"> & Partial<Pick<JwtAccessPayload, "scopeKey">>,
+): string {
+  return jwt.sign(
+    { sub: input.sub, role: input.role, scopeKey: input.scopeKey, type: "access" },
+    env.jwtSecret,
+    {
     algorithm: "HS256",
     expiresIn: env.jwtAccessExpiresIn as SignOptions["expiresIn"],
-  });
+    },
+  );
 }
 
 export function verifyAccessToken(token: string): VerifiedJwtAccessPayload {

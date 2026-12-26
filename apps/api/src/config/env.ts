@@ -44,6 +44,26 @@ const environmentSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(1000),
   AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(20),
   TRUST_PROXY: z.coerce.number().int().positive().optional(),
+  MFA_ENCRYPTION_KEY: z.string().trim().min(32).optional(),
+  BLACKLIST_HASH_KEY: z.string().trim().min(32).optional(),
+  ESCROW_LEDGER_MODE: z.enum(["disabled", "internal"]).default("disabled"),
+}).superRefine((value, context) => {
+  if (value.NODE_ENV === "production") {
+    if (!value.MFA_ENCRYPTION_KEY) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["MFA_ENCRYPTION_KEY"],
+        message: "is required in production",
+      });
+    }
+    if (!value.BLACKLIST_HASH_KEY) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["BLACKLIST_HASH_KEY"],
+        message: "is required in production",
+      });
+    }
+  }
 });
 
 export function getAllowedOrigins(
@@ -86,6 +106,9 @@ export type Environment = {
   rateLimitMaxRequests: number;
   authRateLimitMaxRequests: number;
   trustProxy?: number;
+  mfaEncryptionKey?: string;
+  blacklistHashKey?: string;
+  escrowLedgerMode: "disabled" | "internal";
 };
 
 function loadEnvironment(): Environment {
@@ -114,6 +137,9 @@ function loadEnvironment(): Environment {
     rateLimitMaxRequests: result.data.RATE_LIMIT_MAX_REQUESTS,
     authRateLimitMaxRequests: result.data.AUTH_RATE_LIMIT_MAX_REQUESTS,
     trustProxy: result.data.TRUST_PROXY,
+    mfaEncryptionKey: result.data.MFA_ENCRYPTION_KEY,
+    blacklistHashKey: result.data.BLACKLIST_HASH_KEY,
+    escrowLedgerMode: result.data.ESCROW_LEDGER_MODE,
   };
 }
 

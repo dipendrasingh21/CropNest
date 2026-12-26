@@ -172,6 +172,17 @@ describe("CART HTTP INTEGRATION HARDENING (STEP 48)", () => {
         },
       ],
     });
+    await prisma.userRoleAssignment.createMany({
+      data: [
+        { userId: buyerAId, role: "BUYER", isPrimary: true },
+        { userId: buyerBId, role: "BUYER", isPrimary: true },
+        { userId: fpoUserId, role: "FPO", isPrimary: true },
+        { userId: farmerUserId, role: "FARMER", isPrimary: true },
+        { userId: storageOwnerId, role: "STORAGE_OWNER", isPrimary: true },
+        { userId: transporterId, role: "TRANSPORTER", isPrimary: true },
+        { userId: adminUserId, role: "ADMIN", isPrimary: true },
+      ],
+    });
 
     // 2. Generate Tokens
     tokenBuyerA = signAccessToken({ sub: buyerAId, role: "BUYER" });

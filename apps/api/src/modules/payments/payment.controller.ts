@@ -4,6 +4,7 @@ import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { paymentService } from "./payment.service";
 import { razorpayService } from "./razorpay.service";
+import { paymentRepository } from "./payment.repository";
 
 function userId(request: Request): string {
   if (!request.user) throw new AppError("Unauthorized", { code: "UNAUTHORIZED", statusCode: 401 });
@@ -102,27 +103,16 @@ export async function updatePaymentStatusController(
  * Create Razorpay order for payment
  */
 export async function createRazorpayOrderController(
-  request: Request,
+  request: Request<{ paymentId: string }>,
   response: Response,
   next: NextFunction,
 ) {
   try {
     const paymentId = request.params.paymentId;
-    const payment = await paymentService.getBuyerPayment(userId(request), paymentId);
-
-    if (!payment) {
-      throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
-    }
-
-    const razorpayOrder = await razorpayService.createRazorpayOrder({
-      amount: parseFloat(payment.amount),
-      currency: payment.currency,
-      receipt: payment.paymentNumber,
-      notes: {
-        paymentId: paymentId,
-        userId: userId(request),
-      },
-    });
+    const razorpayOrder = await razorpayService.createRazorpayOrderForPayment(
+      userId(request),
+      paymentId,
+    );
 
     sendSuccess(response, razorpayOrder, "Razorpay order created");
   } catch (error) {
@@ -164,12 +154,40 @@ export async function verifyRazorpayPaymentController(
       });
     }
 
+    const payment = await paymentService.getBuyerPayment(userId(request), paymentId);
+    if (!payment) {
+      throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+    }
+    const persistedPayment = await paymentRepository.findBuyerPayment(
+      userId(request),
+      paymentId,
+    );
+    if (persistedPayment?.providerOrderId !== razorpayOrderId) {
+      throw new AppError("Razorpay order does not belong to this payment", {
+        code: "PAYMENT_ORDER_MISMATCH",
+        statusCode: 409,
+      });
+    }
+    const providerPayment = await razorpayService.getRazorpayPaymentDetails(razorpayPaymentId);
+    if (
+      providerPayment.order_id !== razorpayOrderId ||
+      providerPayment.status !== "captured" ||
+      providerPayment.amount !== Math.round(Number(payment.amount) * 100) ||
+      providerPayment.currency !== payment.currency
+    ) {
+      throw new AppError("Provider payment details do not match the order", {
+        code: "PAYMENT_PROVIDER_DETAILS_MISMATCH",
+        statusCode: 409,
+      });
+    }
+
     // Process payment success
     await razorpayService.processRazorpayPaymentSuccess(
       userId(request),
       paymentId,
       razorpayPaymentId,
       razorpayOrderId,
+      { amountPaise: providerPayment.amount, currency: providerPayment.currency },
     );
 
     sendSuccess(response, { verified: true }, "Payment verified successfully");
@@ -191,7 +209,11 @@ export async function createRefundController(
   next: NextFunction,
 ) {
   try {
-    const refund = await razorpayService.createRefund(request.params.paymentId, request.body);
+    const refund = await razorpayService.createRefund(
+      userId(request),
+      request.params.paymentId,
+      request.body,
+    );
     sendSuccess(response, refund, "Refund created successfully");
   } catch (error) {
     next(error);
@@ -207,7 +229,10 @@ export async function retryPaymentController(
   next: NextFunction,
 ) {
   try {
-    const razorpayOrder = await razorpayService.retryPayment(request.params.paymentId);
+    const razorpayOrder = await razorpayService.retryPayment(
+      userId(request),
+      request.params.paymentId,
+    );
     sendSuccess(response, razorpayOrder, "Payment retry initiated");
   } catch (error) {
     next(error);

@@ -96,6 +96,15 @@ describe("Market price government-data PostgreSQL and HTTP integration", () => {
         { id: ids.farmer, name: "Market Price Farmer", role: "FARMER" },
       ],
     });
+    await prisma.userRoleAssignment.createMany({
+      data: [
+        { userId: ids.admin, role: "ADMIN", isPrimary: true },
+        { userId: ids.farmer, role: "FARMER", isPrimary: true },
+      ],
+    });
+    await prisma.adminPermissionAssignment.create({
+      data: { userId: ids.admin, permission: "MARKET_PRICE_SYNC", grantedBy: ids.admin },
+    });
     await prisma.crop.create({
       data: {
         id: ids.crop,

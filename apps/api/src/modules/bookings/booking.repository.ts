@@ -124,10 +124,11 @@ export const bookingRepository = {
   async updateBookingStatus(
     bookingId: string,
     status: Prisma.EnumBookingStatusFieldUpdateOperationsInput,
+    extraData: Prisma.StorageBookingUpdateInput = {},
   ) {
     return prisma.storageBooking.update({
       where: { id: bookingId },
-      data: { status },
+      data: { status, ...extraData },
       include: bookingInclude,
     });
   },

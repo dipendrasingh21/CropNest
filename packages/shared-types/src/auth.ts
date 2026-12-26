@@ -45,6 +45,7 @@ export interface TokenPairDto {
 export interface JwtAccessPayload {
   sub: string;
   role: UserRole;
+  scopeKey?: string;
   type: "access";
   iat?: number;
   exp?: number;
@@ -59,6 +60,7 @@ export type VerifiedJwtAccessPayload = JwtAccessPayload & {
 export interface JwtRefreshPayload {
   sub: string;
   role: UserRole;
+  scopeKey?: string;
   type: "refresh";
   iat?: number;
   exp?: number;

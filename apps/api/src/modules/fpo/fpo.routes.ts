@@ -2,6 +2,9 @@ import { Router } from "express";
 import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { featureRestrictionMiddleware } from "../../middleware/feature-restriction.middleware";
+import { adminPermissionMiddleware } from "../../middleware/admin-permission.middleware";
+import { sensitiveAdminActionMiddleware } from "../../middleware/sensitive-admin-action.middleware";
 import { validateBody, validateParams, validateQuery } from "../../middleware/validation.middleware";
 import {
   listAdminPayoutsController,
@@ -58,10 +61,21 @@ fpoRouter.post("/memberships", requireRole("FARMER"), validateBody(fpoIdSchema),
 fpoRouter.get("/members", requireRole("FPO"), listMembersController);
 fpoRouter.patch("/members/:membershipId", requireRole("FPO"), validateParams(membershipParamsSchema), validateBody(membershipReviewSchema), reviewMembershipController);
 fpoRouter.get("/payouts", requireRole("FPO"), listPayoutsController);
-fpoRouter.post("/payouts", requireRole("FPO"), validateBody(payoutRequestSchema), requestPayoutController);
+fpoRouter.post(
+  "/payouts",
+  requireRole("FPO"),
+  featureRestrictionMiddleware,
+  validateBody(payoutRequestSchema),
+  requestPayoutController,
+);
 
 export const adminFpoPayoutRouter = Router();
-adminFpoPayoutRouter.use(authMiddleware, requireRole("ADMIN"));
+adminFpoPayoutRouter.use(
+  authMiddleware,
+  adminPermissionMiddleware,
+  sensitiveAdminActionMiddleware,
+  requireRole("ADMIN", "SUPER_ADMIN", "FINANCE_ANALYST"),
+);
 adminFpoPayoutRouter.get("/organizations", listAdminOrganizationsController);
 adminFpoPayoutRouter.post("/organizations", validateBody(adminFpoCreateSchema), createAdminOrganizationController);
 adminFpoPayoutRouter.patch("/organizations/:fpoId/verification", validateParams(adminFpoParamsSchema), validateBody(adminFpoVerificationSchema), updateAdminOrganizationVerificationController);

@@ -6,6 +6,7 @@ import type {
   UserQueryParams,
 } from "@scs/shared-types";
 import { AppError } from "../../common/errors/app-error";
+import { isIdentityBlacklisted } from "../../common/utils/blacklist";
 import { hashPassword } from "../../common/utils/password";
 import { userRepository, type AuthenticationUser } from "./user.repository";
 
@@ -18,6 +19,13 @@ class UserService {
       throw new AppError("Either email or phone is required", {
         code: "USER_IDENTITY_REQUIRED",
         statusCode: 400,
+      });
+    }
+
+    if (phone && (await isIdentityBlacklisted("PHONE", phone))) {
+      throw new AppError("This identity is not eligible to register", {
+        code: "IDENTITY_BLACKLISTED",
+        statusCode: 403,
       });
     }
 
@@ -66,7 +74,11 @@ class UserService {
     }
 
     if (input.phone) {
-      return userRepository.findByPhoneForAuthentication(input.phone.trim());
+      const phone = input.phone.trim();
+      if (await isIdentityBlacklisted("PHONE", phone)) {
+        return null;
+      }
+      return userRepository.findByPhoneForAuthentication(phone);
     }
 
     return null;
@@ -82,6 +94,8 @@ class UserService {
 
     switch (user.status) {
       case "ACTIVE":
+      case "MONITORED":
+      case "FEATURE_RESTRICTED":
         return;
       case "INACTIVE":
         throw new AppError("Account is inactive", {

@@ -196,34 +196,40 @@ async function processDeviceAlert(
   alertData: any,
 ): Promise<void> {
   try {
-    // Create alert in database
-    await prisma.iotAlert.create({
+    const device = await iotRepository.findDeviceById(deviceId);
+    if (!device) {
+      throw new AppError("Device not found for incoming alert", {
+        code: "DEVICE_NOT_FOUND",
+        statusCode: 404,
+      });
+    }
+    const severity = ["INFO", "WARNING", "CRITICAL"].includes(alertData.severity)
+      ? alertData.severity
+      : "WARNING";
+    const message = typeof alertData.message === "string" ? alertData.message.slice(0, 2000) : "Device alert";
+    await prisma.storageAlert.create({
       data: {
         deviceId,
-        severity: alertData.severity || "INFO",
-        status: "ACTIVE",
-        message: alertData.message || "Device alert",
-        data: alertData,
+        severity,
+        status: "OPEN",
+        title: `IoT Alert: ${device.name}`,
+        message,
       },
     });
 
-    // Notify facility owner
-    const device = await iotRepository.findDeviceById(deviceId);
     if (device?.facilityId) {
-      // Get facility owner
       const facility = await prisma.storageFacility.findUnique({
         where: { id: device.facilityId },
         include: { owner: true },
       });
 
       if (facility?.ownerId) {
-        // Create notification
         await prisma.notification.create({
           data: {
             userId: facility.ownerId,
-            type: "IOT_ALERT",
+            type: "IOT",
             title: `IoT Alert: ${device.name}`,
-            message: alertData.message || "Device alert received",
+            message,
             data: {
               deviceId,
               facilityId: device.facilityId,

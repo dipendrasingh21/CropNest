@@ -27,7 +27,11 @@ export async function updateLocationController(
       timestamp: new Date(request.body.timestamp || Date.now()),
     };
 
-    await gpsTrackingService.updateTransportLocation(request.params.transportId, location);
+    await gpsTrackingService.updateTransportLocation(
+      userId(request),
+      request.params.transportId,
+      location,
+    );
 
     sendSuccess(response, { message: "Location updated successfully" });
   } catch (error) {
@@ -44,7 +48,10 @@ export async function getTrackingController(
   next: NextFunction,
 ) {
   try {
-    const tracking = await gpsTrackingService.getTransportTracking(request.params.transportId);
+    const tracking = await gpsTrackingService.getTransportTracking(
+      userId(request),
+      request.params.transportId,
+    );
     sendSuccess(response, tracking);
   } catch (error) {
     next(error);
@@ -60,7 +67,10 @@ export async function getCurrentLocationController(
   next: NextFunction,
 ) {
   try {
-    const location = await gpsTrackingService.getCurrentLocation(request.params.transportId);
+    const location = await gpsTrackingService.getCurrentLocation(
+      userId(request),
+      request.params.transportId,
+    );
     sendSuccess(response, location);
   } catch (error) {
     next(error);
@@ -76,7 +86,10 @@ export async function getETAController(
   next: NextFunction,
 ) {
   try {
-    const eta = await gpsTrackingService.calculateETA(request.params.transportId);
+    const eta = await gpsTrackingService.calculateETA(
+      userId(request),
+      request.params.transportId,
+    );
     sendSuccess(response, eta);
   } catch (error) {
     next(error);
@@ -109,7 +122,11 @@ export async function submitProofOfDeliveryController(
       },
     };
 
-    await gpsTrackingService.submitProofOfDelivery(request.params.transportId, pod);
+    await gpsTrackingService.submitProofOfDelivery(
+      userId(request),
+      request.params.transportId,
+      pod,
+    );
 
     sendSuccess(response, { message: "Proof of delivery submitted successfully" });
   } catch (error) {
@@ -126,7 +143,10 @@ export async function getRouteController(
   next: NextFunction,
 ) {
   try {
-    const route = await gpsTrackingService.getTransportRoute(request.params.transportId);
+    const route = await gpsTrackingService.getTransportRoute(
+      userId(request),
+      request.params.transportId,
+    );
     sendSuccess(response, route);
   } catch (error) {
     next(error);

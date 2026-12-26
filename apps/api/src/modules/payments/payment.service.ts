@@ -12,6 +12,7 @@ function mapPayment(payment: Awaited<ReturnType<typeof paymentRepository.findBuy
   if (!payment) return null;
   const {
     userId: _userId,
+    providerOrderId: _providerOrderId,
     providerPaymentId: _providerPaymentId,
     metadata: _metadata,
     ...safe

@@ -24,12 +24,13 @@ import {
   commissionUpdateSchema,
   auditLogQuerySchema,
   userBanSchema,
-  userRestoreSchema,
   userRoleChangeSchema,
   userAdminDetailParamsSchema,
 } from "@scs/validation";
 import { authMiddleware } from "../../middleware/auth.middleware";
+import { adminPermissionMiddleware } from "../../middleware/admin-permission.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { sensitiveAdminActionMiddleware } from "../../middleware/sensitive-admin-action.middleware";
 import {
   validateBody,
   validateParams,
@@ -52,6 +53,28 @@ import {
   listTransportRateCardsController,
   updateTransportRateCardController,
 } from "../transport/rate-card.controller";
+import {
+  grantUserRoleController,
+  revokeUserRoleController,
+} from "./role-assignment.controller";
+import {
+  beginAdminMfaSetupController,
+  confirmAdminMfaSetupController,
+} from "./admin-mfa.controller";
+import {
+  listFeeSchedulesController,
+  listFpoDiscountTiersController,
+  replaceFeeSchedulesController,
+  replaceFpoDiscountTiersController,
+} from "./admin-platform-config.controller";
+import {
+  applyUserEnforcementController,
+  reactivateUserController,
+} from "./enforcement.controller";
+import {
+  overrideUserVerificationController,
+  reviewUserVerificationController,
+} from "./verification.controller";
 import {
   banAdminUserController,
   blockAdminUserController,
@@ -163,15 +186,131 @@ const syncJobQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   pageSize: z.coerce.number().int().min(1).max(200).optional(),
 }).strict();
+const userRoleParamsSchema = z.object({ userId: z.string().trim().min(1).max(64) }).strict();
+const userRoleAssignmentSchema = z.object({
+  role: z.enum([
+    "FARMER",
+    "BUYER",
+    "STORAGE_OWNER",
+    "TRANSPORTER",
+    "FPO",
+    "ADMIN",
+    "SUPER_ADMIN",
+    "OPERATIONS_MANAGER",
+    "LOGISTICS_LEAD",
+    "FINANCE_ANALYST",
+    "VERIFICATION_OFFICER",
+    "COLD_CHAIN_MONITOR",
+    "SUPPORT_ADMIN",
+  ]),
+  scopeKey: z.string().trim().min(1).max(128).default("GLOBAL"),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
+const userEnforcementSchema = z.object({
+  tier: z.enum([
+    "SOFT_WARNING",
+    "FEATURE_RESTRICTION",
+    "TEMPORARY_SUSPENSION",
+    "PERMANENT_BAN",
+  ]),
+  reason: z.string().trim().min(10).max(2000),
+  expiresAt: z.coerce.date().optional(),
+  blacklistIdentities: z.array(z.object({
+    type: z.enum(["PHONE", "PAN", "GST", "VEHICLE_RC"]),
+    value: z.string().trim().min(3).max(64),
+  }).strict()).max(20).optional(),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
+const userReactivationSchema = z.object({
+  evidenceDocumentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(20),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
+const userVerificationReviewSchema = z.object({
+  status: z.enum(["UNVERIFIED", "IN_REVIEW", "NEEDS_RESUBMISSION", "VERIFIED", "EXPIRED", "REJECTED"]),
+  documentType: z.string().trim().min(1).max(64),
+  reviewNotes: z.string().trim().max(2000).optional(),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
+const userVerificationOverrideSchema = z.object({
+  documentType: z.string().trim().min(1).max(64),
+  overrideDays: z.number().int().min(1).max(30),
+  overrideReason: z.string().trim().min(10).max(1000),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
+const userAppealReviewSchema = z.object({
+  decision: z.enum(["APPROVE", "REJECT"]),
+  evidenceDocumentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(20).optional(),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict().superRefine((value, context) => {
+  if (value.decision === "APPROVE" && !value.evidenceDocumentIds?.length) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["evidenceDocumentIds"],
+      message: "verified corrective evidence is required to approve an appeal",
+    });
+  }
+});
+const feeScheduleInputSchema = z.object({
+  feeType: z.enum(["CANCELLATION", "CONVENIENCE", "SERVICE"]),
+  name: z.string().trim().min(1).max(128),
+  description: z.string().trim().max(1000).optional(),
+  rateType: z.enum(["PERCENTAGE", "FIXED", "TIERED"]),
+  rateValue: z.number().nonnegative(),
+  minAmount: z.number().nonnegative().optional(),
+  maxAmount: z.number().nonnegative().optional(),
+  conditions: z.record(z.unknown()).optional(),
+}).strict();
+const feeScheduleUpdateSchema = z.object({
+  schedules: z.array(feeScheduleInputSchema).min(1).max(100),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
+const fpoDiscountTierSchema = z.object({
+  minVolumeKg: z.number().nonnegative(),
+  maxVolumeKg: z.number().positive(),
+  discountPercentage: z.number().min(0).max(100),
+}).strict();
+const fpoDiscountTiersUpdateSchema = z.object({
+  tiers: z.array(fpoDiscountTierSchema).min(1).max(100),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict();
 
 export const adminRouter = Router();
-adminRouter.use(authMiddleware, requireRole("ADMIN"));
+adminRouter.use(authMiddleware, adminPermissionMiddleware, sensitiveAdminActionMiddleware);
 
 adminRouter.post(
   "/auth/verify-password",
   requireRole("SUPER_ADMIN"),
   validateBody(verifySuperAdminPasswordSchema),
   verifySuperAdminPasswordController,
+);
+adminRouter.post(
+  "/mfa/setup",
+  requireRole(
+    "SUPER_ADMIN",
+    "ADMIN",
+    "OPERATIONS_MANAGER",
+    "LOGISTICS_LEAD",
+    "FINANCE_ANALYST",
+    "VERIFICATION_OFFICER",
+    "COLD_CHAIN_MONITOR",
+    "SUPPORT_ADMIN",
+  ),
+  beginAdminMfaSetupController,
+);
+adminRouter.post(
+  "/mfa/verify",
+  requireRole(
+    "SUPER_ADMIN",
+    "ADMIN",
+    "OPERATIONS_MANAGER",
+    "LOGISTICS_LEAD",
+    "FINANCE_ANALYST",
+    "VERIFICATION_OFFICER",
+    "COLD_CHAIN_MONITOR",
+    "SUPPORT_ADMIN",
+  ),
+  validateBody(z.object({ code: z.string().regex(/^\d{6}$/) }).strict()),
+  confirmAdminMfaSetupController,
 );
 adminRouter.post(
   "/users/create-admin",
@@ -329,8 +468,26 @@ adminRouter.post(
 adminRouter.get("/settings/commissions", listCommissionsController);
 adminRouter.put(
   "/settings/commissions",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
   validateBody(commissionUpdateSchema),
   updateCommissionsController,
+);
+adminRouter.get("/settings/fees", listFeeSchedulesController);
+adminRouter.put(
+  "/settings/fees",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateBody(feeScheduleUpdateSchema),
+  replaceFeeSchedulesController,
+);
+adminRouter.get("/settings/fpo-discount-tiers", listFpoDiscountTiersController);
+adminRouter.put(
+  "/settings/fpo-discount-tiers",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateBody(fpoDiscountTiersUpdateSchema),
+  replaceFpoDiscountTiersController,
 );
 
 // Notification preferences
@@ -357,6 +514,22 @@ adminRouter.post(
 
 // Users management (moderation)
 adminRouter.get("/users", validateQuery(adminUserQuerySchema), listAdminUsersController);
+adminRouter.post(
+  "/users/:userId/roles",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userRoleParamsSchema),
+  validateBody(userRoleAssignmentSchema),
+  grantUserRoleController,
+);
+adminRouter.delete(
+  "/users/:userId/roles",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userRoleParamsSchema),
+  validateBody(userRoleAssignmentSchema),
+  revokeUserRoleController,
+);
 adminRouter.patch(
   "/users/:userId",
   requireRole("SUPER_ADMIN"),
@@ -371,32 +544,73 @@ adminRouter.get(
 );
 adminRouter.post(
   "/users/:userId/ban",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
   validateParams(userIdParamsSchema),
   validateBody(userBanSchema),
   banAdminUserController,
 );
 adminRouter.post(
+  "/users/:userId/enforcement",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userIdParamsSchema),
+  validateBody(userEnforcementSchema),
+  applyUserEnforcementController,
+);
+adminRouter.post(
+  "/users/:userId/reactivate",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userIdParamsSchema),
+  validateBody(userReactivationSchema),
+  reactivateUserController,
+);
+adminRouter.post(
+  "/users/:userId/verification",
+  requireRole("SUPER_ADMIN", "VERIFICATION_OFFICER"),
+  validateParams(userIdParamsSchema),
+  validateBody(userVerificationReviewSchema),
+  reviewUserVerificationController,
+);
+adminRouter.post(
+  "/users/:userId/verification/override",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userIdParamsSchema),
+  validateBody(userVerificationOverrideSchema),
+  overrideUserVerificationController,
+);
+adminRouter.post(
   "/users/:userId/block",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
   validateParams(userIdParamsSchema),
   validateBody(z.object({ reason: z.string().trim().min(10).max(2000) }).strict()),
   blockAdminUserController,
 );
 adminRouter.post(
   "/users/:userId/restore",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
   validateParams(userIdParamsSchema),
-  validateBody(userRestoreSchema),
+  validateBody(userReactivationSchema),
   restoreAdminUserController,
 );
 adminRouter.post(
   "/users/:userId/appeal/review",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
   validateParams(userIdParamsSchema),
-  validateBody(z.object({ decision: z.enum(["APPROVE", "REJECT"]) }).strict()),
+  validateBody(userAppealReviewSchema),
   reviewUserAppealController,
 );
 adminRouter.patch(
   "/users/:userId/appeal",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
   validateParams(userIdParamsSchema),
-  validateBody(z.object({ decision: z.enum(["APPROVE", "REJECT"]) }).strict()),
+  validateBody(userAppealReviewSchema),
   reviewUserAppealController,
 );
 adminRouter.patch(

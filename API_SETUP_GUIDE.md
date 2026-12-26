@@ -15,6 +15,156 @@ Yeh guide batati hai ki CropNest backend mein jo external services add kiye gaye
 5. [Environment Configuration](#5-environment-configuration)
 6. [Database Migration](#6-database-migration)
 7. [Testing the APIs](#7-testing-the-apis)
+8. [Security, Verification, and Privacy APIs](#security-verification-and-privacy-apis)
+
+---
+
+## Security, Verification, and Privacy APIs
+
+### Environment and migration
+
+Set `MFA_ENCRYPTION_KEY` and `BLACKLIST_HASH_KEY` to different randomly generated secrets with at least 32 characters. Production startup requires both. MFA TOTP secrets are encrypted at rest; blacklist identifiers are HMACed before storage. Do not reuse `JWT_SECRET`.
+
+The admin router checks each endpoint's granular permission. `SUPER_ADMIN` has full control; legacy `ADMIN` accounts require explicit `AdminPermissionAssignment` grants. Every destructive/sensitive admin mutation requires an enabled `UserMFA`, `x-mfa-code`, and a meaningful `x-audit-reason` (10-1000 characters); the reason is written to `ImmutableAuditLog`.
+
+Before deployment, check the migration status, take a database backup, and deploy the pending migrations. Prisma applies migrations in timestamp order, so the two security migrations run in this order:
+
+```bash
+npx prisma migrate status
+pg_dump --format=custom --file="cropnest-pre-security.dump" "$DATABASE_URL"
+npx prisma migrate deploy
+npx prisma generate
+```
+
+The migrations are `20261226090000_add_unverified_status` followed by `20261226100000_add_security_platform_controls`. The latter also seeds initial Potato, Tomato, Onion, and Apple safe bands. `migrate deploy` applies all pending migrations, so stop if `migrate status` shows unrelated pending migrations. The migration backfills each existing user's current role as a `GLOBAL` assignment.
+
+PowerShell commands for separate 32+ character secrets and a timestamped database backup:
+
+```powershell
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$mfaBytes = New-Object byte[] 48
+$blacklistBytes = New-Object byte[] 48
+$rng.GetBytes($mfaBytes)
+$rng.GetBytes($blacklistBytes)
+$MFA_ENCRYPTION_KEY = [Convert]::ToBase64String($mfaBytes)
+$BLACKLIST_HASH_KEY = [Convert]::ToBase64String($blacklistBytes)
+[pscustomobject]@{ MFA_ENCRYPTION_KEY = $MFA_ENCRYPTION_KEY; BLACKLIST_HASH_KEY = $BLACKLIST_HASH_KEY }
+$rng.Dispose()
+
+$backupPath = Join-Path (Get-Location) ("cropnest-pre-security-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".dump")
+pg_dump --format=custom --file="$backupPath" "$env:DATABASE_URL"
+if ($LASTEXITCODE -ne 0) { throw "Database backup failed; do not apply migrations." }
+npx prisma migrate status
+if ($LASTEXITCODE -ne 0) { throw "Migration status check failed; do not apply migrations." }
+npx prisma migrate deploy
+if ($LASTEXITCODE -ne 0) { throw "Migration deployment failed." }
+npx prisma generate
+if ($LASTEXITCODE -ne 0) { throw "Prisma Client generation failed." }
+```
+
+Store the generated values in the deployment secret manager; do not commit them or write them into tracked files.
+
+### Role switching
+
+| API Endpoint | Method | Description |
+|---|---|---|
+| `/api/v1/auth/roles` | GET | List the caller's active role and scope assignments |
+| `/api/v1/auth/switch-role` | POST | Rotate the refresh session and issue tokens for an assigned role/scope |
+| `/api/v1/admin/users/:userId/roles` | POST | Super Admin assigns a role; requires MFA and an audit reason |
+| `/api/v1/admin/users/:userId/roles` | DELETE | Super Admin revokes a role; last active role cannot be revoked |
+
+Switch-role request body:
+
+```json
+{
+  "refreshToken": "current-refresh-token",
+  "role": "FPO",
+  "scopeKey": "GLOBAL"
+}
+```
+
+Role grant/revoke requests accept `role`, `scopeKey`, and `auditReason` (minimum 10 characters). Protected mutations require `x-mfa-code` and `x-audit-reason` headers. A successful role switch rotates the supplied refresh token; replace both client tokens.
+
+### Super Admin MFA and sensitive actions
+
+| API Endpoint | Method | Description |
+|---|---|---|
+| `/api/v1/admin/mfa/setup` | POST | Begin authenticator-app setup; returns a one-time TOTP secret and `otpauth://` URI |
+| `/api/v1/admin/mfa/verify` | POST | Verify the six-digit setup code and enable MFA |
+| `/api/v1/admin/settings/commissions` | PUT | Requires enabled MFA and `x-audit-reason` |
+| `/api/v1/admin/settings/fees` | GET/PUT | Read or replace commission, service, convenience, and cancellation fee schedules; PUT requires MFA and an audit reason |
+| `/api/v1/admin/settings/fpo-discount-tiers` | GET/PUT | Read or replace FPO bulk-discount tiers; PUT requires MFA and an audit reason |
+| `/api/v1/admin/users/:userId/enforcement` | POST | Apply a graduated enforcement tier; requires MFA and an audit reason |
+| `/api/v1/admin/users/:userId/reactivate` | POST | Reactivate after verified corrective evidence; requires MFA and an audit reason; enters 14-day monitored status |
+| `/api/v1/admin/users/:userId/restore` | POST | Legacy alias for evidence-based reactivation; same MFA and evidence requirements |
+| `/api/v1/admin/users/:userId/appeal/review` | POST | Super Admin reviews an appeal; approval requires verified corrective evidence and starts monitored status |
+| `/api/v1/admin/users/:userId/verification` | POST | Verification Officer reviews a lifecycle transition |
+| `/api/v1/admin/users/:userId/verification/override` | POST | Super Admin manual verification override for 1-30 days; requires MFA and an audit reason |
+| `/api/v1/admin/users/:userId/ban` | POST | Existing legacy endpoint applies a 15-day temporary suspension, not a permanent ban |
+
+MFA verification request body is `{ "code": "123456" }`. A configured encryption key is mandatory to start setup. Store the authenticator seed securely and never log or share it.
+
+Enforcement body example:
+
+```json
+{
+  "tier": "TEMPORARY_SUSPENSION",
+  "reason": "Repeated verified safety violations",
+  "expiresAt": "2026-12-31T12:00:00.000Z",
+  "auditReason": "Case review and supporting evidence confirmed"
+}
+```
+
+`TEMPORARY_SUSPENSION` requires a future `expiresAt`; its expiry restores only listings and vehicles this action hid or disabled. A permanent ban can include `blacklistIdentities` entries with type `PAN`, `GST`, or `VEHICLE_RC`; the account phone is included automatically when present. Raw identifiers are not stored in the blacklist table. Reactivation requires at least one document owned by the account with `verificationStatus: VERIFIED`; sessions are revoked and the account remains `MONITORED` for 14 days.
+
+Verification review body fields are `status`, `documentType`, optional `reviewNotes`, and `auditReason`. A manual override body uses `documentType`, `overrideDays` (1-30), `overrideReason`, and `auditReason`. Scheduled jobs expire overrides and monitored periods.
+
+Admin config PUT bodies use `{ "schedules": [...], "auditReason": "..." }` for `/settings/fees` and `{ "tiers": [...], "auditReason": "..." }` for `/settings/fpo-discount-tiers`. Super Admin mutations require both `x-mfa-code` and `x-audit-reason` headers in addition to the body reason.
+
+### Consent and Data Principal requests
+
+| API Endpoint | Method | Description |
+|---|---|---|
+| `/api/v1/privacy/terms` | GET | List current policy versions |
+| `/api/v1/privacy/consents` | POST | Accept a currently active policy version and record IP/device metadata |
+| `/api/v1/privacy/consents/withdraw` | POST | Withdraw a consent record |
+| `/api/v1/privacy/me` | GET | Return the authenticated user's personal-data summary |
+| `/api/v1/privacy/data-requests` | POST | Return an access summary or queue a correction/erasure request |
+| `/api/v1/privacy/data-requests` | GET | List the caller's request statuses |
+| `/api/v1/admin/privacy/terms-versions` | POST | Super Admin activates a policy version; requires MFA and an audit reason |
+| `/api/v1/admin/privacy/data-requests` | GET | List Data Principal correction/erasure requests for review |
+| `/api/v1/admin/privacy/data-requests/:requestId/approve` | POST | Approve a correction or erasure request; requires MFA and `x-audit-reason` |
+| `/api/v1/admin/privacy/data-requests/:requestId/execute` | POST | Execute an approved request; requires MFA and `x-audit-reason` |
+
+Accept-consent body: `{ "termsVersionId": "...", "consentType": "TERMS_OF_SERVICE", "deviceMetadata": {} }`. When active Terms or Privacy versions change, authenticated requests outside `/auth`, `/privacy`, and the payment webhook are blocked with HTTP `451` and code `RECONSENT_REQUIRED` until the user accepts both current versions.
+
+Correction and erasure requests are queued for review and require separate admin approval and execution. Corrections are limited to name, email, phone, and HTTPS avatar URL. Erasure anonymizes eligible account identity fields and disables the account; immutable audit, payment/escrow, and statutory records are retained. Access requests return the user-scoped data summary immediately.
+
+### Dispatch, ePOD, escrow freeze, and settlement APIs
+
+| API Endpoint | Method | Description |
+|---|---|---|
+| `/api/v1/transporter/transports/:transportId/dispatch-pass` | POST | Transporter issues a dispatch pass with QR, hashed 6-digit OTP fallback, gross/tare weights, geolocation, and optional evidence |
+| `/api/v1/buyer/transports/:transportId/epod` | POST | Buyer confirms QR or OTP plus destination dual weights and geotagged evidence |
+| `/api/v1/disputes` | POST | A buyer dispute raised within 24 hours of ePOD freezes the escrow account |
+
+Dispatch-pass body includes `grossWeightKg`, `tareWeightKg`, `latitude`, `longitude`, optional `moisturePercentage`, `imageUrl`, `weighSlipUrl`, and optional `partialAdvancePercentage`. The QR value and OTP are returned once by the API. Only the OTP hash is stored.
+
+ePOD body includes `confirmationMethod`, `confirmationCode`, destination gross/tare weights, latitude/longitude, optional moisture and evidence URLs. Weight variance beyond `platform:escrow:variance.maxWeightVariancePercentage` or moisture variance beyond `platform:escrow:variance.maxMoisturePercentage` creates an escrow freeze. Defaults are 2% and 3%.
+
+Confirmed, uncontested ePOD creates payout ledger splits for Farmer, Transporter, Storage Owner where eligible storage accruals exist, and Platform. Farmer and transporter entries become `READY_FOR_PSP` at T+2; platform/storage entries become ready at T+1. This is an internal ledger state only; no bank transfer is initiated or marked completed.
+
+**Settlement limitation:** `EscrowAccount` and `PayoutSplit` writes are disabled by default. Set `ESCROW_LEDGER_MODE=internal` only to enable internal bookkeeping; this does not place funds in a regulated escrow account or execute Razorpay Route transfers. Actual custody and money movement require regulated PSP/Razorpay Route credentials and implementation. No fake real-money transfer is performed.
+
+### Dynamic booking and order fees
+
+Order/cart checkout applies the latest active `SERVICE` and `CONVENIENCE` `FeeSchedule`; verified FPO members receive the matching active `FPODiscountTier` discount by order volume. Storage bookings use the same configured platform fee calculation. Transport bookings store their configured platform fee separately from carrier price. Storage and transport cancellation fees are read from the active `CANCELLATION` schedule. An absent schedule means zero fee; invalid tiered schedules fail explicitly rather than falling back to a hardcoded rate.
+
+Tiered fee `conditions` use a `tiers` array with `minAmount`, optional `maxAmount`, and percentage `rateValue`, for example `{ "tiers": [{ "minAmount": 0, "maxAmount": 9999, "rateValue": 2 }, { "minAmount": 10000, "rateValue": 1.5 }] }`.
+
+### Operations handoffs and commodity IoT bands
+
+Temporary suspension or permanent ban of an operator with active trips or storage bookings creates an `OperationsHandoff` and notifies active Operations Managers. Telemetry checks active bookings in the monitored chamber against seeded commodity bands; when no supported commodity is stored, chamber/facility thresholds remain the fallback.
 
 ---
 

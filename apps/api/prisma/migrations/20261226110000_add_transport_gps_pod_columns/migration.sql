@@ -1,0 +1,15 @@
+ALTER TABLE "TransportBooking"
+    ADD COLUMN IF NOT EXISTS "currentLatitude" DECIMAL(10,8),
+    ADD COLUMN IF NOT EXISTS "currentLongitude" DECIMAL(11,8),
+    ADD COLUMN IF NOT EXISTS "pickupLatitude" DECIMAL(10,8),
+    ADD COLUMN IF NOT EXISTS "pickupLongitude" DECIMAL(11,8),
+    ADD COLUMN IF NOT EXISTS "deliveryLatitude" DECIMAL(10,8),
+    ADD COLUMN IF NOT EXISTS "deliveryLongitude" DECIMAL(11,8),
+    ADD COLUMN IF NOT EXISTS "lastLocationUpdateAt" TIMESTAMP(3),
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryImages" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryNotes" TEXT,
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryRecipientName" TEXT,
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryRecipientPhone" TEXT,
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryTimestamp" TIMESTAMP(3),
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryLatitude" DECIMAL(10,8),
+    ADD COLUMN IF NOT EXISTS "proofOfDeliveryLongitude" DECIMAL(11,8);

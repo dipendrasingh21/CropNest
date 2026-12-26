@@ -15,6 +15,16 @@ jest.mock("../src/modules/notifications/notification.service", () => ({
     createNotification: jest.fn().mockResolvedValue({ id: "notif-1" }),
   },
 }));
+jest.mock("../src/lib/prisma", () => ({
+  prisma: {
+    electronicPOD: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      update: jest.fn(),
+    },
+    escrowAccount: { updateMany: jest.fn() },
+    $transaction: jest.fn().mockResolvedValue([]),
+  },
+}));
 
 import { DisputeStatus } from "@prisma/client";
 import { disputeRepository } from "../src/modules/disputes/dispute.repository";

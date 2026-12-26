@@ -3,6 +3,7 @@ import type { AssignTransportRequest, CreateTransportRequest } from "@scs/shared
 import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { transportService } from "./transport.service";
+import { custodyService } from "../payments/custody.service";
 function userId(request: Request): string {
   if (!request.user) throw new AppError("Unauthorized", { code: "UNAUTHORIZED", statusCode: 401 });
   return request.user.userId;
@@ -87,6 +88,55 @@ export async function updateTransportStatusController(
         request.params.transportId,
         request.body.status,
       ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function issueDispatchPassController(
+  request: Request<{ transportId: string }>,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    sendSuccess(
+      response,
+      await custodyService.issueDispatchPass(
+        userId(request),
+        request.params.transportId,
+        request.body,
+        {
+          ipAddress: request.ip ?? request.socket.remoteAddress ?? "",
+          userAgent: request.get("user-agent") ?? undefined,
+        },
+      ),
+      "Dispatch pass issued",
+      201,
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function confirmEPODController(
+  request: Request<{ transportId: string }>,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    sendSuccess(
+      response,
+      await custodyService.confirmEPOD(
+        userId(request),
+        request.params.transportId,
+        request.body,
+        {
+          ipAddress: request.ip ?? request.socket.remoteAddress ?? "",
+          userAgent: request.get("user-agent") ?? undefined,
+        },
+      ),
+      "Electronic proof of delivery confirmed",
     );
   } catch (error) {
     next(error);

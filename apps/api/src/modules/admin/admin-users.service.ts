@@ -16,11 +16,23 @@ import { auditLogRepository } from "../audit-logs/audit-log.repository";
 import { notificationService } from "../notifications/notification.service";
 import { sendUserPushNotification } from "../notifications/push-notification.service";
 import { hashPassword, verifyPassword } from "../../common/utils/password";
+import { refreshSessionRepository } from "../auth/refresh-session.repository";
 
 type RequestMeta = { ip?: string; userAgent?: string };
 
 function ensureAdminOrThrow(actor: { userId: string; role: string }) {
-  if (actor.role !== "ADMIN" && actor.role !== "SUPER_ADMIN") {
+  if (
+    ![
+      "ADMIN",
+      "SUPER_ADMIN",
+      "OPERATIONS_MANAGER",
+      "LOGISTICS_LEAD",
+      "FINANCE_ANALYST",
+      "VERIFICATION_OFFICER",
+      "COLD_CHAIN_MONITOR",
+      "SUPPORT_ADMIN",
+    ].includes(actor.role)
+  ) {
     throw new AppError("Administrator access required", {
       code: "FORBIDDEN",
       statusCode: 403,
@@ -80,6 +92,13 @@ export class AdminUsersService {
         role: input.role,
         status: "ACTIVE",
         verificationStatus: "VERIFIED",
+        roleAssignments: {
+          create: {
+            role: input.role,
+            scopeKey: "GLOBAL",
+            isPrimary: true,
+          },
+        },
       },
       select: PUBLIC_USER_SELECT,
     });
@@ -383,6 +402,12 @@ export class AdminUsersService {
     meta: RequestMeta = {},
   ): Promise<PublicUserDto> {
     ensureAdminOrThrow(actor);
+    if (decision === "APPROVE") {
+      throw new AppError("Use evidence-based reactivation to approve an appeal", {
+        code: "REACTIVATION_EVIDENCE_REQUIRED",
+        statusCode: 422,
+      });
+    }
     const before = await prisma.user.findUnique({
       where: { id: targetUserId },
       select: { ...PUBLIC_USER_SELECT, status: true, role: true },
@@ -402,12 +427,9 @@ export class AdminUsersService {
         statusCode: 404,
       });
     }
-    const approved = decision === "APPROVE";
     const updated = await prisma.user.update({
       where: { id: targetUserId },
-      data: approved
-        ? { status: "ACTIVE", suspensionEndDate: null, suspensionReason: null, appealText: null }
-        : { status: "PERMANENTLY_BANNED", suspensionEndDate: null, appealText: null },
+      data: { appealText: null },
       select: PUBLIC_USER_SELECT,
     });
     await auditLogRepository.create({
@@ -420,10 +442,8 @@ export class AdminUsersService {
       ipAddress: meta.ip,
       userAgent: meta.userAgent,
     });
-    const title = approved ? "Suspension appeal approved" : "Suspension appeal declined";
-    const message = approved
-      ? "Your appeal was approved and your account is active again."
-      : "Your appeal was reviewed and your suspension remains in effect.";
+    const title = "Suspension appeal declined";
+    const message = "Your appeal was reviewed and your current account restriction remains in effect.";
     try {
       await notificationService.createSystemNotification(
         actor.userId,
@@ -475,11 +495,44 @@ export class AdminUsersService {
       );
     }
     const newRole = input.newRole as UserRole;
-    const updated = await prisma.user.update({
-      where: { id: targetUserId },
-      data: { role: newRole },
-      select: PUBLIC_USER_SELECT,
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.userRoleAssignment.updateMany({
+        where: { userId: targetUserId, isPrimary: true },
+        data: { isPrimary: false },
+      });
+      await tx.userRoleAssignment.updateMany({
+        where: {
+          userId: targetUserId,
+          role: before.role,
+          scopeKey: "GLOBAL",
+          isActive: true,
+        },
+        data: { isActive: false },
+      });
+      await tx.userRoleAssignment.upsert({
+        where: {
+          userId_role_scopeKey: {
+            userId: targetUserId,
+            role: newRole,
+            scopeKey: "GLOBAL",
+          },
+        },
+        create: {
+          userId: targetUserId,
+          role: newRole,
+          scopeKey: "GLOBAL",
+          isActive: true,
+          isPrimary: true,
+        },
+        update: { isActive: true, isPrimary: true, expiresAt: null },
+      });
+      return tx.user.update({
+        where: { id: targetUserId },
+        data: { role: newRole },
+        select: PUBLIC_USER_SELECT,
+      });
     });
+    await refreshSessionRepository.revokeAllUserSessions(targetUserId);
     await auditLogRepository.create({
       userId: actor.userId,
       action: "USER_ROLE_CHANGED",

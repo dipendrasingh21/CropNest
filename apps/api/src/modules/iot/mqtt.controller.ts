@@ -1,7 +1,25 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { mqttBrokerService } from "./mqtt-broker.service";
+import { AppError } from "../../common/errors";
+import { prisma } from "../../lib/prisma";
+
+async function assertDeviceAccess(request: Request<{ deviceId: string }>) {
+  if (!request.user) {
+    throw new AppError("Unauthorized", { code: "UNAUTHORIZED", statusCode: 401 });
+  }
+  if (request.user.role === "ADMIN" || request.user.role === "SUPER_ADMIN") return;
+  const device = await prisma.sensorDevice.findUnique({
+    where: { deviceId: request.params.deviceId },
+    include: { facility: { include: { owner: { select: { userId: true } } } } },
+  });
+  if (!device || device.facility.owner.userId !== request.user.userId) {
+    throw new AppError("You do not own this IoT device", {
+      code: "FORBIDDEN",
+      statusCode: 403,
+    });
+  }
+}
 
 /**
  * Subscribe to device topic
@@ -12,6 +30,7 @@ export async function subscribeToDeviceController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     await mqttBrokerService.subscribeToDeviceTopic(request.params.deviceId);
     sendSuccess(response, { message: "Subscribed to device topic" });
   } catch (error) {
@@ -28,6 +47,7 @@ export async function unsubscribeFromDeviceController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     await mqttBrokerService.unsubscribeFromDeviceTopic(request.params.deviceId);
     sendSuccess(response, { message: "Unsubscribed from device topic" });
   } catch (error) {
@@ -44,6 +64,7 @@ export async function publishCommandController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     const { command, payload } = request.body;
 
     await mqttBrokerService.publishCommandToDevice(
@@ -67,6 +88,7 @@ export async function subscribeToAlertsController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     await mqttBrokerService.subscribeToDeviceAlerts(request.params.deviceId);
     sendSuccess(response, { message: "Subscribed to device alerts" });
   } catch (error) {
@@ -83,6 +105,7 @@ export async function getDeviceStatusController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     const status = await mqttBrokerService.getDeviceStatus(request.params.deviceId);
     sendSuccess(response, status);
   } catch (error) {
@@ -99,6 +122,7 @@ export async function sendDeviceConfigController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     await mqttBrokerService.sendDeviceConfiguration(
       request.params.deviceId,
       request.body,
@@ -118,6 +142,7 @@ export async function requestFirmwareUpdateController(
   next: NextFunction,
 ) {
   try {
+    await assertDeviceAccess(request);
     const { firmwareVersion } = request.body;
 
     await mqttBrokerService.requestFirmwareUpdate(

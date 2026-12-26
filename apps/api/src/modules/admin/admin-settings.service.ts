@@ -98,7 +98,18 @@ const COMMISSION_DEFAULTS: Record<CommissionKey, CommissionUpdateRequest> = {
 type RequestMeta = { ip?: string; userAgent?: string };
 
 function ensureAdminOrThrow(actor: { userId: string; role: string }) {
-  if (actor.role !== "ADMIN" && actor.role !== "SUPER_ADMIN") {
+  if (
+    ![
+      "ADMIN",
+      "SUPER_ADMIN",
+      "OPERATIONS_MANAGER",
+      "LOGISTICS_LEAD",
+      "FINANCE_ANALYST",
+      "VERIFICATION_OFFICER",
+      "COLD_CHAIN_MONITOR",
+      "SUPPORT_ADMIN",
+    ].includes(actor.role)
+  ) {
     throw new AppError("Administrator access required", {
       code: "FORBIDDEN",
       statusCode: 403,

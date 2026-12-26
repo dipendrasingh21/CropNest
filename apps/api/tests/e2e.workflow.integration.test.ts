@@ -389,6 +389,17 @@ describe("END-TO-END BUSINESS WORKFLOW (Cross-Domain Integration)", () => {
     await transportService.updateStatus(transporterUserId, transportId, "PICKUP_STARTED");
     await transportService.updateStatus(transporterUserId, transportId, "PICKED_UP");
     await transportService.updateStatus(transporterUserId, transportId, "IN_TRANSIT");
+    await expect(
+      transportService.updateStatus(transporterUserId, transportId, "DELIVERED"),
+    ).rejects.toMatchObject({ code: "DELIVERY_PROOF_REQUIRED" });
+    await prisma.transportBooking.update({
+      where: { id: transportId },
+      data: {
+        proofOfDeliveryTimestamp: new Date(),
+        proofOfDeliveryLatitude: 28.6139,
+        proofOfDeliveryLongitude: 77.209,
+      },
+    });
     const delivered = await transportService.updateStatus(
       transporterUserId,
       transportId,

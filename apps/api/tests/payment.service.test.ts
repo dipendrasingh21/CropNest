@@ -3,6 +3,7 @@ jest.mock("../src/modules/payments/payment.repository", () => ({
     findBuyerOrder: jest.fn(),
     findFarmerOrder: jest.fn(),
     findPaymentByOrderId: jest.fn(),
+    findPaymentById: jest.fn(),
     createPayment: jest.fn(),
     findBuyerPayment: jest.fn(),
     findFarmerPayment: jest.fn(),
@@ -22,6 +23,7 @@ jest.mock("../src/modules/notifications/notification.service", () => ({
 import { Prisma } from "@prisma/client";
 import { paymentRepository } from "../src/modules/payments/payment.repository";
 import { paymentService } from "../src/modules/payments/payment.service";
+import { razorpayService } from "../src/modules/payments/razorpay.service";
 
 const order = {
   id: "order-a",
@@ -76,5 +78,32 @@ describe("payment settlement", () => {
     await expect(
       paymentService.updatePaymentStatus("farmer-a", "payment-a", "PROCESSING"),
     ).rejects.toMatchObject({ code: "PAYMENT_STATUS_INVALID", statusCode: 409 });
+  });
+
+  it("blocks refunds and retries for payments owned by another buyer", async () => {
+    jest.mocked(paymentRepository.findBuyerPayment).mockResolvedValue(null);
+
+    await expect(
+      razorpayService.createRefund("buyer-b", "payment-a", {}),
+    ).rejects.toMatchObject({ code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+    await expect(
+      razorpayService.retryPayment("buyer-b", "payment-a"),
+    ).rejects.toMatchObject({ code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+  });
+
+  it("rejects a failed webhook that does not match the stored Razorpay order", async () => {
+    jest.mocked(paymentRepository.findPaymentById).mockResolvedValue({
+      id: "payment-a",
+      status: "PENDING",
+      providerOrderId: "order_123",
+    } as never);
+
+    await expect(
+      razorpayService.processRazorpayPaymentFailure(
+        "payment-a",
+        "pay_123",
+        "order_foreign",
+      ),
+    ).rejects.toMatchObject({ code: "PAYMENT_ORDER_MISMATCH", statusCode: 409 });
   });
 });

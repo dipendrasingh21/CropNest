@@ -10,6 +10,7 @@ import type {
 import { AppError } from "../../common/errors";
 import { notificationService } from "../notifications/notification.service";
 import { disputeRepository } from "./dispute.repository";
+import { prisma } from "../../lib/prisma";
 
 function notFound(resource: string): AppError {
   return new AppError(`${resource} not found`, { code: "NOT_FOUND", statusCode: 404 });
@@ -145,6 +146,38 @@ export const disputeService = {
         description: input.description,
       });
 
+      if (isBuyer) {
+        const epod = await prisma.electronicPOD.findUnique({
+          where: { orderId: order.id },
+          select: { confirmedAt: true, status: true, id: true },
+        });
+        if (
+          epod?.confirmedAt &&
+          Date.now() - epod.confirmedAt.getTime() <= 24 * 60 * 60 * 1000 &&
+          epod.status !== "REJECTED"
+        ) {
+          await prisma.$transaction([
+            prisma.escrowAccount.updateMany({
+              where: { orderId: order.id, status: { notIn: ["RELEASED", "FROZEN"] } },
+              data: {
+                status: "DISPUTED",
+                disputedAt: new Date(),
+                disputeReason: `Buyer quality/weight dispute: ${input.reason}`,
+              },
+            }),
+            prisma.electronicPOD.update({
+              where: { id: epod.id },
+              data: {
+                status: "DISPUTED",
+                disputeRaised: true,
+                disputeRaisedAt: new Date(),
+                disputeReason: input.description,
+              },
+            }),
+          ]);
+        }
+      }
+
       // 6. Send in-app notification to counterparty
       if (counterpartyId) {
         try {
@@ -185,7 +218,11 @@ export const disputeService = {
     }
 
     // IDOR protection: only claimant, order buyer, order farmer, or ADMIN can view
-    if (userRole !== "ADMIN" && userRole !== "SUPER_ADMIN") {
+    if (
+      userRole !== "ADMIN" &&
+      userRole !== "SUPER_ADMIN" &&
+      userRole !== "OPERATIONS_MANAGER"
+    ) {
       const isClaimant = dispute.openedById === userId;
       const isBuyer = dispute.order?.buyerId === userId;
       const isFarmer = dispute.order?.farmerId === userId;
@@ -210,7 +247,11 @@ export const disputeService = {
     let items: Awaited<ReturnType<typeof disputeRepository.findDisputeById>>[];
     let total: number;
 
-    if (userRole === "ADMIN" || userRole === "SUPER_ADMIN") {
+    if (
+      userRole === "ADMIN" ||
+      userRole === "SUPER_ADMIN" ||
+      userRole === "OPERATIONS_MANAGER"
+    ) {
       [items, total] = await disputeRepository.listAllDisputes({
         page,
         pageSize,

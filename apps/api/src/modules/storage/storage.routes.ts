@@ -24,6 +24,7 @@ import {
 } from "./storage.controller";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { featureRestrictionMiddleware } from "../../middleware/feature-restriction.middleware";
 import { validateBody } from "../../middleware/validation.middleware";
 import {
   bookingCreateSchema,
@@ -64,7 +65,12 @@ storageRouter.get("/features", listStorageFeaturesController);
 const farmerBookingRouter = Router();
 farmerBookingRouter.use(authMiddleware, requireRole("FARMER"));
 farmerBookingRouter.get("/bookings", listBookingsController);
-farmerBookingRouter.post("/bookings", validateBody(bookingCreateSchema), createBookingController);
+farmerBookingRouter.post(
+  "/bookings",
+  featureRestrictionMiddleware,
+  validateBody(bookingCreateSchema),
+  createBookingController,
+);
 farmerBookingRouter.get("/bookings/:bookingId", getBookingController);
 farmerBookingRouter.post("/bookings/:bookingId/cancel", cancelBookingController);
 storageRouter.use(farmerBookingRouter);

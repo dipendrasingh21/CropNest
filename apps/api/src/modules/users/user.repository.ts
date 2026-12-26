@@ -43,6 +43,13 @@ export const userRepository = {
         passwordHash: data.passwordHash,
         role: data.role,
         createdAtIp: data.createdAtIp,
+        roleAssignments: {
+          create: {
+            role: data.role,
+            scopeKey: "GLOBAL",
+            isPrimary: true,
+          },
+        },
       },
       select: PUBLIC_USER_SELECT,
     }) as Promise<PublicUserDto>;

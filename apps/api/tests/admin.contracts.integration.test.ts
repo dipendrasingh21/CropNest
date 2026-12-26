@@ -1,13 +1,16 @@
 import path from "node:path";
+import { createHmac } from "node:crypto";
 import { type Server } from "node:http";
 import { request as httpRequest } from "node:http";
 import dotenv from "dotenv";
 
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
+import type { AdminPermission } from "@prisma/client";
 import { app } from "../src/app";
 import { signAccessToken } from "../src/common/utils/jwt";
 import { prisma } from "../src/lib/prisma";
+import { mfaService } from "../src/modules/auth/mfa.service";
 
 type Method = "GET" | "POST" | "PATCH";
 interface ResponseBody {
@@ -31,7 +34,17 @@ function request(
         path: pathname,
         method,
         headers: {
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          ...(token
+            ? {
+                authorization: `Bearer ${token}`,
+                ...([adminToken, superAdminToken].includes(token)
+                  ? {
+                      "x-mfa-code": currentTotp(adminMfaSecret),
+                      "x-audit-reason": "Integration test approved admin mutation",
+                    }
+                  : {}),
+              }
+            : {}),
           ...(payload
             ? {
                 "content-type": "application/json",
@@ -60,6 +73,7 @@ function request(
 let server: Server;
 let port: number;
 const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+let adminMfaSecret: string;
 const ids = {
   admin: `admin-contract-${suffix}`,
   buyer: `buyer-contract-${suffix}`,
@@ -75,7 +89,29 @@ const ids = {
   transport: `admin-transport-${suffix}`,
 };
 let adminToken: string;
+let superAdminToken: string;
 const nonAdminTokens: string[] = [];
+
+function currentTotp(secret: string): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0;
+  let accumulator = 0;
+  const bytes: number[] = [];
+  for (const character of secret) {
+    accumulator = (accumulator << 5) | alphabet.indexOf(character);
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((accumulator >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const digest = createHmac("sha1", Buffer.from(bytes)).update(counter).digest();
+  const offset = digest.readUInt8(digest.length - 1) & 15;
+  const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+  return code.toString().padStart(6, "0");
+}
 
 describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
   beforeAll(async () => {
@@ -95,6 +131,45 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
         { id: ids.transporterUser, name: "Contract Transporter", role: "TRANSPORTER" },
       ],
     });
+    await prisma.userRoleAssignment.createMany({
+      data: [
+        { userId: ids.admin, role: "ADMIN", isPrimary: true },
+        { userId: ids.admin, role: "SUPER_ADMIN" },
+        { userId: ids.buyer, role: "BUYER", isPrimary: true },
+        { userId: ids.farmer, role: "FARMER", isPrimary: true },
+        { userId: ids.fpo, role: "FPO", isPrimary: true },
+        { userId: ids.storage, role: "STORAGE_OWNER", isPrimary: true },
+        { userId: ids.transporterUser, role: "TRANSPORTER", isPrimary: true },
+      ],
+    });
+    const adminPermissions: AdminPermission[] = [
+        "FULL_CONTROL",
+        "USER_MANAGEMENT",
+        "DATA_REQUEST_MANAGEMENT",
+        "COMMISSION_CONFIG",
+        "ROLE_ASSIGNMENT",
+        "DISPUTE_MANAGEMENT",
+        "ORDER_HANDOFF",
+        "TRANSPORT_MANAGEMENT",
+        "ESCROW_MANAGEMENT",
+        "PAYOUT_APPROVAL",
+        "MARKET_PRICE_SYNC",
+        "VERIFICATION_REVIEW",
+        "IOT_MONITORING",
+        "TICKET_MANAGEMENT",
+        "AUDIT_LOG_VIEW",
+        "CONFIGURATION",
+      ];
+    await prisma.adminPermissionAssignment.createMany({
+      data: adminPermissions.map((permission) => ({
+        userId: ids.admin,
+        permission,
+        grantedBy: ids.admin,
+      })),
+    });
+    const setup = await mfaService.beginSetup(ids.admin);
+    adminMfaSecret = setup.secret;
+    await mfaService.confirmSetup(ids.admin, currentTotp(adminMfaSecret));
     await prisma.transporter.create({
       data: { id: ids.transporter, userId: ids.transporterUser, companyName: "Contract Logistics" },
     });
@@ -151,6 +226,7 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
     });
 
     adminToken = signAccessToken({ sub: ids.admin, role: "ADMIN" });
+    superAdminToken = signAccessToken({ sub: ids.admin, role: "SUPER_ADMIN" });
     for (const [id, role] of [
       [ids.buyer, "BUYER"],
       [ids.farmer, "FARMER"],
@@ -348,7 +424,7 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
     }
   });
 
-  it("blocks users for 15 days, revokes sessions, and reviews appeals", async () => {
+  it("blocks users for 15 days, revokes sessions, and reviews pending appeals", async () => {
     const session = await prisma.refreshSession.create({
       data: {
         userId: ids.buyer,
@@ -356,7 +432,7 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       },
     });
-    const blocked = await request(`/api/v1/admin/users/${ids.buyer}/ban`, "POST", adminToken, {
+    const blocked = await request(`/api/v1/admin/users/${ids.buyer}/ban`, "POST", superAdminToken, {
       reasonCode: "POLICY_VIOLATION",
     });
     expect(blocked.statusCode).toBe(200);
@@ -367,25 +443,47 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
     const revokedSession = await prisma.refreshSession.findUnique({ where: { id: session.id } });
     expect(revokedSession?.revokedAt).not.toBeNull();
 
-    const appeal = await request(
+    const suspendedAppealAttempt = await request(
       "/api/v1/users/me/appeal",
       "POST",
       nonAdminTokens[0],
       { text: "I believe this suspension was applied in error." },
     );
-    expect(appeal.statusCode).toBe(200);
-    expect(appeal.body.data.appealText).toBe("I believe this suspension was applied in error.");
+    expect(suspendedAppealAttempt.statusCode).toBe(403);
+    expect(suspendedAppealAttempt.body.error?.code).toBe("ROLE_ASSIGNMENT_INACTIVE");
+    await prisma.user.update({
+      where: { id: ids.buyer },
+      data: { appealText: "I believe this suspension was applied in error." },
+    });
 
-    const reviewed = await request(
+    const evidence = await prisma.document.create({
+      data: {
+        userId: ids.buyer,
+        type: "IDENTITY",
+        name: "Corrective evidence",
+        url: "https://example.test/corrective-evidence",
+        verificationStatus: "VERIFIED",
+      },
+    });
+    const appealApproval = await request(
       `/api/v1/admin/users/${ids.buyer}/appeal/review`,
       "POST",
-      adminToken,
-      { decision: "APPROVE" },
+      superAdminToken,
+      {
+        decision: "APPROVE",
+        evidenceDocumentIds: [evidence.id],
+        auditReason: "Approved only after verified corrective evidence",
+      },
     );
-    expect(reviewed.statusCode).toBe(200);
-    expect(reviewed.body.data.status).toBe("ACTIVE");
-    expect(reviewed.body.data.suspensionEndDate).toBeNull();
-    expect(reviewed.body.data.appealText).toBeNull();
+    expect(appealApproval.statusCode).toBe(200);
+    expect(appealApproval.body.data.status).toBe("MONITORED");
+    expect(appealApproval.body.data.monitoringEndsAt).toBeDefined();
+    const reactivatedBuyer = await prisma.user.findUnique({
+      where: { id: ids.buyer },
+      select: { suspensionEndDate: true, appealText: true },
+    });
+    expect(reactivatedBuyer?.suspensionEndDate).toBeNull();
+    expect(reactivatedBuyer?.appealText).toBeNull();
     const banAudit = await prisma.auditLog.findFirst({
       where: { action: "USER_BANNED", entityId: ids.buyer },
       orderBy: { createdAt: "desc" },

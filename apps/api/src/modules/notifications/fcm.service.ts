@@ -1,6 +1,7 @@
 import admin from "firebase-admin";
 import { AppError } from "../../common/errors";
 import { prisma } from "../../lib/prisma";
+import type { UserRole } from "@scs/shared-types";
 
 /**
  * Firebase Cloud Messaging (FCM) Service
@@ -113,7 +114,10 @@ export async function sendMulticastPushNotification(
     response.responses.forEach((resp, idx) => {
       if (!resp.success) {
         if (resp.error?.code === "messaging/registration-token-not-registered") {
-          failedTokens.push(deviceTokens[idx]);
+          const token = deviceTokens[idx];
+          if (token) {
+            failedTokens.push(token);
+          }
         }
       }
     });
@@ -175,7 +179,7 @@ export async function sendPushNotificationToUser(
  * Send push notification to users with a specific role
  */
 export async function sendPushNotificationToRole(
-  role: string,
+  role: UserRole,
   title: string,
   body: string,
   data?: Record<string, string>,
@@ -186,11 +190,6 @@ export async function sendPushNotificationToRole(
       isActive: true,
     },
     select: { token: true },
-    include: {
-      user: {
-        select: { id: true },
-      },
-    },
   });
 
   if (deviceTokens.length === 0) {

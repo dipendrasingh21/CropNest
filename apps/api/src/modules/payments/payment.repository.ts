@@ -33,6 +33,9 @@ export const paymentRepository = {
   findPaymentByOrderId(orderId: string, db: Db = prisma) {
     return db.payment.findUnique({ where: { orderId }, include: paymentInclude });
   },
+  findPaymentById(paymentId: string, db: Db = prisma) {
+    return db.payment.findUnique({ where: { id: paymentId }, include: paymentInclude });
+  },
   createPayment(data: Prisma.PaymentCreateInput, db: Db = prisma) {
     return db.payment.create({ data, include: paymentInclude });
   },

@@ -4,6 +4,7 @@ import { AppError } from "../../common/errors";
 import { prisma } from "../../lib/prisma";
 import { notificationService } from "../notifications/notification.service";
 import { transportRepository } from "./transport.repository";
+import { calculateOrderPlatformFee, getConfiguredFee } from "../fees/fee.service";
 
 function notFound(resource: string): AppError {
   return new AppError(`${resource} not found`, { code: "NOT_FOUND", statusCode: 404 });
@@ -19,6 +20,8 @@ function mapTransport(item: Awaited<ReturnType<typeof transportRepository.findTr
       : null,
     quantityKg: item.quantityKg.toString(),
     price: item.price.toString(),
+    platformFee: item.platformFee.toString(),
+    cancellationFee: item.cancellationFee.toString(),
   };
 }
 export function assertTransportTransition(current: string, next: TransportStatus): void {
@@ -74,7 +77,14 @@ export const transportService = {
           deliveryAddress: input.deliveryAddress,
           quantityKg: quantity,
           price: input.price ?? 0,
+          platformFee: await calculateOrderPlatformFee(
+            userId,
+            new Prisma.Decimal(input.price ?? 0),
+            quantity,
+            tx,
+          ),
           status: "PENDING",
+          cancellationFee: new Prisma.Decimal(0),
         },
         tx,
       );
@@ -184,7 +194,36 @@ export const transportService = {
     if (!transport || transport.transporter?.userId !== transporterUserId)
       throw notFound("Transport booking");
     assertTransportTransition(transport.status, status);
-    const updated = await transportRepository.updateStatus(id, status);
+    if (status === "DELIVERED") {
+      const [electronicPOD, hasProof] = await Promise.all([
+        prisma.electronicPOD.findUnique({
+          where: { orderId: transport.orderId ?? "__none__" },
+          select: { status: true },
+        }),
+        Promise.resolve(
+          Boolean(
+            transport.proofOfDeliveryTimestamp &&
+            transport.proofOfDeliveryLatitude &&
+            transport.proofOfDeliveryLongitude
+          ),
+        ),
+      ]);
+      if (!hasProof && electronicPOD?.status !== "CONFIRMED") {
+        throw new AppError("Delivery proof or confirmed ePOD is required", {
+          code: "DELIVERY_PROOF_REQUIRED",
+          statusCode: 409,
+        });
+      }
+    }
+    const cancellationFee =
+      status === "CANCELLED"
+        ? await getConfiguredFee("CANCELLATION", transport.price)
+        : transport.cancellationFee;
+    const updated = await transportRepository.updateStatus(
+      id,
+      status,
+      status === "CANCELLED" ? { cancellationFee } : {},
+    );
 
     // Notify buyer and farmer about transport status updates
     const notificationMessages: Record<string, { title: string; message: string } | undefined> = {
@@ -299,6 +338,14 @@ export const transportService = {
         });
       }
     }
-    return mapTransport(await transportRepository.updateAdminStatus(id, status));
+    const cancellationFee =
+      status === "CANCELLED"
+        ? await getConfiguredFee("CANCELLATION", transport.price)
+        : transport.cancellationFee;
+    return mapTransport(await transportRepository.updateAdminStatus(
+      id,
+      status,
+      status === "CANCELLED" ? { cancellationFee } : {},
+    ));
   },
 };

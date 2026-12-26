@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { AppError } from "../../common/errors";
+import { prisma } from "../../lib/prisma";
 import { notificationService } from "../notifications/notification.service";
+import { calculateOrderPlatformFee, getConfiguredFee } from "../fees/fee.service";
 import { bookingRepository } from "./booking.repository";
 
 function notFound(resource: string): AppError {
@@ -326,6 +328,10 @@ export const bookingService = {
       startDate,
       endDate,
     });
+    const storageCost = roundToMoneyPrecision(new Prisma.Decimal(estimated.estimatedTotal));
+    const serviceCost = roundToMoneyPrecision(
+      await calculateOrderPlatformFee(userId, storageCost, requestedQuantity, prisma),
+    );
 
     const bookingData = {
       bookingNumber: `BK-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
@@ -338,8 +344,10 @@ export const bookingService = {
       startDate,
       expectedEndDate: endDate,
       status: "PENDING" as const,
-      storageCost: roundToMoneyPrecision(new Prisma.Decimal(estimated.estimatedTotal)),
-      totalCost: roundToMoneyPrecision(new Prisma.Decimal(estimated.estimatedTotal)),
+      storageCost,
+      serviceCost,
+      cancellationFee: new Prisma.Decimal(0),
+      totalCost: roundToMoneyPrecision(storageCost.add(serviceCost)),
       notes: input.notes ?? null,
     };
 
@@ -519,7 +527,18 @@ export const bookingService = {
         statusCode: 409,
       });
     }
-    const updated = await bookingRepository.updateBookingStatus(booking.id, { set: "CANCELLED" });
+    const cancellationFee = await getConfiguredFee("CANCELLATION", booking.storageCost);
+    const updated = await bookingRepository.updateBookingStatus(
+      booking.id,
+      { set: "CANCELLED" },
+      {
+        cancellationFee,
+        totalCost: new Prisma.Decimal(booking.storageCost?.toString() ?? "0")
+          .add(booking.serviceCost?.toString() ?? "0")
+          .add(booking.transportCost?.toString() ?? "0")
+          .add(cancellationFee),
+      },
+    );
 
     // Notify storage owner about cancellation
     await notificationService.createNotification({
@@ -620,9 +639,23 @@ export const bookingService = {
         },
       );
     }
-    const updated = await bookingRepository.updateBookingStatus(booking.id, {
-      set: nextStatus as any,
-    });
+    const cancellationFee =
+      nextStatus === "CANCELLED"
+        ? await getConfiguredFee("CANCELLATION", booking.storageCost)
+        : booking.cancellationFee;
+    const updated = await bookingRepository.updateBookingStatus(
+      booking.id,
+      { set: nextStatus as any },
+      nextStatus === "CANCELLED"
+        ? {
+            cancellationFee,
+            totalCost: new Prisma.Decimal(booking.storageCost?.toString() ?? "0")
+              .add(booking.serviceCost?.toString() ?? "0")
+              .add(booking.transportCost?.toString() ?? "0")
+              .add(cancellationFee),
+          }
+        : {},
+    );
 
     // Notify farmer about status change
     const notificationMessages: Record<string, { title: string; message: string }> = {
