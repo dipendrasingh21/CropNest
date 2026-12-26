@@ -91,7 +91,7 @@ export const adminOrderStatusSchema = z
 
 export const adminPaymentStatusSchema = z
   .object({
-    status: z.enum(["PROCESSING", "SUCCESS", "FAILED", "REFUNDED", "PARTIALLY_REFUNDED"]),
+    status: z.enum(["PROCESSING", "SUCCESS", "FAILED"]),
   })
   .strict();
 

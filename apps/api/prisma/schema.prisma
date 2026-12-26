@@ -75,6 +75,8 @@ enum EscrowStatus {
   HELD
   PARTIALLY_RELEASED
   RELEASED
+  PARTIALLY_REFUNDED
+  REFUNDED
   FROZEN
   DISPUTED
 }
@@ -909,6 +911,7 @@ model Payment {
   userId String
   type PaymentType
   amount Decimal @db.Decimal(14, 2)
+  refundedAmount Decimal @default(0) @db.Decimal(14, 2)
   status PaymentStatus @default(PENDING)
   provider String?
   providerOrderId String? @unique
@@ -1448,6 +1451,7 @@ model EscrowAccount {
   totalAmount Decimal @db.Decimal(14, 2)
   heldAmount Decimal @db.Decimal(14, 2)
   releasedAmount Decimal @default(0) @db.Decimal(14, 2)
+  refundedAmount Decimal @default(0) @db.Decimal(14, 2)
   status EscrowStatus @default(HELD)
   holdReceiptNumber String?
   holdIssuedAt DateTime?

@@ -3,14 +3,13 @@ import { z } from "zod";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
 import { validateBody } from "../../middleware/validation.middleware";
-import { paymentCreateSchema, paymentStatusSchema } from "@scs/validation";
+import { paymentCreateSchema } from "@scs/validation";
 import {
   createPaymentController,
   getBuyerPaymentController,
   getFarmerPaymentController,
   listBuyerPaymentsController,
   listFarmerPaymentsController,
-  updatePaymentStatusController,
   createRazorpayOrderController,
   verifyRazorpayPaymentController,
   createRefundController,
@@ -42,8 +41,3 @@ export const farmerPaymentRouter = Router();
 farmerPaymentRouter.use(authMiddleware, requireRole("FARMER"));
 farmerPaymentRouter.get("/payments", listFarmerPaymentsController);
 farmerPaymentRouter.get("/payments/:paymentId", getFarmerPaymentController);
-farmerPaymentRouter.patch(
-  "/payments/:paymentId/status",
-  validateBody(paymentStatusSchema),
-  updatePaymentStatusController,
-);

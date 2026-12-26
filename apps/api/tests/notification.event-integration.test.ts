@@ -472,10 +472,10 @@ describe("REAL DATABASE - Notification Event Integration", () => {
 
     it("should create notifications for buyer and farmer when payment status transitions to SUCCESS", async () => {
       // Step 1: Transition to PROCESSING
-      await paymentService.updatePaymentStatus(farmerUserId, createdPaymentId, "PROCESSING");
+      await paymentService.updateAdminPaymentStatus(createdPaymentId, "PROCESSING");
 
       // Step 2: Transition to SUCCESS
-      await paymentService.updatePaymentStatus(farmerUserId, createdPaymentId, "SUCCESS");
+      await paymentService.updateAdminPaymentStatus(createdPaymentId, "SUCCESS");
 
       // Buyer receives "Payment Successful"
       const buyerNotifs = await prisma.notification.findMany({

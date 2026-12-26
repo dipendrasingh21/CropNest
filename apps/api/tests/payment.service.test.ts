@@ -7,9 +7,10 @@ jest.mock("../src/modules/payments/payment.repository", () => ({
     createPayment: jest.fn(),
     findBuyerPayment: jest.fn(),
     findFarmerPayment: jest.fn(),
+    findAdminPayment: jest.fn(),
     listBuyerPayments: jest.fn(),
     listFarmerPayments: jest.fn(),
-    updateStatus: jest.fn(),
+    updateAdminStatus: jest.fn(),
   },
 }));
 
@@ -73,22 +74,24 @@ describe("payment settlement", () => {
 
   it("rejects invalid payment transitions", async () => {
     jest
-      .mocked(paymentRepository.findFarmerPayment)
+      .mocked(paymentRepository.findAdminPayment)
       .mockResolvedValue({ status: "SUCCESS" } as never);
     await expect(
-      paymentService.updatePaymentStatus("farmer-a", "payment-a", "PROCESSING"),
+      paymentService.updateAdminPaymentStatus("payment-a", "PROCESSING"),
     ).rejects.toMatchObject({ code: "PAYMENT_STATUS_INVALID", statusCode: 409 });
   });
 
   it("blocks refunds and retries for payments owned by another buyer", async () => {
     jest.mocked(paymentRepository.findBuyerPayment).mockResolvedValue(null);
 
-    await expect(
-      razorpayService.createRefund("buyer-b", "payment-a", {}),
-    ).rejects.toMatchObject({ code: "PAYMENT_NOT_FOUND", statusCode: 404 });
-    await expect(
-      razorpayService.retryPayment("buyer-b", "payment-a"),
-    ).rejects.toMatchObject({ code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+    await expect(razorpayService.createRefund("buyer-b", "payment-a", {})).rejects.toMatchObject({
+      code: "PAYMENT_NOT_FOUND",
+      statusCode: 404,
+    });
+    await expect(razorpayService.retryPayment("buyer-b", "payment-a")).rejects.toMatchObject({
+      code: "PAYMENT_NOT_FOUND",
+      statusCode: 404,
+    });
   });
 
   it("rejects a failed webhook that does not match the stored Razorpay order", async () => {
@@ -99,11 +102,7 @@ describe("payment settlement", () => {
     } as never);
 
     await expect(
-      razorpayService.processRazorpayPaymentFailure(
-        "payment-a",
-        "pay_123",
-        "order_foreign",
-      ),
+      razorpayService.processRazorpayPaymentFailure("payment-a", "pay_123", "order_foreign"),
     ).rejects.toMatchObject({ code: "PAYMENT_ORDER_MISMATCH", statusCode: 409 });
   });
 });

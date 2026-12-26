@@ -62,14 +62,6 @@ export const paymentRepository = {
       orderBy: { createdAt: "desc" },
     });
   },
-  updateStatus(paymentId: string, status: PaymentStatus) {
-    return prisma.payment.update({
-      where: { id: paymentId },
-      data: { status },
-      include: paymentInclude,
-    });
-  },
-
   listAdminPayments(where: Prisma.PaymentWhereInput, page: number, pageSize: number) {
     return Promise.all([
       prisma.payment.findMany({

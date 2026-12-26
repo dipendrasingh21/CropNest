@@ -310,7 +310,7 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
     );
   });
 
-  it("lists safe payment details and protects amount and invalid transitions", async () => {
+  it("lists safe payment details and protects amount and manual refund overrides", async () => {
     const list = await request(
       `/api/v1/admin/payments?page=1&pageSize=10&status=PENDING&orderId=${ids.order}`,
       "GET",
@@ -344,7 +344,7 @@ describe("ADMIN ORDER PAYMENT TRANSPORT CONTRACTS", () => {
       adminToken,
       { status: "REFUNDED" },
     );
-    expect(invalid.statusCode).toBe(409);
+    expect(invalid.statusCode).toBe(422);
   });
 
   it("lists transport details and preserves lifecycle prerequisites", async () => {

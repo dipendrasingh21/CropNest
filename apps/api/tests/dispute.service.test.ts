@@ -22,7 +22,16 @@ jest.mock("../src/lib/prisma", () => ({
       update: jest.fn(),
     },
     escrowAccount: { updateMany: jest.fn() },
-    $transaction: jest.fn().mockResolvedValue([]),
+    $transaction: jest
+      .fn()
+      .mockImplementation((operation: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
+        typeof operation === "function"
+          ? operation({
+              escrowAccount: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+              electronicPOD: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+            })
+          : Promise.all(operation),
+      ),
   },
 }));
 
@@ -259,6 +268,27 @@ describe("DisputeService (Unit)", () => {
 
       expect(result.status).toBe("RESOLVED");
       expect(result.resolution).toBe("Both parties agreed to replacement crate.");
+    });
+
+    it("restores disputed escrow when the buyer's dispute is rejected", async () => {
+      (disputeRepository.findDisputeById as jest.Mock).mockResolvedValue({
+        ...mockDispute,
+        status: DisputeStatus.UNDER_REVIEW,
+      });
+      (disputeRepository.updateDispute as jest.Mock).mockResolvedValue({
+        ...mockDispute,
+        status: DisputeStatus.REJECTED,
+        resolution: "The evidence does not support the claim.",
+        resolvedAt: new Date(),
+      });
+
+      await disputeService.updateDisputeStatus("admin-1", "disp-1", {
+        status: DisputeStatus.REJECTED,
+        resolution: "The evidence does not support the claim.",
+      });
+
+      const { prisma } = jest.requireMock("../src/lib/prisma");
+      expect(prisma.$transaction).toHaveBeenCalled();
     });
 
     it("should reject transition to RESOLVED without resolution notes", async () => {

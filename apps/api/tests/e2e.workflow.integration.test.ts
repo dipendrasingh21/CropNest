@@ -339,12 +339,8 @@ describe("END-TO-END BUSINESS WORKFLOW (Cross-Domain Integration)", () => {
     paymentId = payment!.id;
 
     // Transition payment: PENDING -> PROCESSING -> SUCCESS
-    await paymentService.updatePaymentStatus(farmerUserId, paymentId, "PROCESSING");
-    const settledPayment = await paymentService.updatePaymentStatus(
-      farmerUserId,
-      paymentId,
-      "SUCCESS",
-    );
+    await paymentService.updateAdminPaymentStatus(paymentId, "PROCESSING");
+    const settledPayment = await paymentService.updateAdminPaymentStatus(paymentId, "SUCCESS");
     expect(settledPayment).toBeDefined();
     expect(settledPayment!.status).toBe("SUCCESS");
 

@@ -1,4 +1,6 @@
+import { UserRole } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
+import { ensureAdminRoleAssignment } from "./admin-role-assignment";
 
 async function main(): Promise<void> {
   const configuredEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
@@ -20,10 +22,13 @@ async function main(): Promise<void> {
     });
     await tx.user.update({
       where: { id: superAdmin.id },
-      data: { role: "SUPER_ADMIN", status: "ACTIVE", verificationStatus: "VERIFIED" },
+      data: { role: UserRole.SUPER_ADMIN, status: "ACTIVE", verificationStatus: "VERIFIED" },
     });
+    await ensureAdminRoleAssignment(tx, superAdmin.id, UserRole.SUPER_ADMIN);
   });
-  console.info(`Promoted ${superAdmin.name} (${superAdmin.email ?? superAdmin.id}) to SUPER_ADMIN and removed other ADMIN accounts.`);
+  console.info(
+    `Promoted ${superAdmin.name} (${superAdmin.email ?? superAdmin.id}) to SUPER_ADMIN and removed other ADMIN accounts.`,
+  );
 }
 
 main()

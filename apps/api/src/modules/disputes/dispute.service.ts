@@ -218,11 +218,7 @@ export const disputeService = {
     }
 
     // IDOR protection: only claimant, order buyer, order farmer, or ADMIN can view
-    if (
-      userRole !== "ADMIN" &&
-      userRole !== "SUPER_ADMIN" &&
-      userRole !== "OPERATIONS_MANAGER"
-    ) {
+    if (userRole !== "ADMIN" && userRole !== "SUPER_ADMIN" && userRole !== "OPERATIONS_MANAGER") {
       const isClaimant = dispute.openedById === userId;
       const isBuyer = dispute.order?.buyerId === userId;
       const isFarmer = dispute.order?.farmerId === userId;
@@ -247,11 +243,7 @@ export const disputeService = {
     let items: Awaited<ReturnType<typeof disputeRepository.findDisputeById>>[];
     let total: number;
 
-    if (
-      userRole === "ADMIN" ||
-      userRole === "SUPER_ADMIN" ||
-      userRole === "OPERATIONS_MANAGER"
-    ) {
+    if (userRole === "ADMIN" || userRole === "SUPER_ADMIN" || userRole === "OPERATIONS_MANAGER") {
       [items, total] = await disputeRepository.listAllDisputes({
         page,
         pageSize,
@@ -298,10 +290,38 @@ export const disputeService = {
       );
     }
 
-    const updated = await disputeRepository.updateDispute(disputeId, {
-      status: input.status,
-      resolution: input.resolution ?? dispute.resolution,
-      resolvedAt: isTerminal ? new Date() : undefined,
+    const updated = await prisma.$transaction(async (tx) => {
+      const changed = await disputeRepository.updateDispute(
+        disputeId,
+        {
+          status: input.status,
+          resolution: input.resolution ?? dispute.resolution,
+          resolvedAt: isTerminal ? new Date() : undefined,
+        },
+        tx,
+      );
+      if (input.status === DisputeStatus.REJECTED && dispute.orderId) {
+        const restored = await tx.escrowAccount.updateMany({
+          where: { orderId: dispute.orderId!, status: "DISPUTED" },
+          data: { status: "HELD", disputedAt: null, disputeReason: null },
+        });
+        if (restored.count > 0) {
+          await tx.electronicPOD.updateMany({
+            where: {
+              orderId: dispute.orderId!,
+              status: "DISPUTED",
+              disputeRaised: true,
+            },
+            data: {
+              status: "CONFIRMED",
+              disputeRaised: false,
+              disputeRaisedAt: null,
+              disputeReason: null,
+            },
+          });
+        }
+      }
+      return changed;
     });
 
     // Notify parties about dispute status change

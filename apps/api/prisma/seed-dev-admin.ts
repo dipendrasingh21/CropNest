@@ -1,7 +1,9 @@
 import "dotenv/config";
 import { z } from "zod";
+import { UserRole } from "@prisma/client";
 import { hashPassword } from "../src/common/utils/password";
 import { prisma } from "../src/lib/prisma";
+import { ensureAdminRoleAssignment } from "./admin-role-assignment";
 
 const developmentAdminSchema = z.object({
   NODE_ENV: z.literal("development"),
@@ -37,20 +39,27 @@ async function provisionDevelopmentAdmin(): Promise<void> {
 
   const passwordHash = await hashPassword(DEV_ADMIN_PASSWORD);
   if (existingUser) {
-    await prisma.user.update({ where: { id: existingUser.id }, data: { passwordHash } });
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: existingUser.id }, data: { passwordHash } });
+      await ensureAdminRoleAssignment(tx, existingUser.id, UserRole.ADMIN);
+    });
     console.info("Development admin password configured.");
     return;
   }
 
-  await prisma.user.create({
-    data: {
-      name: DEV_ADMIN_NAME.trim(),
-      email,
-      passwordHash,
-      role: "ADMIN",
-      status: "ACTIVE",
-      verificationStatus: "VERIFIED",
-    },
+  await prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        name: DEV_ADMIN_NAME.trim(),
+        email,
+        passwordHash,
+        role: UserRole.ADMIN,
+        status: "ACTIVE",
+        verificationStatus: "VERIFIED",
+      },
+      select: { id: true },
+    });
+    await ensureAdminRoleAssignment(tx, user.id, UserRole.ADMIN);
   });
   console.info("Development admin account created.");
 }

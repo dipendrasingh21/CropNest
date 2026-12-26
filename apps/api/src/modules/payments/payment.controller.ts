@@ -76,29 +76,6 @@ export async function getFarmerPaymentController(
     next(error);
   }
 }
-export async function updatePaymentStatusController(
-  request: Request<
-    { paymentId: string },
-    unknown,
-    { status: "PROCESSING" | "SUCCESS" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED" }
-  >,
-  response: Response,
-  next: NextFunction,
-) {
-  try {
-    sendSuccess(
-      response,
-      await paymentService.updatePaymentStatus(
-        userId(request),
-        request.params.paymentId,
-        request.body.status,
-      ),
-    );
-  } catch (error) {
-    next(error);
-  }
-}
-
 /**
  * Create Razorpay order for payment
  */
@@ -158,10 +135,7 @@ export async function verifyRazorpayPaymentController(
     if (!payment) {
       throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
     }
-    const persistedPayment = await paymentRepository.findBuyerPayment(
-      userId(request),
-      paymentId,
-    );
+    const persistedPayment = await paymentRepository.findBuyerPayment(userId(request), paymentId);
     if (persistedPayment?.providerOrderId !== razorpayOrderId) {
       throw new AppError("Razorpay order does not belong to this payment", {
         code: "PAYMENT_ORDER_MISMATCH",

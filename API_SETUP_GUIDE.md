@@ -154,7 +154,7 @@ ePOD body includes `confirmationMethod`, `confirmationCode`, destination gross/t
 
 Confirmed, uncontested ePOD creates payout ledger splits for Farmer, Transporter, Storage Owner where eligible storage accruals exist, and Platform. Farmer and transporter entries become `READY_FOR_PSP` at T+2; platform/storage entries become ready at T+1. This is an internal ledger state only; no bank transfer is initiated or marked completed.
 
-**Settlement limitation:** `EscrowAccount` and `PayoutSplit` writes are disabled by default. Set `ESCROW_LEDGER_MODE=internal` only to enable internal bookkeeping; this does not place funds in a regulated escrow account or execute Razorpay Route transfers. Actual custody and money movement require regulated PSP/Razorpay Route credentials and implementation. No fake real-money transfer is performed.
+**Settlement limitation:** `EscrowAccount` and `PayoutSplit` writes are disabled by default. Set `ESCROW_LEDGER_MODE=internal` only to enable internal bookkeeping; this does not place funds in a regulated escrow account or execute Razorpay Route transfers. In internal mode, ePOD payout splits remain held until the 24-hour dispute window passes with no active dispute or variance freeze. Provider-confirmed refunds adjust the internal refund balance and unsettled payout allocations. Actual custody and money movement require regulated PSP/Razorpay Route credentials and implementation. No fake real-money transfer is performed.
 
 ### Dynamic booking and order fees
 
@@ -229,6 +229,8 @@ Aapke project mein nayi APIs add ki gayi hain:
 | `/api/v1/buyer/payments/:paymentId/refund` | POST | Refund process karein |
 | `/api/v1/buyer/payments/:paymentId/retry` | POST | Failed payment retry karein |
 | `/api/v1/webhooks/payments/razorpay` | POST | Razorpay webhook endpoint |
+
+Farmer payment status ko manually update karne wala endpoint available nahi hai. Payment success Razorpay verification/webhook se aata hai; audited admin status overrides (processing/success/failure only) ke liye `/api/v1/admin/payments/:paymentId/status` par admin permission, MFA, aur audit reason required hain. Refund status provider-confirmed refund flow se hi update hota hai.
 
 ---
 
@@ -585,6 +587,9 @@ npm run prisma:seed
 
 4. **DeviceToken** - Naya table:
    - Push notification device tokens
+   - Created by migration `20261226120000_add_device_tokens_and_escrow_refund_state`
+5. **Payment** - `refundedAmount` tracks cumulative provider-confirmed refunds; added by migration `20261226130000_add_payment_refunded_amount`.
+6. **EscrowAccount** - `refundedAmount` tracks ledger refunds; escrow states include `PARTIALLY_REFUNDED` and `REFUNDED`.
 
 ---
 

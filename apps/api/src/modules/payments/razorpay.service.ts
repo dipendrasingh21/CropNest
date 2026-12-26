@@ -4,7 +4,8 @@ import { AppError } from "../../common/errors";
 import { prisma } from "../../lib/prisma";
 import { env } from "../../config/env";
 import { paymentRepository } from "./payment.repository";
-import { PaymentStatus } from "@prisma/client";
+import { PaymentStatus, Prisma } from "@prisma/client";
+import { custodyService } from "./custody.service";
 
 /**
  * Razorpay Payment Service
@@ -179,10 +180,7 @@ export async function processRazorpayPaymentSuccess(
     });
   }
 
-  if (
-    payment.status === "SUCCESS" &&
-    payment.providerPaymentId === razorpayPaymentId
-  ) {
+  if (payment.status === "SUCCESS" && payment.providerPaymentId === razorpayPaymentId) {
     return;
   }
   if (payment.status !== "PENDING") {
@@ -290,17 +288,19 @@ export async function createRefund(
     throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
   }
 
-  if (payment.status !== "SUCCESS") {
+  if (!["SUCCESS", "PARTIALLY_REFUNDED"].includes(payment.status)) {
     throw new AppError("Payment must be successful to refund", {
       code: "PAYMENT_NOT_ELIGIBLE_FOR_REFUND",
       statusCode: 409,
     });
   }
+  const previouslyRefunded = payment.refundedAmount.toNumber();
+  const remainingPaymentAmount = payment.amount.toNumber() - previouslyRefunded;
   if (
     input.amount !== undefined &&
     (!Number.isFinite(input.amount) ||
       input.amount <= 0 ||
-      Math.round(input.amount * 100) > Math.round(payment.amount.toNumber() * 100))
+      Math.round(input.amount * 100) > Math.round(remainingPaymentAmount * 100))
   ) {
     throw new AppError("Refund amount must be positive and no greater than the payment", {
       code: "REFUND_AMOUNT_INVALID",
@@ -310,10 +310,21 @@ export async function createRefund(
   const escrow = payment.orderId
     ? await prisma.escrowAccount.findUnique({ where: { orderId: payment.orderId } })
     : null;
-  if (escrow && escrow.status !== "RELEASED") {
+  if (escrow && !["RELEASED", "PARTIALLY_REFUNDED"].includes(escrow.status)) {
     throw new AppError("Funds are held or frozen in escrow and cannot be refunded yet", {
       code: "ESCROW_HOLD_ACTIVE",
       statusCode: 409,
+    });
+  }
+  if (
+    escrow &&
+    input.amount !== undefined &&
+    Math.round(input.amount * 100) >
+      Math.round((escrow.totalAmount.toNumber() - escrow.refundedAmount.toNumber()) * 100)
+  ) {
+    throw new AppError("Refund amount exceeds the remaining escrow balance", {
+      code: "REFUND_AMOUNT_INVALID",
+      statusCode: 422,
     });
   }
 
@@ -327,31 +338,13 @@ export async function createRefund(
   const razorpay = getRazorpayInstance();
 
   const options = {
-    amount: input.amount ? Math.round(input.amount * 100) : undefined,
+    amount: Math.round((input.amount ?? remainingPaymentAmount) * 100),
     notes: input.notes,
   };
 
+  let refund: { id: string; amount?: number; status: string };
   try {
-    const refund = await razorpay.payments.refund(payment.providerPaymentId, options);
-
-    // Update payment status
-    if (refund.amount !== undefined && refund.amount === Math.round(payment.amount.toNumber() * 100)) {
-      await prisma.payment.update({
-        where: { id: paymentId },
-        data: { status: PaymentStatus.REFUNDED },
-      });
-    } else {
-      await prisma.payment.update({
-        where: { id: paymentId },
-        data: { status: PaymentStatus.PARTIALLY_REFUNDED },
-      });
-    }
-
-    return {
-      refundId: refund.id,
-      amount: (refund.amount ?? 0) / 100,
-      status: refund.status,
-    };
+    refund = await razorpay.payments.refund(payment.providerPaymentId, options);
   } catch (error) {
     console.error("Razorpay refund failed:", error);
     throw new AppError("Failed to create refund", {
@@ -359,6 +352,28 @@ export async function createRefund(
       statusCode: 500,
     });
   }
+
+  if (escrow && payment.orderId && payment.order?.buyerId && refund.amount) {
+    await custodyService.recordRefund(payment.orderId, payment.order.buyerId, refund.amount / 100);
+  }
+
+  const fullyRefunded =
+    refund.amount !== undefined &&
+    refund.amount + previouslyRefunded * 100 >= Math.round(payment.amount.toNumber() * 100);
+  const newRefundedAmount = new Prisma.Decimal(previouslyRefunded + (refund.amount ?? 0) / 100);
+  await prisma.payment.update({
+    where: { id: paymentId },
+    data: {
+      status: fullyRefunded ? PaymentStatus.REFUNDED : PaymentStatus.PARTIALLY_REFUNDED,
+      refundedAmount: newRefundedAmount,
+    },
+  });
+
+  return {
+    refundId: refund.id,
+    amount: (refund.amount ?? 0) / 100,
+    status: refund.status,
+  };
 }
 
 /**
@@ -381,7 +396,10 @@ export async function getRazorpayPaymentDetails(razorpayPaymentId: string): Prom
 /**
  * Retry failed payment
  */
-export async function retryPayment(userId: string, paymentId: string): Promise<{
+export async function retryPayment(
+  userId: string,
+  paymentId: string,
+): Promise<{
   orderId: string;
   amount: number;
   currency: string;

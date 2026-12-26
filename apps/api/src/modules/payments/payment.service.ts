@@ -17,7 +17,11 @@ function mapPayment(payment: Awaited<ReturnType<typeof paymentRepository.findBuy
     metadata: _metadata,
     ...safe
   } = payment;
-  return { ...safe, amount: payment.amount.toString() };
+  return {
+    ...safe,
+    amount: payment.amount.toString(),
+    refundedAmount: payment.refundedAmount?.toString() ?? "0",
+  };
 }
 export function assertPaymentTransition(current: string, next: PaymentStatus): void {
   const allowed: Record<string, PaymentStatus[]> = {
@@ -105,72 +109,6 @@ export const paymentService = {
     if (!payment) throw notFound("Payment");
     return mapPayment(payment);
   },
-  async updatePaymentStatus(userId: string, paymentId: string, status: PaymentStatus) {
-    const payment = await paymentRepository.findFarmerPayment(userId, paymentId);
-    if (!payment) throw notFound("Payment");
-    assertPaymentTransition(payment.status, status);
-    const updated = await paymentRepository.updateStatus(paymentId, status);
-
-    // Notify buyer about payment status change
-    const notificationMessages: Record<string, { title: string; message: string } | undefined> = {
-      PROCESSING: {
-        title: "Payment Processing",
-        message: `Your payment ${payment.paymentNumber} is being processed.`,
-      },
-      SUCCESS: {
-        title: "Payment Successful",
-        message: `Your payment ${payment.paymentNumber} of ₹${payment.amount.toString()} was successful!`,
-      },
-      FAILED: {
-        title: "Payment Failed",
-        message: `Your payment ${payment.paymentNumber} has failed. Please try again.`,
-      },
-      REFUNDED: {
-        title: "Payment Refunded",
-        message: `Your payment ${payment.paymentNumber} of ₹${payment.amount.toString()} has been refunded.`,
-      },
-      PARTIALLY_REFUNDED: {
-        title: "Payment Partially Refunded",
-        message: `Your payment ${payment.paymentNumber} has been partially refunded.`,
-      },
-    };
-
-    const notification = notificationMessages[status];
-    if (notification) {
-      await notificationService.createNotification({
-        userId: payment.userId,
-        type: "PAYMENT",
-        title: notification.title,
-        message: notification.message,
-        data: {
-          paymentId: payment.id,
-          paymentNumber: payment.paymentNumber,
-          orderId: payment.orderId,
-          status,
-        },
-      });
-    }
-
-    // Notify farmer about successful payment
-    if (status === "SUCCESS" && payment.order?.farmerId) {
-      await notificationService.createNotification({
-        userId: payment.order.farmerId,
-        type: "PAYMENT",
-        title: "Payment Received",
-        message: `Payment of ₹${payment.amount.toString()} received for order ${payment.order.orderNumber}.`,
-        data: {
-          paymentId: payment.id,
-          paymentNumber: payment.paymentNumber,
-          orderId: payment.orderId,
-          amount: payment.amount.toString(),
-          status,
-        },
-      });
-    }
-
-    return mapPayment(updated);
-  },
-
   async listAdminPayments(query: AdminPaymentQuery) {
     const page = Math.max(1, query.page ?? 1);
     const pageSize = Math.min(100, Math.max(1, query.pageSize ?? 20));
@@ -201,6 +139,59 @@ export const paymentService = {
     const payment = await paymentRepository.findAdminPayment(paymentId);
     if (!payment) throw notFound("Payment");
     assertPaymentTransition(payment.status, status);
-    return mapPayment(await paymentRepository.updateAdminStatus(paymentId, status));
+    const updated = await paymentRepository.updateAdminStatus(paymentId, status);
+    const notificationMessages: Record<string, { title: string; message: string } | undefined> = {
+      PROCESSING: {
+        title: "Payment Processing",
+        message: `Your payment ${payment.paymentNumber} is being processed.`,
+      },
+      SUCCESS: {
+        title: "Payment Successful",
+        message: `Your payment ${payment.paymentNumber} of ₹${payment.amount.toString()} was successful!`,
+      },
+      FAILED: {
+        title: "Payment Failed",
+        message: `Your payment ${payment.paymentNumber} has failed. Please try again.`,
+      },
+      REFUNDED: {
+        title: "Payment Refunded",
+        message: `Your payment ${payment.paymentNumber} of ₹${payment.amount.toString()} has been refunded.`,
+      },
+      PARTIALLY_REFUNDED: {
+        title: "Payment Partially Refunded",
+        message: `Your payment ${payment.paymentNumber} has been partially refunded.`,
+      },
+    };
+    const notification = notificationMessages[status];
+    if (notification) {
+      await notificationService.createNotification({
+        userId: payment.userId,
+        type: "PAYMENT",
+        title: notification.title,
+        message: notification.message,
+        data: {
+          paymentId: payment.id,
+          paymentNumber: payment.paymentNumber,
+          orderId: payment.orderId,
+          status,
+        },
+      });
+    }
+    if (status === "SUCCESS" && payment.order?.farmerId) {
+      await notificationService.createNotification({
+        userId: payment.order.farmerId,
+        type: "PAYMENT",
+        title: "Payment Received",
+        message: `Payment of ₹${payment.amount.toString()} received for order ${payment.order.orderNumber}.`,
+        data: {
+          paymentId: payment.id,
+          paymentNumber: payment.paymentNumber,
+          orderId: payment.orderId,
+          amount: payment.amount.toString(),
+          status,
+        },
+      });
+    }
+    return mapPayment(updated);
   },
 };
