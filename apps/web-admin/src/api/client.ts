@@ -209,12 +209,14 @@ async function requestApi<T>(
   url: string,
   data?: unknown,
   params?: Record<string, string | number | undefined>,
+  headers?: AxiosRequestConfig["headers"],
 ): Promise<T> {
   const response = await apiClient.request<{ data: T }>({
     method,
     url,
     data,
     params,
+    headers,
   });
 
   return response.data.data as T;
@@ -425,9 +427,16 @@ export async function fetchAdminPayment<T>(paymentId: string): Promise<T> {
 
 export async function updateAdminPaymentStatus<T>(
   paymentId: string,
-  payload: { status: string },
+  payload: { status: string; auditReason: string; mfaCode: string },
 ): Promise<T> {
-  return requestApi<T>("patch", `/admin/payments/${paymentId}/status`, payload);
+  const { status, auditReason, mfaCode } = payload;
+  return requestApi<T>(
+    "patch",
+    `/admin/payments/${paymentId}/status`,
+    { status },
+    undefined,
+    { "x-audit-reason": auditReason, "x-mfa-code": mfaCode },
+  );
 }
 
 export async function fetchAdminFpoPayouts<T>(

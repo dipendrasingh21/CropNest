@@ -15,6 +15,30 @@ const paymentInclude = {
   user: { select: { id: true, name: true, email: true } },
 } satisfies Prisma.PaymentInclude;
 
+const adminPaymentInclude = {
+  ...paymentInclude,
+  order: {
+    select: {
+      ...paymentInclude.order.select,
+      buyer: { select: { id: true, name: true } },
+      escrowAccount: {
+        select: {
+          status: true,
+          totalAmount: true,
+          heldAmount: true,
+          releasedAmount: true,
+          refundedAmount: true,
+          holdReceiptNumber: true,
+          fullyReleasedAt: true,
+          frozenAt: true,
+          freezeReason: true,
+          disputeReason: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.PaymentInclude;
+
 type Db = typeof prisma | Prisma.TransactionClient;
 
 export const paymentRepository = {
@@ -66,7 +90,7 @@ export const paymentRepository = {
     return Promise.all([
       prisma.payment.findMany({
         where,
-        include: paymentInclude,
+        include: adminPaymentInclude,
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -76,14 +100,14 @@ export const paymentRepository = {
   },
 
   findAdminPayment(paymentId: string) {
-    return prisma.payment.findUnique({ where: { id: paymentId }, include: paymentInclude });
+    return prisma.payment.findUnique({ where: { id: paymentId }, include: adminPaymentInclude });
   },
 
   updateAdminStatus(paymentId: string, status: PaymentStatus) {
     return prisma.payment.update({
       where: { id: paymentId },
       data: { status },
-      include: paymentInclude,
+      include: adminPaymentInclude,
     });
   },
 };

@@ -1848,32 +1848,50 @@ describe("admin foundation", () => {
   });
 
   it("shows payment status update form for payments with allowed transitions", async () => {
+    const user = userEvent.setup();
     const adminSession = {
       user: { ...mockLoginResponse.data.user, phone: null },
       accessToken: "admin-access-token",
       refreshToken: "admin-refresh-token",
     };
     localStorage.setItem("scs-admin-session", JSON.stringify(adminSession));
+    const paymentRecord = {
+      id: "payment-1",
+      paymentNumber: "PAY-2026-001",
+      orderId: "order-1",
+      type: "MARKETPLACE_ORDER",
+      amount: "12500.00",
+      refundedAmount: "250.00",
+      status: "PENDING",
+      currency: "INR",
+      order: {
+        id: "order-1",
+        orderNumber: "ORD-2026-001",
+        status: "PENDING",
+        buyer: { id: "buyer-1", name: "Ravi Kumar" },
+        escrowAccount: {
+          status: "FROZEN",
+          totalAmount: "12500.00",
+          heldAmount: "10000.00",
+          releasedAmount: "2000.00",
+          refundedAmount: "500.00",
+          holdReceiptNumber: "HOLD-001",
+          fullyReleasedAt: null,
+          frozenAt: "2026-01-15T10:00:00.000Z",
+          freezeReason: "Weight variance under review",
+          disputeReason: null,
+        },
+      },
+      createdAt: "2026-01-15T10:00:00.000Z",
+      updatedAt: "2026-01-15T10:00:00.000Z",
+    };
     mocked.request.mockImplementation((config) => {
       if (config.method === "get" && config.url === "/admin/payments") {
         return Promise.resolve({
           data: {
             success: true,
             data: {
-              items: [
-                {
-                  id: "payment-1",
-                  paymentNumber: "PAY-2026-001",
-                  orderId: "order-1",
-                  type: "MARKETPLACE_ORDER",
-                  amount: "12500.00",
-                  status: "PENDING",
-                  currency: "INR",
-                  order: { id: "order-1", orderNumber: "ORD-2026-001", status: "PENDING", buyer: { id: "buyer-1", name: "Ravi Kumar" } },
-                  createdAt: "2026-01-15T10:00:00.000Z",
-                  updatedAt: "2026-01-15T10:00:00.000Z",
-                },
-              ],
+              items: [paymentRecord],
               page: 1,
               pageSize: 20,
               total: 1,
@@ -1885,19 +1903,13 @@ describe("admin foundation", () => {
         return Promise.resolve({
           data: {
             success: true,
-            data: {
-              id: "payment-1",
-              paymentNumber: "PAY-2026-001",
-              orderId: "order-1",
-              type: "MARKETPLACE_ORDER",
-              amount: "12500.00",
-              status: "PENDING",
-              currency: "INR",
-              order: { id: "order-1", orderNumber: "ORD-2026-001", status: "PENDING", buyer: { id: "buyer-1", name: "Ravi Kumar" } },
-              createdAt: "2026-01-15T10:00:00.000Z",
-              updatedAt: "2026-01-15T10:00:00.000Z",
-            },
+            data: paymentRecord,
           },
+        });
+      }
+      if (config.method === "patch" && config.url === "/admin/payments/payment-1/status") {
+        return Promise.resolve({
+          data: { success: true, data: { ...paymentRecord, status: config.data.status } },
         });
       }
       return Promise.resolve({ data: { data: null } });
@@ -1917,6 +1929,31 @@ describe("admin foundation", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText(/update status/i)).toBeInTheDocument();
+    });
+
+    const statusSelect = screen.getByLabelText("Update Status");
+    expect(within(statusSelect).queryByRole("option", { name: "REFUNDED" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Escrow ledger" })).toHaveTextContent("HOLD-001");
+    expect(screen.getByRole("region", { name: "Escrow ledger" })).toHaveTextContent("Weight variance under review");
+    expect(screen.getByText("Refunded: ₹250")).toBeInTheDocument();
+
+    await user.selectOptions(statusSelect, "PROCESSING");
+    await user.type(screen.getByLabelText(/audit reason/i), "Provider reconciliation confirmed");
+    await user.type(screen.getByLabelText(/authenticator code/i), "123456");
+    await user.click(screen.getByRole("button", { name: "Update Status" }));
+
+    await waitFor(() => {
+      expect(mocked.request).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: "patch",
+          url: "/admin/payments/payment-1/status",
+          data: { status: "PROCESSING" },
+          headers: expect.objectContaining({
+            "x-audit-reason": "Provider reconciliation confirmed",
+            "x-mfa-code": "123456",
+          }),
+        }),
+      );
     });
   });
 

@@ -51,6 +51,10 @@ function getPaymentStatusClass(status: string): string {
     FAILED: 'status-badge--danger',
     REFUNDED: 'status-badge--muted',
     PARTIALLY_REFUNDED: 'status-badge--warning',
+    HELD: 'status-badge--warning',
+    RELEASED: 'status-badge--success',
+    FROZEN: 'status-badge--danger',
+    DISPUTED: 'status-badge--danger',
   };
   return statusColors[status] || 'status-badge--muted';
 }
@@ -70,7 +74,20 @@ interface AdminPaymentItem {
     orderNumber: string;
     status: string;
     buyer?: { id: string; name: string } | null;
+    escrowAccount?: {
+      status: string;
+      totalAmount: string;
+      heldAmount: string;
+      releasedAmount: string;
+      refundedAmount: string;
+      holdReceiptNumber: string | null;
+      fullyReleasedAt: string | Date | null;
+      frozenAt: string | Date | null;
+      freezeReason: string | null;
+      disputeReason: string | null;
+    } | null;
   } | null;
+  refundedAmount?: string;
 }
 
 interface PaymentListResponse {
@@ -83,7 +100,6 @@ interface PaymentListResponse {
 const ADMIN_PAYMENT_TRANSITIONS: Record<string, string[]> = {
   PENDING: ["PROCESSING", "FAILED"],
   PROCESSING: ["SUCCESS", "FAILED"],
-  SUCCESS: ["REFUNDED", "PARTIALLY_REFUNDED"],
 };
 
 export function PaymentManagementPage() {
@@ -98,6 +114,8 @@ export function PaymentManagementPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [mutationStatus, setMutationStatus] = useState("");
+  const [auditReason, setAuditReason] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [mutationLoading, setMutationLoading] = useState(false);
   const [mutationNotice, setMutationNotice] = useState<string | null>(null);
 
@@ -134,6 +152,8 @@ export function PaymentManagementPage() {
       const payment = await fetchAdminPayment<AdminPaymentItem>(paymentId);
       setSelectedPayment(payment);
       setMutationStatus("");
+      setAuditReason("");
+      setMfaCode("");
     } catch (err) {
       setDetailError(err instanceof Error ? err.message : "Payment could not be loaded.");
     } finally {
@@ -144,12 +164,23 @@ export function PaymentManagementPage() {
   const handleStatusUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedPayment || !mutationStatus) return;
+    if (auditReason.trim().length < 10 || !/^\d{6}$/.test(mfaCode)) {
+      setMutationNotice("Enter an audit reason (at least 10 characters) and a valid 6-digit MFA code.");
+      return;
+    }
     setMutationLoading(true);
     setMutationNotice(null);
     try {
-      const updated = await updateAdminPaymentStatus<AdminPaymentItem>(selectedPayment.id, { status: mutationStatus });
+      const updated = await updateAdminPaymentStatus<AdminPaymentItem>(selectedPayment.id, {
+        status: mutationStatus,
+        auditReason: auditReason.trim(),
+        mfaCode,
+      });
       setSelectedPayment(updated);
       setMutationNotice("Payment status updated successfully.");
+      setMutationStatus("");
+      setAuditReason("");
+      setMfaCode("");
       void loadPayments(page);
     } catch (err) {
       setMutationNotice(err instanceof Error ? err.message : "Status update failed.");
@@ -371,6 +402,9 @@ export function PaymentManagementPage() {
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>
                           {formatAmount(selectedPayment.amount, selectedPayment.currency)}
                         </p>
+                        <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '0.8rem' }}>
+                          Refunded: {formatAmount(selectedPayment.refundedAmount ?? "0", selectedPayment.currency)}
+                        </p>
                       </div>
                     </div>
                     <div>
@@ -392,6 +426,37 @@ export function PaymentManagementPage() {
                         </p>
                       )}
                     </div>
+                    <section aria-label="Escrow ledger" style={{ padding: 16, background: 'var(--cream)', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
+                      <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                        Escrow ledger
+                      </h4>
+                      {selectedPayment.order?.escrowAccount ? (
+                        <>
+                          <p style={{ margin: '0 0 8px' }}>
+                            Status: <span className={`status-badge ${getPaymentStatusClass(selectedPayment.order.escrowAccount.status)}`}>
+                              {selectedPayment.order.escrowAccount.status}
+                            </span>
+                          </p>
+                          <p style={{ margin: '4px 0' }}>Receipt: {selectedPayment.order.escrowAccount.holdReceiptNumber ?? "—"}</p>
+                          <p style={{ margin: '4px 0' }}>Total: {formatAmount(selectedPayment.order.escrowAccount.totalAmount, selectedPayment.currency)}</p>
+                          <p style={{ margin: '4px 0' }}>Held: {formatAmount(selectedPayment.order.escrowAccount.heldAmount, selectedPayment.currency)}</p>
+                          <p style={{ margin: '4px 0' }}>Released: {formatAmount(selectedPayment.order.escrowAccount.releasedAmount, selectedPayment.currency)}</p>
+                          <p style={{ margin: '4px 0' }}>Refunded: {formatAmount(selectedPayment.order.escrowAccount.refundedAmount, selectedPayment.currency)}</p>
+                          {selectedPayment.order.escrowAccount.fullyReleasedAt ? (
+                            <p style={{ margin: '8px 0 0' }}>Released at: {formatDate(selectedPayment.order.escrowAccount.fullyReleasedAt)}</p>
+                          ) : null}
+                          {selectedPayment.order.escrowAccount.freezeReason || selectedPayment.order.escrowAccount.disputeReason ? (
+                            <p role="note" style={{ margin: '8px 0 0', color: 'var(--danger)' }}>
+                              Hold reason: {selectedPayment.order.escrowAccount.freezeReason ?? selectedPayment.order.escrowAccount.disputeReason}
+                            </p>
+                          ) : null}
+                        </>
+                      ) : (
+                        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+                          No escrow ledger entry is recorded for this order.
+                        </p>
+                      )}
+                    </section>
                     <div>
                       <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Buyer</strong>
                       <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
@@ -439,6 +504,32 @@ export function PaymentManagementPage() {
                           ))}
                         </select>
                       </div>
+                      <div className="form-field-2x">
+                        <label className="form-label" htmlFor="payment-audit-reason">Audit reason (minimum 10 characters)</label>
+                        <textarea
+                          id="payment-audit-reason"
+                          className="form-textarea"
+                          minLength={10}
+                          maxLength={1000}
+                          required
+                          value={auditReason}
+                          onChange={(event) => setAuditReason(event.target.value)}
+                        />
+                      </div>
+                      <div className="form-field-2x">
+                        <label className="form-label" htmlFor="payment-mfa-code">Authenticator code</label>
+                        <input
+                          id="payment-mfa-code"
+                          className="form-input"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          pattern="[0-9]{6}"
+                          maxLength={6}
+                          required
+                          value={mfaCode}
+                          onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                        />
+                      </div>
                       {mutationNotice && (
                         <p style={{ 
                           margin: '12px 0 0', 
@@ -454,7 +545,7 @@ export function PaymentManagementPage() {
                       <button
                         type="submit"
                         className="primary-button"
-                        disabled={mutationLoading || !mutationStatus}
+                        disabled={mutationLoading || !mutationStatus || auditReason.trim().length < 10 || !/^\d{6}$/.test(mfaCode)}
                         style={{ marginTop: 12, width: '100%' }}
                       >
                         {mutationLoading ? "Updating…" : "Update Status"}

@@ -23,6 +23,38 @@ function mapPayment(payment: Awaited<ReturnType<typeof paymentRepository.findBuy
     refundedAmount: payment.refundedAmount?.toString() ?? "0",
   };
 }
+
+function mapAdminPayment(payment: Awaited<ReturnType<typeof paymentRepository.findAdminPayment>>) {
+  if (!payment) return null;
+  const {
+    userId: _userId,
+    providerOrderId: _providerOrderId,
+    providerPaymentId: _providerPaymentId,
+    metadata: _metadata,
+    ...safe
+  } = payment;
+  const escrow = payment.order?.escrowAccount;
+  return {
+    ...safe,
+    amount: payment.amount.toString(),
+    refundedAmount: payment.refundedAmount?.toString() ?? "0",
+    order: payment.order
+      ? {
+          ...payment.order,
+          escrowAccount: escrow
+            ? {
+                ...escrow,
+                totalAmount: escrow.totalAmount.toString(),
+                heldAmount: escrow.heldAmount.toString(),
+                releasedAmount: escrow.releasedAmount.toString(),
+                refundedAmount: escrow.refundedAmount.toString(),
+              }
+            : null,
+        }
+      : null,
+  };
+}
+
 export function assertPaymentTransition(current: string, next: PaymentStatus): void {
   const allowed: Record<string, PaymentStatus[]> = {
     PENDING: ["PROCESSING", "FAILED"],
@@ -126,13 +158,13 @@ export const paymentService = {
         : {}),
     };
     const [items, total] = await paymentRepository.listAdminPayments(where, page, pageSize);
-    return { items: items.map((item) => mapPayment(item)), page, pageSize, total };
+    return { items: items.map((item) => mapAdminPayment(item)), page, pageSize, total };
   },
 
   async getAdminPayment(paymentId: string) {
     const payment = await paymentRepository.findAdminPayment(paymentId);
     if (!payment) throw notFound("Payment");
-    return mapPayment(payment);
+    return mapAdminPayment(payment);
   },
 
   async updateAdminPaymentStatus(paymentId: string, status: PaymentStatus) {
@@ -192,6 +224,6 @@ export const paymentService = {
         },
       });
     }
-    return mapPayment(updated);
+    return mapAdminPayment(updated);
   },
 };
