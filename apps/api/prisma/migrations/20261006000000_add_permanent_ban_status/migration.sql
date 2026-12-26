@@ -1,0 +1,4 @@
+ALTER TYPE "UserStatus" ADD VALUE 'PERMANENTLY_BANNED';
+
+ALTER TABLE "User"
+ADD COLUMN "suspensionReason" TEXT;

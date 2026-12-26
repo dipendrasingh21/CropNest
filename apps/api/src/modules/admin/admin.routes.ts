@@ -1,0 +1,410 @@
+import { Router } from "express";
+import { z } from "zod";
+import {
+  adminOrderQuerySchema,
+  adminOrderParamsSchema,
+  adminOrderStatusSchema,
+  adminPaymentQuerySchema,
+  adminPaymentParamsSchema,
+  adminPaymentStatusSchema,
+  adminTransportQuerySchema,
+  adminTransportParamsSchema,
+  adminTransportStatusSchema,
+  transportRateCardCreateSchema,
+  transportRateCardParamsSchema,
+  transportRateCardQuerySchema,
+  transportRateCardUpdateSchema,
+  changePasswordSchema,
+  revokeSessionsSchema,
+  marketPriceConfigUpdateSchema,
+  storageHubConfigUpdateSchema,
+  notificationPreferenceUpsertSchema,
+  resetSettingsConfirmSchema,
+  updateAdminProfileSchema,
+  commissionUpdateSchema,
+  auditLogQuerySchema,
+  userBanSchema,
+  userRestoreSchema,
+  userRoleChangeSchema,
+  userAdminDetailParamsSchema,
+} from "@scs/validation";
+import { authMiddleware } from "../../middleware/auth.middleware";
+import { requireRole } from "../../middleware/role.middleware";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../../middleware/validation.middleware";
+import {
+  getAdminOrderController,
+  getAdminPaymentController,
+  getAdminTransportController,
+  listAdminOrdersController,
+  listAdminPaymentsController,
+  listAdminTransportsController,
+  updateAdminOrderStatusController,
+  resolveAdminOrderReportController,
+  updateAdminPaymentStatusController,
+  updateAdminTransportStatusController,
+} from "./admin.controller";
+import {
+  createTransportRateCardController,
+  listTransportRateCardsController,
+  updateTransportRateCardController,
+} from "../transport/rate-card.controller";
+import {
+  banAdminUserController,
+  blockAdminUserController,
+  changeAdminUserRoleController,
+  getAdminUserDetailController,
+  listAdminUsersController,
+  restoreAdminUserController,
+  reviewUserAppealController,
+  createAdminUserController,
+  verifySuperAdminPasswordController,
+  updateAdminManagedUserController,
+} from "./admin-users-moderation.controller";
+import {
+  changeAdminPasswordController,
+  clearCacheController,
+  getAdminProfileController,
+  getActiveMarketPriceSyncJobController,
+  getMarketPriceSyncJobController,
+  getMarketPriceConfigController,
+  getMarketPriceCoverageController,
+  getNotificationPreferencesController,
+  getStorageHubConfigController,
+  getSystemHealthController,
+  listCommissionsController,
+  resetSettingsConfirmController,
+  resetSettingsPreviewController,
+  revokeAdminSessionsController,
+  cancelMarketPriceSyncJobController,
+  listMarketPriceSyncJobsController,
+  listMarketPriceSyncRejectedController,
+  retryMarketPriceSyncJobController,
+  syncMarketPricesNowController,
+  updateAdminProfileController,
+  updateCommissionsController,
+  updateMarketPriceConfigController,
+  updateSettingController,
+  updateStorageHubConfigController,
+  upsertNotificationPreferencesController,
+} from "./admin-settings.controller";
+import { listAuditLogsController } from "../audit-logs/audit-log.controller";
+import {
+  getAdminFacilityController,
+  listAdminFacilitiesController,
+  updateAdminFacilityController,
+} from "./admin-facility.controller";
+
+const adminUserQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).optional(),
+    pageSize: z.coerce.number().int().min(1).max(100).optional(),
+    role: z.enum(["FARMER", "BUYER", "STORAGE_OWNER", "TRANSPORTER", "FPO", "ADMIN", "SUPER_ADMIN"]).optional(),
+    status: z.string().trim().max(32).optional(),
+    verificationStatus: z.string().trim().max(32).optional(),
+    search: z.string().trim().max(255).optional(),
+    pendingAppeal: z.coerce.boolean().optional(),
+  })
+  .strict();
+
+const adminSettingUpdateSchema = z
+  .object({
+    key: z.enum(["platform:market-price:config", "platform:storage-hub:config"]),
+    value: z.record(z.unknown()),
+  })
+  .strict();
+
+const userIdParamsSchema = userAdminDetailParamsSchema;
+const superAdminUserUpdateSchema = z.object({
+  name: z.string().trim().min(1).max(255).optional(),
+  email: z.string().trim().email().max(255).nullable().optional(),
+  phone: z.string().trim().regex(/^\+?\d{10,15}$/).nullable().optional(),
+}).strict().refine((value) => Object.values(value).some((item) => item !== undefined), {
+  message: "Provide at least one field to update",
+});
+const verifySuperAdminPasswordSchema = z.object({ password: z.string().min(1).max(128) }).strict();
+const createAdminUserSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  email: z.string().trim().email().max(255),
+  password: z.string().min(8).max(128),
+  role: z.literal("ADMIN"),
+  superAdminPassword: z.string().min(1).max(128),
+}).strict();
+const facilityParamsSchema = z.object({ facilityId: z.string().trim().min(1).max(64) }).strict();
+const facilityQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  pageSize: z.coerce.number().int().min(1).max(100).optional(),
+  status: z.enum(["ACTIVE", "INACTIVE", "MAINTENANCE", "SUSPENDED"]).optional(),
+  verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
+}).strict();
+const facilityUpdateSchema = z.object({
+  name: z.string().trim().min(1).max(255).optional(),
+  address: z.string().trim().min(1).max(500).optional(),
+  village: z.string().trim().max(120).nullable().optional(),
+  district: z.string().trim().max(120).nullable().optional(),
+  state: z.string().trim().max(120).nullable().optional(),
+  pincode: z.string().trim().max(20).nullable().optional(),
+  totalCapacityKg: z.coerce.number().nonnegative().optional(),
+  availableCapacityKg: z.coerce.number().nonnegative().optional(),
+  temperatureMin: z.coerce.number().nullable().optional(),
+  temperatureMax: z.coerce.number().nullable().optional(),
+  humidityMin: z.coerce.number().nullable().optional(),
+  humidityMax: z.coerce.number().nullable().optional(),
+  powerBackup: z.boolean().optional(),
+  loadingFacility: z.boolean().optional(),
+  status: z.enum(["ACTIVE", "INACTIVE", "MAINTENANCE", "SUSPENDED"]).optional(),
+  verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
+}).strict();
+const syncJobParamsSchema = z.object({ jobId: z.string().trim().min(1).max(64) }).strict();
+const syncJobQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  pageSize: z.coerce.number().int().min(1).max(200).optional(),
+}).strict();
+
+export const adminRouter = Router();
+adminRouter.use(authMiddleware, requireRole("ADMIN"));
+
+adminRouter.post(
+  "/auth/verify-password",
+  requireRole("SUPER_ADMIN"),
+  validateBody(verifySuperAdminPasswordSchema),
+  verifySuperAdminPasswordController,
+);
+adminRouter.post(
+  "/users/create-admin",
+  requireRole("SUPER_ADMIN"),
+  validateBody(createAdminUserSchema),
+  createAdminUserController,
+);
+
+adminRouter.get("/facilities", validateQuery(facilityQuerySchema), listAdminFacilitiesController);
+adminRouter.get("/facilities/:facilityId", validateParams(facilityParamsSchema), getAdminFacilityController);
+adminRouter.patch("/facilities/:facilityId", validateParams(facilityParamsSchema), validateBody(facilityUpdateSchema), updateAdminFacilityController);
+
+adminRouter.get("/orders", validateQuery(adminOrderQuerySchema), listAdminOrdersController);
+adminRouter.get(
+  "/orders/:orderId",
+  validateParams(adminOrderParamsSchema),
+  getAdminOrderController,
+);
+adminRouter.patch(
+  "/orders/:orderId/status",
+  validateParams(adminOrderParamsSchema),
+  validateBody(adminOrderStatusSchema),
+  updateAdminOrderStatusController,
+);
+adminRouter.post(
+  "/orders/:orderId/report/resolve",
+  validateParams(adminOrderParamsSchema),
+  validateBody(
+    z
+      .object({
+        decision: z.enum(["ACCEPT", "REJECT"]),
+        notes: z.string().trim().min(5).max(2000),
+      })
+      .strict(),
+  ),
+  resolveAdminOrderReportController,
+);
+
+adminRouter.get("/payments", validateQuery(adminPaymentQuerySchema), listAdminPaymentsController);
+adminRouter.get(
+  "/payments/:paymentId",
+  validateParams(adminPaymentParamsSchema),
+  getAdminPaymentController,
+);
+adminRouter.patch(
+  "/payments/:paymentId/status",
+  validateParams(adminPaymentParamsSchema),
+  validateBody(adminPaymentStatusSchema),
+  updateAdminPaymentStatusController,
+);
+
+adminRouter.get(
+  "/transports",
+  validateQuery(adminTransportQuerySchema),
+  listAdminTransportsController,
+);
+adminRouter.get(
+  "/transports/:transportId",
+  validateParams(adminTransportParamsSchema),
+  getAdminTransportController,
+);
+adminRouter.patch(
+  "/transports/:transportId/status",
+  validateParams(adminTransportParamsSchema),
+  validateBody(adminTransportStatusSchema),
+  updateAdminTransportStatusController,
+);
+
+adminRouter.post(
+  "/transport-rates",
+  validateBody(transportRateCardCreateSchema),
+  createTransportRateCardController,
+);
+adminRouter.get(
+  "/transport-rates",
+  validateQuery(transportRateCardQuerySchema),
+  listTransportRateCardsController,
+);
+adminRouter.patch(
+  "/transport-rates/:id",
+  validateParams(transportRateCardParamsSchema),
+  validateBody(transportRateCardUpdateSchema),
+  updateTransportRateCardController,
+);
+
+// Admin profile / account
+adminRouter.get("/settings/profile", getAdminProfileController);
+adminRouter.patch(
+  "/settings/profile",
+  validateBody(updateAdminProfileSchema),
+  updateAdminProfileController,
+);
+adminRouter.post(
+  "/settings/change-password",
+  validateBody(changePasswordSchema),
+  changeAdminPasswordController,
+);
+adminRouter.post(
+  "/settings/revoke-sessions",
+  validateBody(revokeSessionsSchema),
+  revokeAdminSessionsController,
+);
+
+// Market price config
+adminRouter.get("/settings/market-price", getMarketPriceConfigController);
+adminRouter.get("/settings/market-price/coverage", getMarketPriceCoverageController);
+adminRouter.put(
+  "/settings/market-price",
+  validateBody(marketPriceConfigUpdateSchema),
+  updateMarketPriceConfigController,
+);
+adminRouter.post("/settings/market-price/sync", syncMarketPricesNowController);
+adminRouter.get("/settings/market-price/sync/active", getActiveMarketPriceSyncJobController);
+adminRouter.get(
+  "/settings/market-price/sync/jobs",
+  validateQuery(syncJobQuerySchema),
+  listMarketPriceSyncJobsController,
+);
+adminRouter.get(
+  "/settings/market-price/sync/jobs/:jobId",
+  validateParams(syncJobParamsSchema),
+  getMarketPriceSyncJobController,
+);
+adminRouter.get(
+  "/settings/market-price/sync/jobs/:jobId/rejected",
+  validateParams(syncJobParamsSchema),
+  validateQuery(syncJobQuerySchema),
+  listMarketPriceSyncRejectedController,
+);
+adminRouter.post(
+  "/settings/market-price/sync/jobs/:jobId/retry",
+  validateParams(syncJobParamsSchema),
+  retryMarketPriceSyncJobController,
+);
+adminRouter.post(
+  "/settings/market-price/sync/jobs/:jobId/cancel",
+  validateParams(syncJobParamsSchema),
+  cancelMarketPriceSyncJobController,
+);
+
+// Storage / hub config
+adminRouter.get("/settings/storage-hub", getStorageHubConfigController);
+adminRouter.put(
+  "/settings/storage-hub",
+  validateBody(storageHubConfigUpdateSchema),
+  updateStorageHubConfigController,
+);
+adminRouter.post(
+  "/settings/update",
+  validateBody(adminSettingUpdateSchema),
+  updateSettingController,
+);
+
+// Commissions / fees
+adminRouter.get("/settings/commissions", listCommissionsController);
+adminRouter.put(
+  "/settings/commissions",
+  validateBody(commissionUpdateSchema),
+  updateCommissionsController,
+);
+
+// Notification preferences
+adminRouter.get("/settings/notification-preferences", getNotificationPreferencesController);
+adminRouter.put(
+  "/settings/notification-preferences",
+  validateBody(z.array(notificationPreferenceUpsertSchema).min(0).max(200)),
+  upsertNotificationPreferencesController,
+);
+
+// System health
+adminRouter.get("/system/health", getSystemHealthController);
+
+// Cache + data sync
+adminRouter.post("/system/cache/clear", clearCacheController);
+
+// Reset to defaults
+adminRouter.get("/settings/reset/preview", resetSettingsPreviewController);
+adminRouter.post(
+  "/settings/reset/confirm",
+  validateBody(resetSettingsConfirmSchema),
+  resetSettingsConfirmController,
+);
+
+// Users management (moderation)
+adminRouter.get("/users", validateQuery(adminUserQuerySchema), listAdminUsersController);
+adminRouter.patch(
+  "/users/:userId",
+  requireRole("SUPER_ADMIN"),
+  validateParams(userIdParamsSchema),
+  validateBody(superAdminUserUpdateSchema),
+  updateAdminManagedUserController,
+);
+adminRouter.get(
+  "/users/:userId",
+  validateParams(userIdParamsSchema),
+  getAdminUserDetailController,
+);
+adminRouter.post(
+  "/users/:userId/ban",
+  validateParams(userIdParamsSchema),
+  validateBody(userBanSchema),
+  banAdminUserController,
+);
+adminRouter.post(
+  "/users/:userId/block",
+  validateParams(userIdParamsSchema),
+  validateBody(z.object({ reason: z.string().trim().min(10).max(2000) }).strict()),
+  blockAdminUserController,
+);
+adminRouter.post(
+  "/users/:userId/restore",
+  validateParams(userIdParamsSchema),
+  validateBody(userRestoreSchema),
+  restoreAdminUserController,
+);
+adminRouter.post(
+  "/users/:userId/appeal/review",
+  validateParams(userIdParamsSchema),
+  validateBody(z.object({ decision: z.enum(["APPROVE", "REJECT"]) }).strict()),
+  reviewUserAppealController,
+);
+adminRouter.patch(
+  "/users/:userId/appeal",
+  validateParams(userIdParamsSchema),
+  validateBody(z.object({ decision: z.enum(["APPROVE", "REJECT"]) }).strict()),
+  reviewUserAppealController,
+);
+adminRouter.patch(
+  "/users/:userId/role",
+  validateParams(userIdParamsSchema),
+  validateBody(userRoleChangeSchema),
+  changeAdminUserRoleController,
+);
+
+// Audit logs
+adminRouter.get("/audit-logs", validateQuery(auditLogQuerySchema), listAuditLogsController);

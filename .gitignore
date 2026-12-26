@@ -1,0 +1,70 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+apps/api/.env
+apps/api/.env.*
+!apps/api/.env.example
+apps/web-admin/.env
+apps/web-admin/.env.local
+apps/web-admin/.env.*.local
+apps/web-admin/.env.*
+!apps/web-admin/.env.example
+apps/mobile/.env
+apps/mobile/.env.local
+apps/mobile/.env.*.local
+apps/mobile/.env.*
+!apps/mobile/.env.example
+*.zip
+/smart-cold-storage/
+
+# Expo
+.expo/
+.expo-shared/
+web-build/
+apps/mobile/dist*/
+apps/api/*-output.txt
+apps/api/test-results.txt
+apps/web-admin/vitest-admin-foundation.json
+
+# Vite
+.vite/
+
+# Prisma
+# Keep migration files - they are critical for production deployment
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# IDE
+.devin/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary
+tmp/
+temp/
+*.tmp
+*.pid
+
+# TypeScript
+*.tsbuildinfo

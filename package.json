@@ -1,0 +1,39 @@
+{
+  "name": "cropnest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CropNest agricultural storage and marketplace platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:api": "npm run dev --workspace=@scs/api",
+    "dev:mobile": "npm run start --workspace=@scs/mobile",
+    "dev:web-admin": "npm run dev --workspace=@scs/web-admin",
+    "serve:mobile-web": "npm run serve-web --workspace=@scs/mobile",
+    "build": "npm run build --workspaces --if-present",
+    "build:api": "npm run build --workspace=@scs/api",
+    "build:web-admin": "npm run build --workspace=@scs/web-admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "prisma:generate": "npm run prisma:generate --workspace=@scs/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@scs/api",
+    "prisma:seed": "npm run prisma:seed --workspace=@scs/api",
+    "prisma:studio": "npm run prisma:studio --workspace=@scs/api"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3",
+    "prettier": "^3.2.4",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "@scs/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "serve-web": "node serve-web.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx",
+    "build": "echo 'Expo builds are handled via EAS Build'",
+    "test": "jest --passWithNoTests"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~3.1.3",
+    "@react-native-async-storage/async-storage": "1.21.0",
+    "@react-navigation/bottom-tabs": "^6.5.11",
+    "@react-navigation/native": "^6.1.9",
+    "@react-navigation/native-stack": "^6.9.17",
+    "@scs/config": "*",
+    "@scs/shared-types": "*",
+    "@scs/validation": "*",
+    "@tanstack/react-query": "^5.17.0",
+    "axios": "^1.6.5",
+    "expo": "~50.0.0",
+    "expo-camera": "~14.0.5",
+    "expo-constants": "~15.4.5",
+    "expo-font": "~11.10.2",
+    "expo-image": "~1.10.4",
+    "expo-linking": "~6.2.2",
+    "expo-location": "~16.5.2",
+    "expo-secure-store": "~12.8.1",
+    "expo-splash-screen": "~0.26.3",
+    "expo-status-bar": "~1.11.1",
+    "i18next": "^23.7.16",
+    "react": "18.2.0",
+    "react-hook-form": "^7.49.3",
+    "react-i18next": "^14.0.0",
+    "react-native": "0.73.2",
+    "react-native-gesture-handler": "~2.14.0",
+    "react-native-reanimated": "~3.6.2",
+    "react-native-safe-area-context": "4.8.2",
+    "react-native-screens": "~3.29.0",
+    "react-native-svg": "14.1.0",
+    "react-native-web": "~0.19.6",
+    "zod": "^3.22.4",
+    "zustand": "^4.4.7"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.7",
+    "@testing-library/react-native": "^12.4.3",
+    "@types/react": "~18.2.45",
+    "babel-plugin-module-resolver": "^5.0.0",
+    "jest": "^29.7.0",
+    "jest-expo": "~50.0.0",
+    "react-test-renderer": "18.2.0",
+    "typescript": "^5.3.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ],
+    "moduleFileExtensions": [
+      "ts",
+      "tsx",
+      "js",
+      "jsx",
+      "json"
+    ]
+  }
+}
