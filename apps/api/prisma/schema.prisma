@@ -269,6 +269,7 @@ model User {
   farmerOrders Order[] @relation("FarmerOrders")
   payments Payment[]
   notifications Notification[]
+  deviceTokens DeviceToken[]
   reviews Review[]
   disputesOpened Dispute[] @relation("DisputeOpenedBy")
   auditLogs AuditLog[]
@@ -899,16 +900,58 @@ model TransportBooking {
   pickupAt DateTime?
   deliveredAt DateTime?
   proofOfDeliveryUrl String?
+  // GPS Tracking Fields
+  currentLatitude Decimal? @db.Decimal(10, 8)
+  currentLongitude Decimal? @db.Decimal(11, 8)
+  pickupLatitude Decimal? @db.Decimal(10, 8)
+  pickupLongitude Decimal? @db.Decimal(11, 8)
+  deliveryLatitude Decimal? @db.Decimal(10, 8)
+  deliveryLongitude Decimal? @db.Decimal(11, 8)
+  lastLocationUpdateAt DateTime?
+  // Proof of Delivery Fields
+  proofOfDeliveryImages String[]
+  proofOfDeliveryNotes String?
+  proofOfDeliveryRecipientName String?
+  proofOfDeliveryRecipientPhone String?
+  proofOfDeliveryTimestamp DateTime?
+  proofOfDeliveryLatitude Decimal? @db.Decimal(10, 8)
+  proofOfDeliveryLongitude Decimal? @db.Decimal(11, 8)
+  routeId String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   transporter Transporter? @relation(fields: [transporterId], references: [id])
   vehicle TransportVehicle? @relation(fields: [vehicleId], references: [id])
   order Order? @relation(fields: [orderId], references: [id])
+  route TransportRoute? @relation(fields: [routeId], references: [id])
   @@unique([orderId])
   @@index([transporterId])
   @@index([vehicleId])
   @@index([orderId])
   @@index([status])
+  @@index([routeId])
+}
+
+model TransportRoute {
+  id String @id @default(cuid())
+  transportBookingId String @unique
+  points TransportRoutePoint[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  transportBooking TransportBooking @relation(fields: [transportBookingId], references: [id])
+}
+
+model TransportRoutePoint {
+  id String @id @default(cuid())
+  routeId String
+  latitude Decimal @db.Decimal(10, 8)
+  longitude Decimal @db.Decimal(11, 8)
+  timestamp DateTime
+  accuracy Decimal? @db.Decimal(8, 2)
+  speed Decimal? @db.Decimal(8, 2)
+  heading Decimal? @db.Decimal(8, 2)
+  createdAt DateTime @default(now())
+  route TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  @@index([routeId, timestamp])
 }
 
 model SensorDevice {
@@ -1089,6 +1132,22 @@ model Notification {
   @@index([userId])
   @@index([isRead])
   @@index([createdAt])
+}
+
+model DeviceToken {
+  id String @id @default(cuid())
+  userId String
+  token String @unique
+  platform String
+  deviceId String?
+  isActive Boolean @default(true)
+  lastUsedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([token])
+  @@index([isActive])
 }
 
 model Review {

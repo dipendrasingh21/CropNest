@@ -1,0 +1,218 @@
+import type { NextFunction, Request, Response } from "express";
+import { razorpayService } from "./razorpay.service";
+import { sendSuccess } from "../../common/response";
+import { AppError } from "../../common/errors";
+
+/**
+ * Verify Razorpay webhook signature
+ */
+function verifyWebhookSignature(
+  body: string,
+  signature: string,
+): boolean {
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+
+  if (!webhookSecret) {
+    throw new AppError("Webhook secret not configured", {
+      code: "WEBHOOK_SECRET_NOT_CONFIGURED",
+      statusCode: 500,
+    });
+  }
+
+  const expectedSignature = require("crypto")
+    .createHmac("sha256", webhookSecret)
+    .update(body)
+    .digest("hex");
+
+  return expectedSignature === signature;
+}
+
+/**
+ * Handle Razorpay payment captured webhook
+ */
+export async function handlePaymentCapturedWebhook(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const signature = request.headers["x-razorpay-signature"] as string;
+    const body = JSON.stringify(request.body);
+
+    // Verify webhook signature
+    if (!verifyWebhookSignature(body, signature)) {
+      throw new AppError("Invalid webhook signature", {
+        code: "INVALID_WEBHOOK_SIGNATURE",
+        statusCode: 401,
+      });
+    }
+
+    const event = request.body;
+    const { payload } = event;
+
+    if (event.event === "payment.captured") {
+      const { payment } = payload.payment.entity;
+      const { notes } = payload.payment.entity;
+
+      // Extract payment ID from notes
+      const paymentId = notes?.paymentId;
+
+      if (!paymentId) {
+        throw new AppError("Payment ID not found in notes", {
+          code: "PAYMENT_ID_MISSING",
+          statusCode: 400,
+        });
+      }
+
+      // Process payment success
+      await razorpayService.processRazorpayPaymentSuccess(
+        notes.userId || "",
+        paymentId,
+        payment.id,
+        payment.order_id,
+      );
+
+      sendSuccess(response, { message: "Payment captured successfully" });
+    } else {
+      sendSuccess(response, { message: "Webhook received" });
+    }
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handle Razorpay payment failed webhook
+ */
+export async function handlePaymentFailedWebhook(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const signature = request.headers["x-razorpay-signature"] as string;
+    const body = JSON.stringify(request.body);
+
+    // Verify webhook signature
+    if (!verifyWebhookSignature(body, signature)) {
+      throw new AppError("Invalid webhook signature", {
+        code: "INVALID_WEBHOOK_SIGNATURE",
+        statusCode: 401,
+      });
+    }
+
+    const event = request.body;
+    const { payload } = event;
+
+    if (event.event === "payment.failed") {
+      const { payment } = payload.payment.entity;
+      const { notes, error_code, error_description } = payload.payment.entity;
+
+      // Extract payment ID from notes
+      const paymentId = notes?.paymentId;
+
+      if (!paymentId) {
+        throw new AppError("Payment ID not found in notes", {
+          code: "PAYMENT_ID_MISSING",
+          statusCode: 400,
+        });
+      }
+
+      // Process payment failure
+      await razorpayService.processRazorpayPaymentFailure(
+        paymentId,
+        payment.id,
+        payment.order_id,
+        error_code,
+        error_description,
+      );
+
+      sendSuccess(response, { message: "Payment failure processed" });
+    } else {
+      sendSuccess(response, { message: "Webhook received" });
+    }
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handle Razorpay refund processed webhook
+ */
+export async function handleRefundProcessedWebhook(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const signature = request.headers["x-razorpay-signature"] as string;
+    const body = JSON.stringify(request.body);
+
+    // Verify webhook signature
+    if (!verifyWebhookSignature(body, signature)) {
+      throw new AppError("Invalid webhook signature", {
+        code: "INVALID_WEBHOOK_SIGNATURE",
+        statusCode: 401,
+      });
+    }
+
+    const event = request.body;
+
+    if (event.event === "refund.processed") {
+      const { refund } = event.payload.refund.entity;
+      const { notes } = event.payload.refund.entity;
+
+      // Log refund processed
+      console.log("Refund processed:", refund.id, notes);
+
+      sendSuccess(response, { message: "Refund processed successfully" });
+    } else {
+      sendSuccess(response, { message: "Webhook received" });
+    }
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Generic webhook handler for all Razorpay events
+ */
+export async function handleRazorpayWebhook(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const signature = request.headers["x-razorpay-signature"] as string;
+    const body = JSON.stringify(request.body);
+
+    // Verify webhook signature
+    if (!verifyWebhookSignature(body, signature)) {
+      throw new AppError("Invalid webhook signature", {
+        code: "INVALID_WEBHOOK_SIGNATURE",
+        statusCode: 401,
+      });
+    }
+
+    const event = request.body;
+    console.log("Razorpay webhook received:", event.event);
+
+    // Handle different event types
+    switch (event.event) {
+      case "payment.captured":
+        await handlePaymentCapturedWebhook(request, response, next);
+        break;
+      case "payment.failed":
+        await handlePaymentFailedWebhook(request, response, next);
+        break;
+      case "refund.processed":
+        await handleRefundProcessedWebhook(request, response, next);
+        break;
+      default:
+        console.log("Unhandled Razorpay event:", event.event);
+        sendSuccess(response, { message: "Webhook received" });
+    }
+  } catch (error) {
+    next(error);
+  }
+}

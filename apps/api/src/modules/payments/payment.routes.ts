@@ -10,6 +10,10 @@ import {
   listBuyerPaymentsController,
   listFarmerPaymentsController,
   updatePaymentStatusController,
+  createRazorpayOrderController,
+  verifyRazorpayPaymentController,
+  createRefundController,
+  retryPaymentController,
 } from "./payment.controller";
 
 export const buyerPaymentRouter = Router();
@@ -17,6 +21,10 @@ buyerPaymentRouter.use(authMiddleware, requireRole("BUYER", "FPO"));
 buyerPaymentRouter.post("/payments", validateBody(paymentCreateSchema), createPaymentController);
 buyerPaymentRouter.get("/payments", listBuyerPaymentsController);
 buyerPaymentRouter.get("/payments/:paymentId", getBuyerPaymentController);
+buyerPaymentRouter.post("/payments/:paymentId/razorpay-order", createRazorpayOrderController);
+buyerPaymentRouter.post("/payments/:paymentId/verify", verifyRazorpayPaymentController);
+buyerPaymentRouter.post("/payments/:paymentId/refund", createRefundController);
+buyerPaymentRouter.post("/payments/:paymentId/retry", retryPaymentController);
 
 export const farmerPaymentRouter = Router();
 farmerPaymentRouter.use(authMiddleware, requireRole("FARMER"));

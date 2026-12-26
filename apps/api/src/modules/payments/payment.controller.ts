@@ -3,6 +3,7 @@ import type { CreatePaymentRequest } from "@scs/shared-types";
 import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { paymentService } from "./payment.service";
+import { razorpayService } from "./razorpay.service";
 
 function userId(request: Request): string {
   if (!request.user) throw new AppError("Unauthorized", { code: "UNAUTHORIZED", statusCode: 401 });
@@ -92,6 +93,122 @@ export async function updatePaymentStatusController(
         request.body.status,
       ),
     );
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Create Razorpay order for payment
+ */
+export async function createRazorpayOrderController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const paymentId = request.params.paymentId;
+    const payment = await paymentService.getBuyerPayment(userId(request), paymentId);
+
+    if (!payment) {
+      throw new AppError("Payment not found", { code: "PAYMENT_NOT_FOUND", statusCode: 404 });
+    }
+
+    const razorpayOrder = await razorpayService.createRazorpayOrder({
+      amount: parseFloat(payment.amount),
+      currency: payment.currency,
+      receipt: payment.paymentNumber,
+      notes: {
+        paymentId: paymentId,
+        userId: userId(request),
+      },
+    });
+
+    sendSuccess(response, razorpayOrder, "Razorpay order created");
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Verify Razorpay payment
+ */
+export async function verifyRazorpayPaymentController(
+  request: Request<
+    { paymentId: string },
+    unknown,
+    {
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+    }
+  >,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = request.body;
+    const paymentId = request.params.paymentId;
+
+    // Verify signature
+    const isValid = razorpayService.verifyRazorpaySignature(
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature,
+    );
+
+    if (!isValid) {
+      throw new AppError("Invalid payment signature", {
+        code: "INVALID_PAYMENT_SIGNATURE",
+        statusCode: 400,
+      });
+    }
+
+    // Process payment success
+    await razorpayService.processRazorpayPaymentSuccess(
+      userId(request),
+      paymentId,
+      razorpayPaymentId,
+      razorpayOrderId,
+    );
+
+    sendSuccess(response, { verified: true }, "Payment verified successfully");
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Create refund
+ */
+export async function createRefundController(
+  request: Request<
+    { paymentId: string },
+    unknown,
+    { amount?: number; notes?: Record<string, string> }
+  >,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const refund = await razorpayService.createRefund(request.params.paymentId, request.body);
+    sendSuccess(response, refund, "Refund created successfully");
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Retry failed payment
+ */
+export async function retryPaymentController(
+  request: Request<{ paymentId: string }>,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const razorpayOrder = await razorpayService.retryPayment(request.params.paymentId);
+    sendSuccess(response, razorpayOrder, "Payment retry initiated");
   } catch (error) {
     next(error);
   }
