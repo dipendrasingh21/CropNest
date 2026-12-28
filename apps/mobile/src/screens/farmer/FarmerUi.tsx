@@ -104,6 +104,34 @@ export function farmerErrorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
+// Export Figma Components
+export {
+  StatusBadge,
+  InfoCard,
+  Metric,
+  ActionCard,
+  DetailRow,
+  ListItem,
+  FormGroup,
+  ExpandableSection,
+  Header,
+} from "./FigmaComponents";
+
+// Export Design System (without TextField since it's not in FarmerDesignSystem)
+export {
+  ScreenContainer,
+  HeroSection,
+  StatCard,
+  StatCardsGrid,
+  FeatureBanner,
+  MenuGrid,
+  PrimaryButton,
+  SecondaryButton,
+  colors,
+  spacing,
+  typography,
+} from "./FarmerDesignSystem";
+
 const styles = StyleSheet.create({
   content: { backgroundColor: authColors.surface, flexGrow: 1, padding: 20 },
   titleBlock: { marginBottom: 22 },
