@@ -44,6 +44,8 @@ const PUBLIC_USER_SELECT = {
   id: true,
   phone: true,
   email: true,
+  username: true,
+  loginId: true,
   name: true,
   role: true,
   status: true,
@@ -130,6 +132,8 @@ export class AdminUsersService {
               { name: { contains: search, mode: "insensitive" as const } },
               { email: { contains: search, mode: "insensitive" as const } },
               { phone: { contains: search, mode: "insensitive" as const } },
+              { username: { contains: search, mode: "insensitive" as const } },
+              { loginId: { contains: search, mode: "insensitive" as const } },
             ],
           }
         : {}),

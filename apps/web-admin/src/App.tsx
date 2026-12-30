@@ -23,6 +23,7 @@ import { AuditLogsPage } from "@/pages/audit-logs/AuditLogsPage";
 import { FpoPayoutManagementPage } from "@/pages/fpo/FpoPayoutManagementPage";
 import { ToastProvider, useToast } from "@/components/Toast";
 import { readStoredSession } from "@/utils/session";
+import { fetchCurrentUser } from "@/api/client";
 import "@/styles/admin.css";
 import "@/styles/tailwind.css";
 
@@ -78,9 +79,30 @@ function AuthChangeListener({ onAuthExpired }: { onAuthExpired: () => void }) {
 
 export function AppRoutes() {
   const [queryClient] = useState(createQueryClient);
-  const [sessionUser, setSessionUser] = useState<PublicUserDto | null>(
-    () => readStoredSession()?.user ?? null,
-  );
+  const [sessionUser, setSessionUser] = useState<PublicUserDto | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const restoreSession = async () => {
+      if (!readStoredSession()) {
+        if (active) setAuthReady(true);
+        return;
+      }
+
+      const currentUser = await fetchCurrentUser();
+      if (active) {
+        setSessionUser(currentUser);
+        setAuthReady(true);
+      }
+    };
+
+    void restoreSession();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const user = useMemo(() => sessionUser, [sessionUser]);
 
@@ -91,6 +113,11 @@ export function AppRoutes() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthChangeListener onAuthExpired={() => handleAuthChange(null)} />
+      {!authReady ? (
+        <main className="session-restore-state" role="status" aria-live="polite">
+          Verifying administrator session…
+        </main>
+      ) : (
       <Routes>
         <Route path="/login" element={<LoginPage onAuthChange={handleAuthChange} />} />
 
@@ -232,6 +259,7 @@ export function AppRoutes() {
           }
         />
       </Routes>
+      )}
     </QueryClientProvider>
   );
 }

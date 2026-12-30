@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosHeaders, type AxiosRequestConfig } from "axios";
 import type {
+  AuthMeResponseDto,
   LoginResponseDto,
   LogoutResponseDto,
   PublicUserDto,
@@ -35,6 +36,7 @@ import {
   clearStoredSession,
   readStoredSession,
   rotateStoredTokens,
+  writeStoredSession,
 } from "@/utils/session";
 
 export type ApiClientError = Error & {
@@ -225,23 +227,22 @@ async function requestApi<T>(
 export async function loginAdmin(credentials: {
   identifier: string;
   password: string;
+  captchaToken?: string;
 }): Promise<LoginResponseDto> {
   const trimmed = credentials.identifier.trim();
 
   if (!trimmed) {
-    throw Object.assign(new Error("Email or phone is required."), {
+    throw Object.assign(new Error("Email, phone, username, or login ID is required."), {
       status: 400,
       code: "VALIDATION_ERROR",
     });
   }
 
-  const isEmail = /\S+@\S+\.\S+/.test(trimmed);
-  const body = {
+  return requestApi<LoginResponseDto>("post", "/auth/login", {
+    identifier: trimmed,
     password: credentials.password,
-    ...(isEmail ? { email: trimmed } : { phone: trimmed }),
-  };
-
-  return requestApi<LoginResponseDto>("post", "/auth/login", body);
+    ...(credentials.captchaToken ? { captchaToken: credentials.captchaToken } : {}),
+  });
 }
 
 export async function logoutAdmin(refreshToken: string): Promise<LogoutResponseDto> {
@@ -260,18 +261,23 @@ export async function logoutAdmin(refreshToken: string): Promise<LogoutResponseD
 }
 
 export async function fetchCurrentUser(): Promise<PublicUserDto | null> {
+  const session = readStoredSession();
+  if (!session) return null;
+
   try {
-    const me = await requestApi<{ userId: string; role: string }>("get", "/auth/me");
-    const session = readStoredSession();
-    if (!session) {
+    const me = await requestApi<AuthMeResponseDto>("get", "/auth/me");
+    if (me.userId !== session.user.id) {
+      clearStoredSession();
       return null;
     }
 
-    return {
+    const user = {
       ...session.user,
       id: me.userId,
-      role: me.role as PublicUserDto["role"],
+      role: me.role,
     };
+    writeStoredSession({ ...session, user });
+    return user;
   } catch {
     return null;
   }

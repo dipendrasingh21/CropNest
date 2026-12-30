@@ -7,6 +7,8 @@ const adminUser: PublicUserDto = {
   name: "Platform Admin",
   email: "admin@example.com",
   phone: null,
+  username: null,
+  loginId: "CN-000001",
   role: "ADMIN",
   status: "ACTIVE",
   verificationStatus: "VERIFIED",

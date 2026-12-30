@@ -1,21 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import type { AdminPermission, UserRole } from "@prisma/client";
+import type { AdminPermission } from "@prisma/client";
 import { AppError } from "../common/errors";
-import { prisma } from "../lib/prisma";
-
-const ROLE_PERMISSIONS: Partial<Record<UserRole, AdminPermission[]>> = {
-  OPERATIONS_MANAGER: ["DISPUTE_MANAGEMENT", "ORDER_HANDOFF", "TICKET_MANAGEMENT"],
-  LOGISTICS_LEAD: ["TRANSPORT_MANAGEMENT", "ORDER_HANDOFF", "IOT_MONITORING"],
-  FINANCE_ANALYST: [
-    "ESCROW_MANAGEMENT",
-    "PAYOUT_APPROVAL",
-    "MARKET_PRICE_SYNC",
-    "COMMISSION_CONFIG",
-  ],
-  VERIFICATION_OFFICER: ["VERIFICATION_REVIEW", "USER_MANAGEMENT", "DATA_REQUEST_MANAGEMENT"],
-  COLD_CHAIN_MONITOR: ["IOT_MONITORING", "TRANSPORT_MANAGEMENT"],
-  SUPPORT_ADMIN: ["TICKET_MANAGEMENT"],
-};
+import { getEffectiveAdminPermissions } from "../modules/auth/permissions.service";
 
 export function requiredAdminPermission(request: Request): AdminPermission {
   const path = `${request.baseUrl}${request.path}`
@@ -79,12 +65,8 @@ export async function adminPermissionMiddleware(
 
   const permission = requiredAdminPermission(request);
   try {
-    const assigned = await prisma.adminPermissionAssignment.findFirst({
-      where: { userId: actor.userId, permission },
-      select: { id: true },
-    });
-    const roleDefault = ROLE_PERMISSIONS[actor.role as UserRole]?.includes(permission) ?? false;
-    if (!assigned && !roleDefault) {
+    const permissions = await getEffectiveAdminPermissions(actor.userId, actor.role);
+    if (!permissions.includes(permission)) {
       next(
         new AppError("Admin permission is required for this operation", {
           code: "ADMIN_PERMISSION_REQUIRED",

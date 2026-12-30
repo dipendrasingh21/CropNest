@@ -1,4 +1,5 @@
 import type {
+  AuthPermission,
   LoginRequest,
   LoginResponseDto,
   LogoutResponseDto,
@@ -8,11 +9,15 @@ import type {
   RegisterRequest,
   UserRole,
 } from "@scs/shared-types";
+import { normalizePhoneNumber } from "@scs/validation";
 import { AppError } from "../../common/errors/app-error";
 import { signAccessToken } from "../../common/utils/jwt";
 import { verifyPassword } from "../../common/utils/password";
 import { createRefreshToken, getRefreshTokenExpiresAt } from "../../common/utils/refresh-token";
 import { sha256 } from "../../common/utils/token";
+import { loginAttemptTracker } from "./login-attempts.service";
+import { getEffectiveAdminPermissions } from "./permissions.service";
+import { verifyTurnstileToken } from "./turnstile.service";
 import {
   refreshSessionRepository,
   RefreshSessionRotationConflict,
@@ -38,10 +43,28 @@ class AuthService {
     });
   }
 
-  async login(input: LoginRequest): Promise<LoginResponseDto> {
+  async login(input: LoginRequest, remoteIp?: string): Promise<LoginResponseDto> {
+    const rawIdentifier = input.identifier ?? input.email ?? input.phone ?? "";
+    const attemptKey = this.loginAttemptKey(rawIdentifier, remoteIp);
+    if ((await loginAttemptTracker.failedCount(attemptKey)) >= 3) {
+      if (!input.captchaToken) {
+        throw new AppError("CAPTCHA verification is required", {
+          code: "CAPTCHA_REQUIRED",
+          statusCode: 403,
+        });
+      }
+      if (!(await verifyTurnstileToken(input.captchaToken, remoteIp))) {
+        throw new AppError("CAPTCHA verification failed", {
+          code: "CAPTCHA_INVALID",
+          statusCode: 403,
+        });
+      }
+    }
+
     const email = input.email?.trim().toLowerCase();
-    const phone = input.phone?.trim();
+    const phone = input.phone ? normalizePhoneNumber(input.phone) : undefined;
     const user = await userService.findUserForAuthentication({
+      identifier: input.identifier,
       email,
       phone,
       password: input.password,
@@ -49,15 +72,18 @@ class AuthService {
     const passwordMatches = await verifyPassword(input.password, user?.passwordHash ?? null);
 
     if (!user || !passwordMatches) {
-      throw new AppError("Invalid email, phone, or password", {
+      await loginAttemptTracker.recordFailure(attemptKey);
+      throw new AppError("Invalid identifier or password", {
         code: "INVALID_CREDENTIALS",
         statusCode: 401,
       });
     }
 
+    await loginAttemptTracker.clear(attemptKey);
     userService.ensureAccountActive(user);
     const publicUser = await userService.recordLogin(user.id);
     const role = publicUser.role;
+    const permissions = await this.getPermissions(publicUser.id, role);
     const refreshToken = createRefreshToken();
     await refreshSessionRepository.create({
       userId: publicUser.id,
@@ -69,10 +95,16 @@ class AuthService {
 
     return {
       user: publicUser,
+      role,
+      permissions,
       accessToken: signAccessToken({ sub: publicUser.id, role, scopeKey: "GLOBAL" }),
       tokenType: "Bearer",
       refreshToken,
     };
+  }
+
+  async getPermissions(userId: string, role: UserRole): Promise<AuthPermission[]> {
+    return getEffectiveAdminPermissions(userId, role);
   }
 
   async refresh(input: RefreshTokenRequest): Promise<RefreshResponseDto> {
@@ -200,6 +232,19 @@ class AuthService {
       code: "INVALID_REFRESH_TOKEN",
       statusCode: 401,
     });
+  }
+
+  private loginAttemptKey(identifier: string, remoteIp?: string): string {
+    const trimmed = identifier.trim();
+    const normalizedPhone = normalizePhoneNumber(trimmed);
+    const normalizedIdentifier = trimmed.includes("@")
+      ? trimmed.toLowerCase()
+      : /^\+?\d{10,15}$/.test(normalizedPhone)
+        ? normalizedPhone
+        : /^CN-\d{6,}$/i.test(trimmed)
+          ? trimmed.toUpperCase()
+          : trimmed.toLowerCase();
+    return `scs:auth:login-attempts:${sha256(`${remoteIp ?? "unknown"}\0${normalizedIdentifier}`)}`;
   }
 }
 

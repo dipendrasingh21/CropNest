@@ -46,6 +46,10 @@ const environmentSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().positive().optional(),
   MFA_ENCRYPTION_KEY: z.string().trim().min(32).optional(),
   BLACKLIST_HASH_KEY: z.string().trim().min(32).optional(),
+  TURNSTILE_SECRET_KEY: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().trim().min(1).optional(),
+  ),
   ESCROW_LEDGER_MODE: z.enum(["disabled", "internal"]).default("disabled"),
 }).superRefine((value, context) => {
   if (value.NODE_ENV === "production") {
@@ -60,6 +64,13 @@ const environmentSchema = z.object({
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["BLACKLIST_HASH_KEY"],
+        message: "is required in production",
+      });
+    }
+    if (!value.TURNSTILE_SECRET_KEY) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["TURNSTILE_SECRET_KEY"],
         message: "is required in production",
       });
     }
@@ -108,6 +119,7 @@ export type Environment = {
   trustProxy?: number;
   mfaEncryptionKey?: string;
   blacklistHashKey?: string;
+  turnstileSecretKey?: string;
   escrowLedgerMode: "disabled" | "internal";
 };
 
@@ -139,6 +151,7 @@ function loadEnvironment(): Environment {
     trustProxy: result.data.TRUST_PROXY,
     mfaEncryptionKey: result.data.MFA_ENCRYPTION_KEY,
     blacklistHashKey: result.data.BLACKLIST_HASH_KEY,
+    turnstileSecretKey: result.data.TURNSTILE_SECRET_KEY,
     escrowLedgerMode: result.data.ESCROW_LEDGER_MODE,
   };
 }

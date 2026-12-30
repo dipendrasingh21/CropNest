@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { writeStoredSession, readStoredSession, clearStoredSession, rotateStoredTokens } from "../utils/session";
-import { handleUnauthorizedSession } from "../api/client";
+import { fetchCurrentUser, handleUnauthorizedSession, loginAdmin } from "../api/client";
 import type { PublicUserDto } from "@scs/shared-types";
 
 const adminUser: PublicUserDto = {
@@ -8,6 +8,8 @@ const adminUser: PublicUserDto = {
   name: "Platform Admin",
   email: "admin@example.com",
   phone: null,
+  username: null,
+  loginId: "CN-000001",
   role: "ADMIN",
   status: "ACTIVE",
   verificationStatus: "VERIFIED",
@@ -196,6 +198,82 @@ describe("web-admin refresh interceptor behavior", () => {
     expect(session?.user.name).toBe("Platform Admin");
     expect(session?.user.email).toBe("admin@example.com");
     expect(session?.user.role).toBe("ADMIN");
+  });
+
+  it("restores the authenticated role from /auth/me", async () => {
+    writeStoredSession({
+      user: adminUser,
+      accessToken: "valid-access",
+      refreshToken: "valid-refresh",
+    });
+    mocked.request.mockResolvedValue({
+      data: {
+        data: {
+          userId: "admin-1",
+          role: "SUPER_ADMIN",
+          permissions: ["FULL_CONTROL"],
+        },
+      },
+    });
+
+    await expect(fetchCurrentUser()).resolves.toMatchObject({
+      id: "admin-1",
+      role: "SUPER_ADMIN",
+    });
+    expect(readStoredSession()?.user.role).toBe("SUPER_ADMIN");
+  });
+
+  it("sends a Turnstile token using the identifier login contract", async () => {
+    mocked.request.mockResolvedValue({
+      data: {
+        data: {
+          user: adminUser,
+          role: "ADMIN",
+          permissions: [],
+          accessToken: "new-access",
+          refreshToken: "new-refresh",
+          tokenType: "Bearer",
+        },
+      },
+    });
+
+    await loginAdmin({
+      identifier: "admin@example.com",
+      password: "admin-password",
+      captchaToken: "verified-token",
+    });
+
+    expect(mocked.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "post",
+        url: "/auth/login",
+        data: {
+          identifier: "admin@example.com",
+          password: "admin-password",
+          captchaToken: "verified-token",
+        },
+      }),
+    );
+  });
+
+  it("clears a stored session when /auth/me identifies a different user", async () => {
+    writeStoredSession({
+      user: adminUser,
+      accessToken: "valid-access",
+      refreshToken: "valid-refresh",
+    });
+    mocked.request.mockResolvedValue({
+      data: {
+        data: {
+          userId: "different-user",
+          role: "ADMIN",
+          permissions: [],
+        },
+      },
+    });
+
+    await expect(fetchCurrentUser()).resolves.toBeNull();
+    expect(readStoredSession()).toBeNull();
   });
 
   it("handles concurrent rotation attempts safely", () => {

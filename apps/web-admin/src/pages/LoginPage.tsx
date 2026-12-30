@@ -2,8 +2,9 @@ import { FormEvent, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { LockKeyhole, Mail, Sprout } from "lucide-react";
 import type { PublicUserDto } from "@scs/shared-types";
-import { loginAdmin } from "@/api/client";
+import { loginAdmin, type ApiClientError } from "@/api/client";
 import { clearStoredSession, writeStoredSession } from "@/utils/session";
+import { TurnstileChallenge } from "@/components/TurnstileChallenge";
 
 interface LoginPageProps {
   onAuthChange: (user: PublicUserDto | null) => void;
@@ -17,6 +18,10 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
   const [error, setError] = useState("");
   const [helpMessage, setHelpMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaRequired, setCaptchaRequired] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() ?? "";
 
   const redirectPath = useMemo(() => {
     const state = location.state as { from?: string } | null;
@@ -35,7 +40,11 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
     setIsSubmitting(true);
 
     try {
-      const response = await loginAdmin({ identifier, password });
+      const response = await loginAdmin({
+        identifier,
+        password,
+        ...(captchaToken ? { captchaToken } : {}),
+      });
       const sessionUser = response.user;
 
       if (sessionUser.role !== "ADMIN" && sessionUser.role !== "SUPER_ADMIN") {
@@ -55,6 +64,15 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
     } catch (caughtError) {
       const message =
         caughtError instanceof Error ? caughtError.message : "Login failed. Please try again.";
+      const code =
+        caughtError instanceof Error ? (caughtError as ApiClientError).code : undefined;
+      if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_INVALID") {
+        setCaptchaRequired(true);
+      }
+      if (captchaToken) {
+        setCaptchaToken("");
+        setCaptchaResetKey((current) => current + 1);
+      }
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -92,7 +110,7 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
           <form className="form-stack login-form" onSubmit={handleSubmit} noValidate>
             <div className="form-field login-field">
               <label htmlFor="identifier">
-                Email Address <span className="sr-only">Email or username</span>
+                Email, phone, username, or login ID
               </label>
               <div className="login-input-wrap">
                 <Mail size={19} aria-hidden="true" />
@@ -103,7 +121,7 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
                   autoComplete="username"
                   value={identifier}
                   onChange={(event) => setIdentifier(event.target.value)}
-                  placeholder="admin@example.com"
+                  placeholder="Email, phone, username, or CN-000001"
                 />
               </div>
             </div>
@@ -134,10 +152,28 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
               </button>
             </div>
 
+            {captchaRequired ? (
+              turnstileSiteKey ? (
+                <TurnstileChallenge
+                  key={captchaResetKey}
+                  siteKey={turnstileSiteKey}
+                  onToken={setCaptchaToken}
+                />
+              ) : (
+                <p className="form-error" role="alert">
+                  CAPTCHA is required, but the public Turnstile site key is not configured.
+                </p>
+              )
+            ) : null}
+
             {error ? <p className="form-error" role="alert">{error}</p> : null}
             {helpMessage ? <p className="login-help-message" role="status">{helpMessage}</p> : null}
 
-            <button type="submit" className="primary-button login-submit" disabled={isSubmitting}>
+            <button
+              type="submit"
+              className="primary-button login-submit"
+              disabled={isSubmitting || (captchaRequired && (!turnstileSiteKey || !captchaToken))}
+            >
               {isSubmitting ? "Signing in…" : "Sign In"}
             </button>
           </form>

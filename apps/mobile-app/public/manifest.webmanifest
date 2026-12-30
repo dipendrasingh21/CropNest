@@ -1,0 +1,24 @@
+{
+  "name": "CropNest — AgriTech Storage & Marketplace",
+  "short_name": "CropNest",
+  "description": "Store smarter, sell better. One app for farmers, buyers, transporters, storage owners and FPOs.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F8F4",
+  "theme_color": "#1B4D3E",
+  "icons": [
+    {
+      "src": "/icons/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

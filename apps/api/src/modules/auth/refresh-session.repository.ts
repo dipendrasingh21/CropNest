@@ -31,6 +31,8 @@ export const refreshSessionRepository = {
             id: true,
             phone: true,
             email: true,
+            username: true,
+            loginId: true,
             name: true,
             role: true,
             status: true,

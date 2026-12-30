@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -278,6 +278,7 @@ const mocked = vi.hoisted(() => ({
   request: vi.fn(),
   get: vi.fn(),
   post: vi.fn(),
+  authMe: vi.fn(),
 }));
 
 function CurrentRoute() {
@@ -289,7 +290,12 @@ vi.mock("axios", () => ({
   default: {
     post: mocked.post,
     create: () => ({
-      request: mocked.request,
+      request: (config: { method?: string; url?: string }) => {
+        if (config.method === "get" && config.url === "/auth/me") {
+          return mocked.authMe(config);
+        }
+        return mocked.request(config);
+      },
       get: mocked.get,
       post: mocked.post,
       interceptors: { response: { use: vi.fn() }, request: { use: vi.fn() } },
@@ -303,6 +309,19 @@ describe("admin foundation", () => {
     mocked.request.mockReset();
     mocked.get.mockReset();
     mocked.post.mockReset();
+    mocked.authMe.mockReset();
+    mocked.authMe.mockImplementation(() => {
+      const session = JSON.parse(localStorage.getItem("scs-admin-session") ?? "null");
+      return Promise.resolve({
+        data: {
+          data: {
+            userId: session?.user?.id ?? "admin-1",
+            role: session?.user?.role ?? "ADMIN",
+            permissions: [],
+          },
+        },
+      });
+    });
   });
 
   it("renders the login screen for unauthenticated users", () => {
@@ -314,6 +333,46 @@ describe("admin foundation", () => {
 
     expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
     expect(screen.queryByText(/powered by precision technology/i)).not.toBeInTheDocument();
+  });
+
+  it("does not render protected pages until /auth/me verifies the stored session", async () => {
+    localStorage.setItem(
+      "scs-admin-session",
+      JSON.stringify({
+        user: { ...mockLoginResponse.data.user },
+        accessToken: "admin-access-token",
+        refreshToken: "admin-refresh-token",
+      }),
+    );
+    let resolveMe!: (response: unknown) => void;
+    mocked.authMe.mockReturnValue(
+      new Promise((resolve) => {
+        resolveMe = resolve;
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/admin/dashboard"]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(/verifying administrator session/i);
+    expect(screen.queryByRole("complementary", { name: /sidebar navigation/i })).toBeNull();
+
+    await act(async () => {
+      resolveMe({
+        data: {
+          data: {
+            userId: "admin-1",
+            role: "ADMIN",
+            permissions: [],
+          },
+        },
+      });
+    });
+
+    expect(await screen.findByRole("complementary", { name: /sidebar navigation/i })).toBeInTheDocument();
   });
 
   it("shows unframed audit summaries without KPI cards", async () => {
@@ -412,7 +471,7 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    const sidebar = screen.getByRole("complementary", { name: /sidebar navigation/i });
+    const sidebar = await screen.findByRole("complementary", { name: /sidebar navigation/i });
     expect(within(sidebar).getByText("CropNext")).toBeInTheDocument();
     expect(within(sidebar).queryByText(/admin vault/i)).not.toBeInTheDocument();
     await user.click(within(sidebar).getByRole("button", { name: /collapse sidebar/i }));
@@ -467,7 +526,7 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText(/email or username/i), "admin@example.com");
+    await user.type(screen.getByLabelText(/email, phone, username, or login id/i), "admin@example.com");
     await user.type(screen.getByLabelText(/password/i), "Password123");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
@@ -523,7 +582,7 @@ describe("admin foundation", () => {
         <AppRoutes />
       </MemoryRouter>,
     );
-    await user.type(screen.getByLabelText(/email or username/i), "super@example.com");
+    await user.type(screen.getByLabelText(/email, phone, username, or login id/i), "super@example.com");
     await user.type(screen.getByLabelText(/password/i), "Password123");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
@@ -558,7 +617,7 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/access denied|forbidden/i)).toBeInTheDocument();
+    expect(await screen.findByText(/access denied|forbidden/i)).toBeInTheDocument();
   });
 
   it("shows the dashboard analytics loading and error states", async () => {
@@ -589,7 +648,7 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText(/email or username/i), "admin@example.com");
+    await user.type(screen.getByLabelText(/email, phone, username, or login id/i), "admin@example.com");
     await user.type(screen.getByLabelText(/password/i), "Password123");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 

@@ -34,6 +34,8 @@ export interface PublicUserDto {
   id: string;
   phone: string | null;
   email: string | null;
+  username: string | null;
+  loginId: string;
   name: string;
   role: UserRole;
   status: UserStatus;

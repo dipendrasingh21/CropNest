@@ -19,6 +19,8 @@ const baseUser = {
   id: "user-1",
   phone: null,
   email: "test@example.com",
+  username: null,
+  loginId: "CN-000001",
   name: "Test User",
   role: "FARMER" as const,
   status: "ACTIVE" as const,
@@ -71,7 +73,7 @@ describe("root navigation — FARMER role", () => {
 
     const screen = renderNavigator();
 
-    expect(screen.getByText(/Hello, Test Farmer/)).toBeTruthy();
+    expect(screen.getByText(/Namaste, Test Farmer/)).toBeTruthy();
   });
 
   it("FARMER does not see Storage Owner home content", () => {
@@ -125,9 +127,9 @@ describe("root navigation — BUYER and FPO roles", () => {
 
     const screen = renderNavigator();
 
-    // FPO uses FarmerNavigator for supply tab, so it shows "Hello, Test FPO"
-    expect(screen.getByText(/Hello, Test FPO/)).toBeTruthy();
-    expect(screen.getByText("View farms")).toBeTruthy();
+    // FPO's supply tab uses the farmer home greeting.
+    expect(screen.getByText(/Namaste, Test FPO/)).toBeTruthy();
+    expect(screen.getByText("View farm summary")).toBeTruthy();
     expect(screen.getByText("Member supply")).toBeTruthy();
   });
 

@@ -5,7 +5,7 @@ import { mfaService } from "../src/modules/auth/mfa.service";
 import { immutableAuditLogService } from "../src/modules/audit-logs/immutable-audit-log.service";
 
 jest.mock("../src/lib/prisma", () => ({
-  prisma: { adminPermissionAssignment: { findFirst: jest.fn() } },
+  prisma: { adminPermissionAssignment: { findMany: jest.fn() } },
 }));
 jest.mock("../src/modules/auth/mfa.service", () => ({ mfaService: { verifyAction: jest.fn() } }));
 jest.mock("../src/modules/audit-logs/immutable-audit-log.service", () => ({
@@ -34,7 +34,7 @@ function makeRequest(
 describe("admin permission and sensitive-action middleware", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (prisma.adminPermissionAssignment.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.adminPermissionAssignment.findMany as jest.Mock).mockResolvedValue([]);
     (mfaService.verifyAction as jest.Mock).mockResolvedValue(undefined);
   });
 
@@ -57,7 +57,6 @@ describe("admin permission and sensitive-action middleware", () => {
       superNext,
     );
     expect(superNext).toHaveBeenCalledWith();
-    (prisma.adminPermissionAssignment.findFirst as jest.Mock).mockResolvedValue({ id: "grant-1" });
     const financeNext = jest.fn();
     await adminPermissionMiddleware(
       makeRequest("FINANCE_ANALYST", "/settings/fees"),

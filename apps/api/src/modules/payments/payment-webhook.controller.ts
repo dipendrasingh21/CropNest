@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { createHmac } from "node:crypto";
 import { razorpayService } from "./razorpay.service";
 import { sendSuccess } from "../../common/response";
 import { AppError } from "../../common/errors";
@@ -19,8 +20,7 @@ function verifyWebhookSignature(
     });
   }
 
-  const expectedSignature = require("crypto")
-    .createHmac("sha256", webhookSecret)
+  const expectedSignature = createHmac("sha256", webhookSecret)
     .update(body)
     .digest("hex");
 
