@@ -38,7 +38,12 @@ export function RoleSelect() {
             <p className="truncate text-[12px] text-muted">{sessionAccount.org}</p>
           </div>
         </div>
-        <Button full size="lg" className="mt-4" onClick={() => navigate(`/${ownRole}`, { replace: true })}>
+        <Button
+          full
+          size="lg"
+          className="mt-4"
+          onClick={() => navigate(`/${ownRole}`, { replace: true })}
+        >
           Continue to {roleLabels[ownRole]} workspace <ArrowRight className="h-4 w-4" />
         </Button>
       </Card>

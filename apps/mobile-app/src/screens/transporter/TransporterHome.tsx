@@ -7,9 +7,24 @@ import { compactINR, cropImage, formatINR, formatQty, shortDate } from "../../li
 import { useStore } from "../../store/store";
 
 const recentTrips = [
-  { id: "T1", title: "Delivered mustard to Jaipur Mandi", meta: "LD-5490 · 90 qtl · ₹18,400", time: "22 Mar" },
-  { id: "T2", title: "Quote accepted by Chhata farmer", meta: "Potato 420 qtl · Mathura → Agra", time: "20 Mar" },
-  { id: "T3", title: "Fleet service completed", meta: "UP-85 AT 4412 · Tata 407 Gold", time: "18 Mar" },
+  {
+    id: "T1",
+    title: "Delivered mustard to Jaipur Mandi",
+    meta: "LD-5490 · 90 qtl · ₹18,400",
+    time: "22 Mar",
+  },
+  {
+    id: "T2",
+    title: "Quote accepted by Chhata farmer",
+    meta: "Potato 420 qtl · Mathura → Agra",
+    time: "20 Mar",
+  },
+  {
+    id: "T3",
+    title: "Fleet service completed",
+    meta: "UP-85 AT 4412 · Tata 407 Gold",
+    time: "18 Mar",
+  },
 ];
 
 export function TransporterHome() {
@@ -44,8 +59,8 @@ export function TransporterHome() {
               {compactINR(earnings)}
             </p>
             <p className="mt-2 text-[12.5px] text-brandInk/80">
-              {delivered.length + activeJobs.length} trips · {availableVehicles} of {vehicles.length}{" "}
-              vehicles free
+              {delivered.length + activeJobs.length} trips · {availableVehicles} of{" "}
+              {vehicles.length} vehicles free
             </p>
           </div>
           <span className="hero-chip">
@@ -69,10 +84,29 @@ export function TransporterHome() {
       </section>
 
       <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <StatTile label="Available loads" value={String(openLoads.length)} hint="Near Mathura" tone="accent" />
-        <StatTile label="Active deliveries" value={String(activeJobs.length)} hint="On the road" tone="info" />
-        <StatTile label="Completed" value={String(delivered.length)} hint="Demo history" tone="success" />
-        <StatTile label="Vehicles free" value={`${availableVehicles}/${vehicles.length}`} hint="Fleet status" />
+        <StatTile
+          label="Available loads"
+          value={String(openLoads.length)}
+          hint="Near Mathura"
+          tone="accent"
+        />
+        <StatTile
+          label="Active deliveries"
+          value={String(activeJobs.length)}
+          hint="On the road"
+          tone="info"
+        />
+        <StatTile
+          label="Completed"
+          value={String(delivered.length)}
+          hint="Demo history"
+          tone="success"
+        />
+        <StatTile
+          label="Vehicles free"
+          value={`${availableVehicles}/${vehicles.length}`}
+          hint="Fleet status"
+        />
       </section>
 
       {liveJob ? (
@@ -137,7 +171,17 @@ export function TransporterHome() {
       </section>
 
       <section>
-        <SectionHeader title="New loads nearby" action={<Link to="/transporter/loads" className="text-[12px] font-semibold text-brand dark:text-mintStrong">See all</Link>} />
+        <SectionHeader
+          title="New loads nearby"
+          action={
+            <Link
+              to="/transporter/loads"
+              className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+            >
+              See all
+            </Link>
+          }
+        />
         <div className="mt-3 flex flex-col gap-2.5">
           {openLoads.slice(0, 2).map((load) => (
             <Card key={load.id} className="p-3.5">
@@ -152,7 +196,8 @@ export function TransporterHome() {
                     {load.from} → {load.to}
                   </p>
                   <p className="tnum truncate text-[11.5px] text-muted">
-                    {formatQty(load.qtyQuintal)} · {load.distanceKm} km · {shortDate(load.pickupDate)}
+                    {formatQty(load.qtyQuintal)} · {load.distanceKm} km ·{" "}
+                    {shortDate(load.pickupDate)}
                   </p>
                 </div>
                 <p className="tnum shrink-0 text-[14px] font-bold">{compactINR(load.payout)}</p>

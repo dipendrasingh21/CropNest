@@ -47,10 +47,7 @@ export function FarmerFarmsScreen({ navigation }: Props): React.ReactElement {
 
   return (
     <ScreenContainer>
-      <SectionHeader
-        title="Your Farms"
-        subtitle="Manage and view all your registered farms"
-      />
+      <SectionHeader title="Your Farms" subtitle="Manage and view all your registered farms" />
 
       {farms.length === 0 ? (
         <EmptyState
@@ -88,9 +85,8 @@ interface FarmCardProps {
 }
 
 function FarmCard({ farm, onPress }: FarmCardProps): React.ReactElement {
-  const location = [farm.village, farm.district, farm.state]
-    .filter(Boolean)
-    .join(", ") || "Location not added";
+  const location =
+    [farm.village, farm.district, farm.state].filter(Boolean).join(", ") || "Location not added";
 
   return (
     <Pressable onPress={onPress}>
@@ -100,9 +96,7 @@ function FarmCard({ farm, onPress }: FarmCardProps): React.ReactElement {
             <Text style={styles.icon}>🌾</Text>
           </View>
           <View style={styles.farmInfo}>
-            <Text style={[typography.heading4, { color: colors.textPrimary }]}>
-              {farm.name}
-            </Text>
+            <Text style={[typography.heading4, { color: colors.textPrimary }]}>{farm.name}</Text>
             <Text style={[typography.bodySmall, { color: colors.textSecondary, marginTop: 4 }]}>
               📍 {location}
             </Text>

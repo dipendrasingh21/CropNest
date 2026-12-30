@@ -24,14 +24,24 @@ export function RevenueDashboardScreen() {
   const loading = useLoading();
   const { facilities, bookings, payments, invoices } = useStore();
 
-  const storagePayments = useMemo(() => payments.filter((payment) => payment.role === "storage"), [payments]);
-  const storageInvoices = useMemo(() => invoices.filter((invoice) => invoice.role === "storage"), [invoices]);
+  const storagePayments = useMemo(
+    () => payments.filter((payment) => payment.role === "storage"),
+    [payments],
+  );
+  const storageInvoices = useMemo(
+    () => invoices.filter((invoice) => invoice.role === "storage"),
+    [invoices],
+  );
 
   const collected = storagePayments
     .filter((payment) => payment.direction === "incoming" && payment.status === "paid")
     .reduce((sum, payment) => sum + payment.amount, 0);
   const outstanding = storagePayments
-    .filter((payment) => payment.direction === "incoming" && (payment.status === "pending" || payment.status === "processing"))
+    .filter(
+      (payment) =>
+        payment.direction === "incoming" &&
+        (payment.status === "pending" || payment.status === "processing"),
+    )
     .reduce((sum, payment) => sum + payment.amount, 0);
   const expenses = storagePayments
     .filter((payment) => payment.direction === "outgoing" && payment.status === "paid")
@@ -40,20 +50,29 @@ export function RevenueDashboardScreen() {
 
   const totalCapacity = facilities.reduce((sum, item) => sum + item.totalQuintal, 0);
   const availableCapacity = facilities.reduce((sum, item) => sum + item.availableQuintal, 0);
-  const occupancy = totalCapacity > 0 ? Math.round(((totalCapacity - availableCapacity) / totalCapacity) * 100) : 0;
+  const occupancy =
+    totalCapacity > 0 ? Math.round(((totalCapacity - availableCapacity) / totalCapacity) * 100) : 0;
 
   const facilityRevenue = facilities.map((facility) => {
-    const facilityBookings = bookings.filter((booking) => booking.facilityId === facility.id && booking.status !== "declined");
+    const facilityBookings = bookings.filter(
+      (booking) => booking.facilityId === facility.id && booking.status !== "declined",
+    );
     const value = facilityBookings.reduce((sum, booking) => sum + booking.amount, 0);
     return {
       facility,
       value,
       qty: facilityBookings.reduce((sum, booking) => sum + booking.qtyQuintal, 0),
-      pct: totalCapacity > 0 ? Math.round(((facility.totalQuintal - facility.availableQuintal) / totalCapacity) * 100) : 0,
+      pct:
+        totalCapacity > 0
+          ? Math.round(((facility.totalQuintal - facility.availableQuintal) / totalCapacity) * 100)
+          : 0,
     };
   });
 
-  const topFacility = facilityRevenue.reduce((top, row) => (!top || row.value > top.value ? row : top), facilityRevenue[0]);
+  const topFacility = facilityRevenue.reduce(
+    (top, row) => (!top || row.value > top.value ? row : top),
+    facilityRevenue[0],
+  );
 
   return (
     <Page
@@ -84,17 +103,41 @@ export function RevenueDashboardScreen() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile label="Rent collected" value={compactINR(collected)} hint={`${storageInvoices.length} invoices raised`} tone="success" icon={<CircleDollarSign className="h-4 w-4" />} />
-            <StatTile label="Outstanding" value={compactINR(outstanding)} hint="Pending settlements" tone="accent" icon={<Wallet className="h-4 w-4" />} />
-            <StatTile label="Operating expenses" value={compactINR(expenses)} hint="Paid this period" tone="info" />
-            <StatTile label="Occupancy" value={`${occupancy}%`} hint={`${activeBookings.length} active bookings`} tone="success" />
+            <StatTile
+              label="Rent collected"
+              value={compactINR(collected)}
+              hint={`${storageInvoices.length} invoices raised`}
+              tone="success"
+              icon={<CircleDollarSign className="h-4 w-4" />}
+            />
+            <StatTile
+              label="Outstanding"
+              value={compactINR(outstanding)}
+              hint="Pending settlements"
+              tone="accent"
+              icon={<Wallet className="h-4 w-4" />}
+            />
+            <StatTile
+              label="Operating expenses"
+              value={compactINR(expenses)}
+              hint="Paid this period"
+              tone="info"
+            />
+            <StatTile
+              label="Occupancy"
+              value={`${occupancy}%`}
+              hint={`${activeBookings.length} active bookings`}
+              tone="success"
+            />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <div className="flex items-baseline justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Monthly rent revenue</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                    Monthly rent revenue
+                  </p>
                   <p className="tnum mt-1 text-[20px] font-bold leading-none">
                     {formatINR(revenueSeries.reduce((sum, point) => sum + point.value, 0))}
                   </p>
@@ -106,10 +149,15 @@ export function RevenueDashboardScreen() {
               <TrendArea data={revenueSeries} gradientId="storageRevenue" formatter={compactINR} />
             </Card>
             <Card>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Revenue share by facility</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Revenue share by facility
+              </p>
               <p className="mt-1 text-[13px] font-bold">Booked storage value</p>
               <TrendBars
-                data={facilityRevenue.map((row) => ({ month: row.facility.name.split(" ")[0], value: row.value }))}
+                data={facilityRevenue.map((row) => ({
+                  month: row.facility.name.split(" ")[0],
+                  value: row.value,
+                }))}
                 formatter={compactINR}
               />
             </Card>
@@ -119,9 +167,7 @@ export function RevenueDashboardScreen() {
             <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-[15px] font-bold">Facility performance</h2>
-                {topFacility ? (
-                  <Badge tone="brand">Top: {topFacility.facility.name}</Badge>
-                ) : null}
+                {topFacility ? <Badge tone="brand">Top: {topFacility.facility.name}</Badge> : null}
               </div>
               <div className="mt-4 flex flex-col gap-3">
                 {facilityRevenue.map((row) => {
@@ -134,7 +180,10 @@ export function RevenueDashboardScreen() {
                         <span className="tnum font-bold">{compactINR(row.value)}</span>
                       </div>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-mint">
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+                        <div
+                          className="h-full rounded-full bg-brand"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
                       <p className="tnum mt-1 text-[11px] text-muted">
                         {formatQty(row.qty)} booked · {row.facility.chambers.length} chambers ·{" "}
@@ -159,7 +208,10 @@ export function RevenueDashboardScreen() {
               </div>
               <div className="mt-3 flex flex-col gap-2.5">
                 {storagePayments.slice(0, 5).map((payment) => (
-                  <div key={payment.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line/70 p-3">
+                  <div
+                    key={payment.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-line/70 p-3"
+                  >
                     <div className="min-w-0">
                       <p className="truncate text-[12.5px] font-semibold">{payment.party}</p>
                       <p className="tnum truncate text-[11px] text-muted">

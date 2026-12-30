@@ -158,7 +158,10 @@ export const roleNav: Record<RoleKey, NavGroup[]> = {
     },
   ],
   transporter: [
-    { label: "Overview", items: [{ to: "/transporter", label: "Dashboard", icon: Home, end: true }] },
+    {
+      label: "Overview",
+      items: [{ to: "/transporter", label: "Dashboard", icon: Home, end: true }],
+    },
     {
       label: "Loads & offers",
       items: [
@@ -333,7 +336,10 @@ export const rolePrimaryNav: Record<RoleKey, NavItem[]> = {
   ],
 };
 
-export function findNavTrail(role: RoleKey, pathname: string): { group: NavGroup; item: NavItem } | null {
+export function findNavTrail(
+  role: RoleKey,
+  pathname: string,
+): { group: NavGroup; item: NavItem } | null {
   const groups = roleNav[role];
   for (const group of groups) {
     const exact = group.items.find((item) => item.to === pathname);
@@ -358,6 +364,5 @@ export const roleLabels: Record<RoleKey, string> = {
   storage: "Storage Owner",
   fpo: "FPO",
 };
-
 
 export const roleOrder: RoleKey[] = ["farmer", "buyer", "transporter", "storage", "fpo"];

@@ -36,7 +36,9 @@ jest.mock("@react-navigation/native-stack", () => ({
   createNativeStackNavigator: jest.fn(),
 }));
 
-const fakeRoute = { params: { transportId: "tr-abc-123" } } as Parameters<typeof TransporterTransportDetailScreen>[0]["route"];
+const fakeRoute = { params: { transportId: "tr-abc-123" } } as Parameters<
+  typeof TransporterTransportDetailScreen
+>[0]["route"];
 
 function renderScreen(): ReturnType<typeof render> {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -149,9 +151,7 @@ describe("TransporterTransportDetailScreen — error state", () => {
 
     const screen = renderScreen();
 
-    expect(
-      screen.getByText("You do not have access to this transporter feature."),
-    ).toBeTruthy();
+    expect(screen.getByText("You do not have access to this transporter feature.")).toBeTruthy();
   });
 
   it("shows not-found message when transport is null (unknown/invalid ID)", () => {

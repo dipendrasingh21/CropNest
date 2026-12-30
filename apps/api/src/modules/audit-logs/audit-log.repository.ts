@@ -32,7 +32,9 @@ function sanitize(value: unknown): unknown {
 
 export const auditLogSanitizer = { sanitize };
 
-function toNullableJsonInput(value: unknown): Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput {
+function toNullableJsonInput(
+  value: unknown,
+): Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput {
   if (value === undefined || value === null) return Prisma.DbNull;
   return sanitize(value) as Prisma.InputJsonValue;
 }
@@ -64,10 +66,7 @@ export const auditLogRepository = {
     userAgent?: string;
     reason?: string;
   }): Promise<AuditLogDto> {
-    const metadata =
-      input.reason !== undefined
-        ? { reason: input.reason }
-        : undefined;
+    const metadata = input.reason !== undefined ? { reason: input.reason } : undefined;
     const row = await prisma.auditLog.create({
       data: {
         userId: input.userId,

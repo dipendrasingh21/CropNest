@@ -29,25 +29,27 @@ authRouter.post(
   "/switch-role",
   authMiddleware,
   validateBody(
-    z.object({
-      refreshToken: z.string().min(1).max(512),
-      role: z.enum([
-        "FARMER",
-        "BUYER",
-        "STORAGE_OWNER",
-        "TRANSPORTER",
-        "FPO",
-        "ADMIN",
-        "SUPER_ADMIN",
-        "OPERATIONS_MANAGER",
-        "LOGISTICS_LEAD",
-        "FINANCE_ANALYST",
-        "VERIFICATION_OFFICER",
-        "COLD_CHAIN_MONITOR",
-        "SUPPORT_ADMIN",
-      ]),
-      scopeKey: z.string().trim().min(1).max(128).optional(),
-    }).strict(),
+    z
+      .object({
+        refreshToken: z.string().min(1).max(512),
+        role: z.enum([
+          "FARMER",
+          "BUYER",
+          "STORAGE_OWNER",
+          "TRANSPORTER",
+          "FPO",
+          "ADMIN",
+          "SUPER_ADMIN",
+          "OPERATIONS_MANAGER",
+          "LOGISTICS_LEAD",
+          "FINANCE_ANALYST",
+          "VERIFICATION_OFFICER",
+          "COLD_CHAIN_MONITOR",
+          "SUPPORT_ADMIN",
+        ]),
+        scopeKey: z.string().trim().min(1).max(128).optional(),
+      })
+      .strict(),
   ),
   switchRoleController,
 );

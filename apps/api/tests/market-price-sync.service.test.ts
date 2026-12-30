@@ -389,12 +389,14 @@ describe("marketPriceSyncService", () => {
         status: 200,
         json: async () => ({
           total: 2,
-          records: [{
-            commodity: "Tomato",
-            market: "Mandi A",
-            modal_price: "1500",
-            arrival_date: "05/10/2026",
-          }],
+          records: [
+            {
+              commodity: "Tomato",
+              market: "Mandi A",
+              modal_price: "1500",
+              arrival_date: "05/10/2026",
+            },
+          ],
         }),
       })
       .mockResolvedValueOnce({
@@ -402,12 +404,14 @@ describe("marketPriceSyncService", () => {
         status: 200,
         json: async () => ({
           total: 2,
-          records: [{
-            commodity: "Tomato",
-            market: "Mandi B",
-            modal_price: "1600",
-            arrival_date: "05/10/2026",
-          }],
+          records: [
+            {
+              commodity: "Tomato",
+              market: "Mandi B",
+              modal_price: "1600",
+              arrival_date: "05/10/2026",
+            },
+          ],
         }),
       });
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface ToggleProps {
   checked: boolean;
@@ -14,7 +14,7 @@ export const Toggle: React.FC<ToggleProps> = ({
   onChange,
   label,
   disabled = false,
-  className = '',
+  className = "",
   id,
 }) => {
   const inputId = id || React.useId();

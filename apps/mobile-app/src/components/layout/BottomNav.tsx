@@ -24,7 +24,9 @@ export function BottomNav() {
               <NavLink
                 to={item.to}
                 end={item.end}
-                className={({ isActive }) => cn(tabClass, isActive ? "text-brand dark:text-mintStrong" : "text-muted")}
+                className={({ isActive }) =>
+                  cn(tabClass, isActive ? "text-brand dark:text-mintStrong" : "text-muted")
+                }
               >
                 {({ isActive }) => (
                   <>
@@ -46,7 +48,9 @@ export function BottomNav() {
         <li>
           <NavLink
             to={`/${role}/menu`}
-            className={({ isActive }) => cn(tabClass, isActive ? "text-brand dark:text-mintStrong" : "text-muted")}
+            className={({ isActive }) =>
+              cn(tabClass, isActive ? "text-brand dark:text-mintStrong" : "text-muted")
+            }
           >
             {({ isActive }) => (
               <>

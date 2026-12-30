@@ -9,10 +9,7 @@ export function BrandMark({ className }: { className?: string }) {
         strokeWidth="2"
         strokeLinecap="round"
       />
-      <path
-        d="M16 21.5C11.2 20.6 8 17.2 7.4 11.6c4.8.8 8 4 8.6 9.9Z"
-        fill="currentColor"
-      />
+      <path d="M16 21.5C11.2 20.6 8 17.2 7.4 11.6c4.8.8 8 4 8.6 9.9Z" fill="currentColor" />
       <path
         d="M16 21.5C16.2 14.8 19.1 8.9 24.8 6.6c.6 6.9-2.6 12.6-8.8 14.9Z"
         fill="currentColor"

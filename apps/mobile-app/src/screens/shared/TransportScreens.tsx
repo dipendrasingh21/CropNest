@@ -11,7 +11,10 @@ import { DetailSection, InfoGrid, Timeline } from "./Detail";
 import { FormFields, useForm, type FormField } from "./Form";
 import { Page } from "./Page";
 
-const requestTone: Record<TransportRequestStatus, "info" | "brand" | "accent" | "success" | "danger"> = {
+const requestTone: Record<
+  TransportRequestStatus,
+  "info" | "brand" | "accent" | "success" | "danger"
+> = {
   open: "info",
   assigned: "brand",
   in_transit: "accent",
@@ -52,13 +55,47 @@ export function TransportRequestsScreen({ basePath }: { basePath: string }) {
         required: true,
         options: vehicleTypes.map((item) => ({ value: item, label: item })),
       },
-      { name: "qtyQuintal", label: "Quantity (qtl)", type: "number", required: true, min: 1, placeholder: "e.g. 120" },
-      { name: "distanceKm", label: "Distance (km)", type: "number", required: true, min: 1, placeholder: "e.g. 62" },
-      { name: "pickup", label: "Pickup location", required: true, span: 2, placeholder: "e.g. Chhata, Mathura" },
-      { name: "drop", label: "Drop location", required: true, span: 2, placeholder: "e.g. Agra Mandi" },
+      {
+        name: "qtyQuintal",
+        label: "Quantity (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        placeholder: "e.g. 120",
+      },
+      {
+        name: "distanceKm",
+        label: "Distance (km)",
+        type: "number",
+        required: true,
+        min: 1,
+        placeholder: "e.g. 62",
+      },
+      {
+        name: "pickup",
+        label: "Pickup location",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Chhata, Mathura",
+      },
+      {
+        name: "drop",
+        label: "Drop location",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Agra Mandi",
+      },
       { name: "pickupDate", label: "Pickup date", type: "date", required: true },
       { name: "deliveryDate", label: "Delivery date", type: "date", required: true },
-      { name: "budget", label: "Budget (₹)", type: "number", required: true, span: 2, min: 500, placeholder: "e.g. 18000" },
+      {
+        name: "budget",
+        label: "Budget (₹)",
+        type: "number",
+        required: true,
+        span: 2,
+        min: 500,
+        placeholder: "e.g. 18000",
+      },
     ],
     [],
   );
@@ -90,10 +127,16 @@ export function TransportRequestsScreen({ basePath }: { basePath: string }) {
     setFormError("");
     if (!form.validate()) return;
     if (form.values.deliveryDate < form.values.pickupDate) {
-      form.setErrors((current) => ({ ...current, deliveryDate: "Delivery must be on or after pickup" }));
+      form.setErrors((current) => ({
+        ...current,
+        deliveryDate: "Delivery must be on or after pickup",
+      }));
       return;
     }
-    const id = makeId("TR", transportRequests.map((item) => item.id));
+    const id = makeId(
+      "TR",
+      transportRequests.map((item) => item.id),
+    );
     const request: TransportRequest = {
       id,
       crop: form.values.crop as TransportRequest["crop"],
@@ -122,7 +165,9 @@ export function TransportRequestsScreen({ basePath }: { basePath: string }) {
     navigate(`${basePath}/transport/${id}`);
   };
 
-  const active = scoped.filter((item) => item.status === "open" || item.status === "assigned" || item.status === "in_transit");
+  const active = scoped.filter(
+    (item) => item.status === "open" || item.status === "assigned" || item.status === "in_transit",
+  );
   const inTransit = scoped.filter((item) => item.status === "in_transit").length;
   const openCount = scoped.filter((item) => item.status === "open").length;
   const totalBudget = scoped
@@ -188,10 +233,32 @@ export function TransportRequestsScreen({ basePath }: { basePath: string }) {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Active requests" value={String(active.length)} hint="Open, assigned or moving" icon={<Truck className="h-4 w-4" />} />
-        <StatTile label="Open for quotes" value={String(openCount)} hint="Awaiting transporters" tone="accent" icon={<Route className="h-4 w-4" />} />
-        <StatTile label="In transit" value={String(inTransit)} hint="On the road right now" tone="info" icon={<Navigation className="h-4 w-4" />} />
-        <StatTile label="Committed budget" value={formatINR(totalBudget)} hint="Across all live requests" tone="success" />
+        <StatTile
+          label="Active requests"
+          value={String(active.length)}
+          hint="Open, assigned or moving"
+          icon={<Truck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Open for quotes"
+          value={String(openCount)}
+          hint="Awaiting transporters"
+          tone="accent"
+          icon={<Route className="h-4 w-4" />}
+        />
+        <StatTile
+          label="In transit"
+          value={String(inTransit)}
+          hint="On the road right now"
+          tone="info"
+          icon={<Navigation className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Committed budget"
+          value={formatINR(totalBudget)}
+          hint="Across all live requests"
+          tone="success"
+        />
       </div>
 
       <DataTable
@@ -199,15 +266,23 @@ export function TransportRequestsScreen({ basePath }: { basePath: string }) {
         columns={columns}
         rowKey={(row) => row.id}
         onRowClick={(row) => navigate(`${basePath}/transport/${row.id}`)}
-        searchText={(row) => `${row.id} ${row.pickup} ${row.drop} ${crops[row.crop].label} ${row.status}`}
+        searchText={(row) =>
+          `${row.id} ${row.pickup} ${row.drop} ${crops[row.crop].label} ${row.status}`
+        }
         searchPlaceholder="Search route, ID or produce"
         filters={[
           {
             key: "status",
             label: "statuses",
-            options: (["open", "assigned", "in_transit", "delivered", "cancelled"] as TransportRequestStatus[]).map(
-              (status) => ({ value: status, label: requestLabel[status] }),
-            ),
+            options: (
+              [
+                "open",
+                "assigned",
+                "in_transit",
+                "delivered",
+                "cancelled",
+              ] as TransportRequestStatus[]
+            ).map((status) => ({ value: status, label: requestLabel[status] })),
             getValue: (row) => row.status,
           },
         ]}
@@ -239,9 +314,17 @@ export function TransportRequestsScreen({ basePath }: { basePath: string }) {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           {formError ? (
-            <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
+            <p
+              role="alert"
+              className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger"
+            >
               {formError}
             </p>
           ) : null}
@@ -264,7 +347,10 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
 
   if (!request) {
     return (
-      <Page title="Request not found" extraCrumbs={[{ label: "Transport", to: `${basePath}/transport` }]}>
+      <Page
+        title="Request not found"
+        extraCrumbs={[{ label: "Transport", to: `${basePath}/transport` }]}
+      >
         <EmptyState
           icon={<Truck className="h-5 w-5" />}
           title="We couldn't find that transport request"
@@ -293,7 +379,11 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
       vehicleNumber: offer.vehicleNumber,
       milestones: [
         { label: "Request posted", time: formatDate(request.pickupDate), done: true },
-        { label: "Transporter assigned", time: `${offer.transporter} · ₹${offer.amount.toLocaleString("en-IN")}`, done: true },
+        {
+          label: "Transporter assigned",
+          time: `${offer.transporter} · ₹${offer.amount.toLocaleString("en-IN")}`,
+          done: true,
+        },
         { label: "Picked up", time: `Scheduled ${formatDate(request.pickupDate)}`, done: false },
         { label: "Delivered", time: `ETA ${formatDate(request.deliveryDate)}`, done: false },
       ],
@@ -310,7 +400,11 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
       update("transportRequests", request.id, {
         status: "in_transit",
         progress: 55,
-        milestones: steps.map((step, index) => ({ ...step, done: index <= 2, time: index === 2 ? "Picked up · just now" : step.time })),
+        milestones: steps.map((step, index) => ({
+          ...step,
+          done: index <= 2,
+          time: index === 2 ? "Picked up · just now" : step.time,
+        })),
       });
       toast("Load marked as picked up · in transit");
       return;
@@ -337,12 +431,16 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
           <Card className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Route</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Route
+                </p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[15px] font-bold">
-                  {request.pickup} <Navigation className="h-4 w-4 text-brand dark:text-mintStrong" /> {request.drop}
+                  {request.pickup}{" "}
+                  <Navigation className="h-4 w-4 text-brand dark:text-mintStrong" /> {request.drop}
                 </p>
                 <p className="tnum mt-1 text-[12px] text-muted">
-                  {request.distanceKm} km · {request.vehicleType} · {formatINR(request.budget)} budget
+                  {request.distanceKm} km · {request.vehicleType} · {formatINR(request.budget)}{" "}
+                  budget
                 </p>
               </div>
               <Badge tone="brand">{request.vehicleType}</Badge>
@@ -354,7 +452,10 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
                   <span>Journey progress</span>
                   <span className="tnum font-semibold text-ink">{request.progress ?? 0}%</span>
                 </div>
-                <Progress value={request.progress ?? 0} tone={request.status === "delivered" ? "brand" : "accent"} />
+                <Progress
+                  value={request.progress ?? 0}
+                  tone={request.status === "delivered" ? "brand" : "accent"}
+                />
               </div>
             ) : null}
 
@@ -401,10 +502,13 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
           </Card>
 
           {request.status === "open" ? (
-            <DetailSection title={`Transporter quotes (${offers.filter((offer) => offer.status === "pending").length})`}>
+            <DetailSection
+              title={`Transporter quotes (${offers.filter((offer) => offer.status === "pending").length})`}
+            >
               {offers.filter((offer) => offer.status === "pending").length === 0 ? (
                 <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
-                  No quotes yet. Transporters nearby will see this load and respond. You can also check back shortly.
+                  No quotes yet. Transporters nearby will see this load and respond. You can also
+                  check back shortly.
                 </p>
               ) : (
                 <div className="flex flex-col gap-2.5">
@@ -418,11 +522,14 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
                         <div className="min-w-0">
                           <p className="text-[13px] font-bold">{offer.transporter}</p>
                           <p className="tnum text-[11.5px] text-muted">
-                            {offer.vehicleNumber} · ETA {offer.etaHours} h{offer.note ? ` · ${offer.note}` : ""}
+                            {offer.vehicleNumber} · ETA {offer.etaHours} h
+                            {offer.note ? ` · ${offer.note}` : ""}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="tnum text-[15px] font-bold">{formatINR(offer.amount)}</span>
+                          <span className="tnum text-[15px] font-bold">
+                            {formatINR(offer.amount)}
+                          </span>
                           <Button size="sm" onClick={() => acceptOffer(offer.id)}>
                             Accept quote
                           </Button>
@@ -443,15 +550,22 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
                   <User className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[13.5px] font-bold">{request.driverName ?? "Transporter assigned"}</p>
-                  <p className="tnum truncate text-[12px] text-muted">{request.vehicleNumber ?? "Vehicle details pending"}</p>
+                  <p className="truncate text-[13.5px] font-bold">
+                    {request.driverName ?? "Transporter assigned"}
+                  </p>
+                  <p className="tnum truncate text-[12px] text-muted">
+                    {request.vehicleNumber ?? "Vehicle details pending"}
+                  </p>
                 </div>
               </div>
               <div className="mt-3">
                 <InfoGrid
                   items={[
                     { label: "Agreed freight", value: formatINR(request.budget) },
-                    { label: "Load", value: `${crops[request.crop].label} · ${formatQty(request.qtyQuintal)}` },
+                    {
+                      label: "Load",
+                      value: `${crops[request.crop].label} · ${formatQty(request.qtyQuintal)}`,
+                    },
                   ]}
                 />
               </div>
@@ -462,7 +576,9 @@ export function TransportTrackingScreen({ basePath }: { basePath: string }) {
             {steps.length > 0 ? (
               <Timeline steps={steps} />
             ) : (
-              <p className="text-[12.5px] text-muted">Milestones appear once a transporter is assigned.</p>
+              <p className="text-[12.5px] text-muted">
+                Milestones appear once a transporter is assigned.
+              </p>
             )}
           </DetailSection>
         </div>

@@ -42,7 +42,9 @@ export function FarmerBids() {
   const openCounter = (bid: Bid) => {
     const lot = lots.find((item) => item.id === bid.lotId);
     setCountering(bid);
-    setCounterPrice(String(Math.max(bid.pricePerQuintal + 20, lot?.pricePerQuintal ?? bid.pricePerQuintal)));
+    setCounterPrice(
+      String(Math.max(bid.pricePerQuintal + 20, lot?.pricePerQuintal ?? bid.pricePerQuintal)),
+    );
     setError("");
   };
 
@@ -121,7 +123,8 @@ export function FarmerBids() {
                       <span className="text-[11.5px] font-medium text-muted">/qtl</span>
                     </p>
                     <p className="tnum mt-1.5 text-[11.5px] font-medium text-muted">
-                      {formatQty(bid.qtyQuintal)} · {formatINR(bid.qtyQuintal * bid.pricePerQuintal)}
+                      {formatQty(bid.qtyQuintal)} ·{" "}
+                      {formatINR(bid.qtyQuintal * bid.pricePerQuintal)}
                     </p>
                   </div>
                   {lot ? (
@@ -129,7 +132,9 @@ export function FarmerBids() {
                       <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
                         Your ask
                       </p>
-                      <p className="tnum text-[12.5px] font-bold">{formatINR(lot.pricePerQuintal)}/qtl</p>
+                      <p className="tnum text-[12.5px] font-bold">
+                        {formatINR(lot.pricePerQuintal)}/qtl
+                      </p>
                       <Badge tone={aboveAsk ? "success" : "neutral"} className="mt-1">
                         {aboveAsk ? "Above ask" : "Below ask"}
                       </Badge>
@@ -179,7 +184,8 @@ export function FarmerBids() {
 
                 <p className="mt-3 flex items-center justify-between text-[11px] font-medium text-muted">
                   <span className="flex items-center gap-1">
-                    <MapPin className="h-3 w-3" /> {lot ? `${lot.village}, ${lot.district}` : "Lot removed"}
+                    <MapPin className="h-3 w-3" />{" "}
+                    {lot ? `${lot.village}, ${lot.district}` : "Lot removed"}
                   </span>
                   <span>{bid.time}</span>
                 </p>

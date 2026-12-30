@@ -6,10 +6,30 @@ import { compactINR, cropImage, formatINR, formatQty } from "../../lib/format";
 import { useStore } from "../../store/store";
 
 const bookingFeed = [
-  { id: "BF1", title: "Suresh Kumar requested 260 qtl potato", meta: "Mathura Cold Chain Hub · 2 months", time: "4 h ago" },
-  { id: "BF2", title: "Ramesh Yadav checked in 420 qtl potato", meta: "Chamber 1 · LOT-1033", time: "1 d ago" },
-  { id: "BF3", title: "Mathura Kisan FPO requested 120 qtl wheat", meta: "Brahmand Agro Warehouse", time: "6 h ago" },
-  { id: "BF4", title: "Chamber 2 sensor reading normal", meta: "2.4°C · 91% humidity", time: "30 min ago" },
+  {
+    id: "BF1",
+    title: "Suresh Kumar requested 260 qtl potato",
+    meta: "Mathura Cold Chain Hub · 2 months",
+    time: "4 h ago",
+  },
+  {
+    id: "BF2",
+    title: "Ramesh Yadav checked in 420 qtl potato",
+    meta: "Chamber 1 · LOT-1033",
+    time: "1 d ago",
+  },
+  {
+    id: "BF3",
+    title: "Mathura Kisan FPO requested 120 qtl wheat",
+    meta: "Brahmand Agro Warehouse",
+    time: "6 h ago",
+  },
+  {
+    id: "BF4",
+    title: "Chamber 2 sensor reading normal",
+    meta: "2.4°C · 91% humidity",
+    time: "30 min ago",
+  },
 ];
 
 export function StorageHome() {
@@ -18,7 +38,10 @@ export function StorageHome() {
 
   const myFacilities = facilities.filter((facility) => facility.mine);
   const totalCapacity = myFacilities.reduce((sum, facility) => sum + facility.totalQuintal, 0);
-  const availableCapacity = myFacilities.reduce((sum, facility) => sum + facility.availableQuintal, 0);
+  const availableCapacity = myFacilities.reduce(
+    (sum, facility) => sum + facility.availableQuintal,
+    0,
+  );
   const occupied = totalCapacity - availableCapacity;
   const occupancyPct = Math.round((occupied / totalCapacity) * 100);
   const pendingRequests = bookings.filter((item) => item.status === "pending");
@@ -76,9 +99,23 @@ export function StorageHome() {
       </section>
 
       <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <StatTile label="Facilities" value={String(myFacilities.length)} hint="Under your management" />
-        <StatTile label="Active bookings" value={String(activeBookings.length)} hint="Produce in chambers" tone="success" />
-        <StatTile label="Booked value" value={compactINR(bookedValue)} hint="Mock invoices" tone="accent" />
+        <StatTile
+          label="Facilities"
+          value={String(myFacilities.length)}
+          hint="Under your management"
+        />
+        <StatTile
+          label="Active bookings"
+          value={String(activeBookings.length)}
+          hint="Produce in chambers"
+          tone="success"
+        />
+        <StatTile
+          label="Booked value"
+          value={compactINR(bookedValue)}
+          hint="Mock invoices"
+          tone="accent"
+        />
         <StatTile
           label="Available qtl"
           value={availableCapacity.toLocaleString("en-IN")}
@@ -107,7 +144,10 @@ export function StorageHome() {
         <SectionHeader
           title="Pending requests"
           action={
-            <Link to="/storage/bookings" className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+            <Link
+              to="/storage/bookings"
+              className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+            >
               Review all
             </Link>
           }
@@ -160,9 +200,7 @@ export function StorageHome() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-bold">{reading.chamber}</p>
-                  <p className="tnum truncate text-[11.5px] text-muted">
-                    Target {reading.target}
-                  </p>
+                  <p className="tnum truncate text-[11.5px] text-muted">Target {reading.target}</p>
                 </div>
                 <div className="text-right">
                   <p className="tnum flex items-center justify-end gap-1 text-[13px] font-bold">

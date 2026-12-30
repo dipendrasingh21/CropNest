@@ -1,17 +1,17 @@
-'use client'
+"use client";
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { useAuthContext } from '@/components/providers/auth-provider'
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthContext } from "@/components/providers/auth-provider";
 
 export default function RootPage() {
-  const router = useRouter()
-  const { state } = useAuthContext()
+  const router = useRouter();
+  const { state } = useAuthContext();
 
   useEffect(() => {
-    if (state === 'loading') return
-    router.replace(state === 'logged-in' ? '/overview' : '/login')
-  }, [state, router])
+    if (state === "loading") return;
+    router.replace(state === "logged-in" ? "/overview" : "/login");
+  }, [state, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
@@ -20,5 +20,5 @@ export default function RootPage() {
         <p className="mt-4 text-muted-foreground">Loading...</p>
       </div>
     </div>
-  )
+  );
 }

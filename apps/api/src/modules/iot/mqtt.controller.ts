@@ -67,11 +67,7 @@ export async function publishCommandController(
     await assertDeviceAccess(request);
     const { command, payload } = request.body;
 
-    await mqttBrokerService.publishCommandToDevice(
-      request.params.deviceId,
-      command,
-      payload,
-    );
+    await mqttBrokerService.publishCommandToDevice(request.params.deviceId, command, payload);
 
     sendSuccess(response, { message: "Command published to device" });
   } catch (error) {
@@ -123,10 +119,7 @@ export async function sendDeviceConfigController(
 ) {
   try {
     await assertDeviceAccess(request);
-    await mqttBrokerService.sendDeviceConfiguration(
-      request.params.deviceId,
-      request.body,
-    );
+    await mqttBrokerService.sendDeviceConfiguration(request.params.deviceId, request.body);
     sendSuccess(response, { message: "Device configuration sent" });
   } catch (error) {
     next(error);
@@ -145,10 +138,7 @@ export async function requestFirmwareUpdateController(
     await assertDeviceAccess(request);
     const { firmwareVersion } = request.body;
 
-    await mqttBrokerService.requestFirmwareUpdate(
-      request.params.deviceId,
-      firmwareVersion,
-    );
+    await mqttBrokerService.requestFirmwareUpdate(request.params.deviceId, firmwareVersion);
 
     sendSuccess(response, { message: "Firmware update requested" });
   } catch (error) {

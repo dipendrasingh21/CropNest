@@ -3,7 +3,10 @@ import { cropImage, formatINR, formatQty, gradeTone } from "../lib/format";
 import type { ProduceLot } from "../types";
 import { Badge } from "./ui";
 
-const statusLabel: Record<ProduceLot["status"], { label: string; tone: "success" | "info" | "accent" | "neutral" }> = {
+const statusLabel: Record<
+  ProduceLot["status"],
+  { label: string; tone: "success" | "info" | "accent" | "neutral" }
+> = {
   ready: { label: "Ready", tone: "success" },
   in_storage: { label: "In storage", tone: "info" },
   listed: { label: "Listed", tone: "accent" },

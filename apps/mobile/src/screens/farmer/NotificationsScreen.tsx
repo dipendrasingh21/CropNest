@@ -143,9 +143,7 @@ function NotificationItem({ notification, onPress }: NotificationItemProps): Rea
                 {notification.title}
               </Text>
               <View style={[styles.typeTag, { backgroundColor: typeColor }]}>
-                <Text style={[typography.caption, { fontWeight: "700" }]}>
-                  {notification.type}
-                </Text>
+                <Text style={[typography.caption, { fontWeight: "700" }]}>{notification.type}</Text>
               </View>
             </View>
 

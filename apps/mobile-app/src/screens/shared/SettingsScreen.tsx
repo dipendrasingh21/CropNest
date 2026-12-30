@@ -11,10 +11,21 @@ import { FormFields, useForm, type FormField } from "./Form";
 import { Page } from "./Page";
 
 const businessFields: FormField[] = [
-  { name: "businessName", label: "Business name", required: true, span: 2, placeholder: "Yadav Farms" },
+  {
+    name: "businessName",
+    label: "Business name",
+    required: true,
+    span: 2,
+    placeholder: "Yadav Farms",
+  },
   { name: "contactPhone", label: "Contact phone", type: "tel", required: true },
   { name: "gstin", label: "GSTIN", placeholder: "Optional · 15-character GSTIN", hint: "Optional" },
-  { name: "address", label: "Registered address", span: 2, placeholder: "Village, district, state" },
+  {
+    name: "address",
+    label: "Registered address",
+    span: 2,
+    placeholder: "Village, district, state",
+  },
 ];
 
 const payoutFields: FormField[] = [
@@ -46,7 +57,12 @@ function ToggleRow({
         <span className="block text-[13.5px] font-bold">{title}</span>
         <span className="block text-[11.5px] text-muted">{body}</span>
       </span>
-      <span className={cn("relative h-7 w-12 shrink-0 rounded-full transition", checked ? "bg-brand" : "bg-line")}>
+      <span
+        className={cn(
+          "relative h-7 w-12 shrink-0 rounded-full transition",
+          checked ? "bg-brand" : "bg-line",
+        )}
+      >
         <span
           className={cn(
             "absolute top-1 h-5 w-5 rounded-full bg-surface shadow-card transition-all",
@@ -60,7 +76,17 @@ function ToggleRow({
 
 export function SettingsScreen() {
   const navigate = useNavigate();
-  const { role, profile, settings, updateSettings, updateAccount, theme, toggleTheme, resetDemo, toast } = useStore();
+  const {
+    role,
+    profile,
+    settings,
+    updateSettings,
+    updateAccount,
+    theme,
+    toggleTheme,
+    resetDemo,
+    toast,
+  } = useStore();
   const [restoreOpen, setRestoreOpen] = useState(false);
 
   const businessForm = useForm(
@@ -105,7 +131,8 @@ export function SettingsScreen() {
     toast("Payout details saved");
   };
 
-  const orgLink = role === "buyer" ? "/buyer/organization" : role === "fpo" ? "/fpo/organization" : null;
+  const orgLink =
+    role === "buyer" ? "/buyer/organization" : role === "fpo" ? "/fpo/organization" : null;
 
   return (
     <Page
@@ -260,7 +287,12 @@ export function SettingsScreen() {
                 checked={settings.twoFactor}
                 onChange={() => {
                   updateSettings({ twoFactor: !settings.twoFactor });
-                  toast(settings.twoFactor ? "Two-factor turned off" : "Two-factor turned on (simulated)", "info");
+                  toast(
+                    settings.twoFactor
+                      ? "Two-factor turned off"
+                      : "Two-factor turned on (simulated)",
+                    "info",
+                  );
                 }}
               />
               <button
@@ -270,9 +302,13 @@ export function SettingsScreen() {
               >
                 <span>
                   <span className="block text-[13.5px] font-bold">Change password</span>
-                  <span className="block text-[11.5px] text-muted">Use the reset flow with a demo code</span>
+                  <span className="block text-[11.5px] text-muted">
+                    Use the reset flow with a demo code
+                  </span>
                 </span>
-                <span className="text-[12px] font-semibold text-brand dark:text-mintStrong">Reset</span>
+                <span className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+                  Reset
+                </span>
               </button>
             </div>
           </DetailSection>

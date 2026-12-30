@@ -18,7 +18,14 @@ export function Register() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "name", label: "Full name", required: true, span: 2, placeholder: "e.g. Ramesh Yadav", autoComplete: "name" },
+      {
+        name: "name",
+        label: "Full name",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Ramesh Yadav",
+        autoComplete: "name",
+      },
       {
         name: "role",
         label: "I am a",
@@ -26,12 +33,52 @@ export function Register() {
         required: true,
         options: roleKeys.map((role) => ({ value: role, label: roleLabels[role] })),
       },
-      { name: "org", label: "Farm / business name", required: true, placeholder: "e.g. Yadav Farms", autoComplete: "organization" },
-      { name: "email", label: "Email address", type: "email", required: true, placeholder: "you@example.com", autoComplete: "email" },
-      { name: "phone", label: "Phone number", type: "tel", required: true, placeholder: "+91 98765 43210", autoComplete: "tel" },
-      { name: "place", label: "Village / city", required: true, span: 2, placeholder: "e.g. Chhata, Mathura" },
-      { name: "password", label: "Password", type: "password", required: true, placeholder: "At least 8 characters", autoComplete: "new-password" },
-      { name: "confirm", label: "Confirm password", type: "password", required: true, placeholder: "Repeat your password", autoComplete: "new-password" },
+      {
+        name: "org",
+        label: "Farm / business name",
+        required: true,
+        placeholder: "e.g. Yadav Farms",
+        autoComplete: "organization",
+      },
+      {
+        name: "email",
+        label: "Email address",
+        type: "email",
+        required: true,
+        placeholder: "you@example.com",
+        autoComplete: "email",
+      },
+      {
+        name: "phone",
+        label: "Phone number",
+        type: "tel",
+        required: true,
+        placeholder: "+91 98765 43210",
+        autoComplete: "tel",
+      },
+      {
+        name: "place",
+        label: "Village / city",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Chhata, Mathura",
+      },
+      {
+        name: "password",
+        label: "Password",
+        type: "password",
+        required: true,
+        placeholder: "At least 8 characters",
+        autoComplete: "new-password",
+      },
+      {
+        name: "confirm",
+        label: "Confirm password",
+        type: "password",
+        required: true,
+        placeholder: "Repeat your password",
+        autoComplete: "new-password",
+      },
     ],
     [],
   );
@@ -128,7 +175,9 @@ export function Register() {
               simulated with sample data.
             </span>
           </label>
-          {termsError ? <p className="-mt-2 text-[12px] font-medium text-danger">{termsError}</p> : null}
+          {termsError ? (
+            <p className="-mt-2 text-[12px] font-medium text-danger">{termsError}</p>
+          ) : null}
 
           {formError ? (
             <p

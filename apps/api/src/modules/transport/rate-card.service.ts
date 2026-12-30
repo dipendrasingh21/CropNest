@@ -49,11 +49,7 @@ function decimalFields(input: TransportRateCardUpdate) {
 }
 
 function validateEffectiveDates(input: TransportRateCardUpdate): void {
-  if (
-    input.effectiveFrom &&
-    input.effectiveUntil &&
-    input.effectiveUntil < input.effectiveFrom
-  ) {
+  if (input.effectiveFrom && input.effectiveUntil && input.effectiveUntil < input.effectiveFrom) {
     throw new AppError("effectiveUntil must be on or after effectiveFrom", {
       code: "INVALID_EFFECTIVE_DATES",
       statusCode: 422,
@@ -105,7 +101,8 @@ export const rateCardService = {
       if (!current) throw notFound();
       validateEffectiveDates({
         effectiveFrom: input.effectiveFrom ?? current.effectiveFrom,
-        effectiveUntil: input.effectiveUntil === undefined ? current.effectiveUntil : input.effectiveUntil,
+        effectiveUntil:
+          input.effectiveUntil === undefined ? current.effectiveUntil : input.effectiveUntil,
       });
     }
     try {

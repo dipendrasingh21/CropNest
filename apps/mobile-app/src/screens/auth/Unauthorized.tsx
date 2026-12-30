@@ -37,9 +37,12 @@ export function Unauthorized() {
                 <>
                   You&apos;re signed in as{" "}
                   <span className="font-semibold text-ink">
-                    {ownRoleLabel ? `${ownRoleLabel} (${sessionAccount.email})` : sessionAccount.email}
+                    {ownRoleLabel
+                      ? `${ownRoleLabel} (${sessionAccount.email})`
+                      : sessionAccount.email}
                   </span>
-                  . A {ownRoleLabel?.toLowerCase()} session can only open the {ownRoleLabel?.toLowerCase()} workspace.
+                  . A {ownRoleLabel?.toLowerCase()} session can only open the{" "}
+                  {ownRoleLabel?.toLowerCase()} workspace.
                 </>
               ) : (
                 "Sign in with the right account to open this workspace."
@@ -57,7 +60,6 @@ export function Unauthorized() {
             <Lock className="h-4 w-4" /> Switch account
           </Button>
         </div>
-
       </Card>
     </AuthLayout>
   );

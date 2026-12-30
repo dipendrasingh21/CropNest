@@ -27,8 +27,8 @@ const transaction = {
 describe("dispatch pass, ePOD, and payout scheduling", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (prisma.$transaction as jest.Mock).mockImplementation((operation: (tx: typeof transaction) => unknown) =>
-      operation(transaction),
+    (prisma.$transaction as jest.Mock).mockImplementation(
+      (operation: (tx: typeof transaction) => unknown) => operation(transaction),
     );
   });
 
@@ -40,12 +40,16 @@ describe("dispatch pass, ePOD, and payout scheduling", () => {
       order: { id: "order-1" },
     });
     (prisma.dispatchPass.findUnique as jest.Mock).mockResolvedValue(null);
-    (transaction.dispatchPass.create as jest.Mock).mockImplementation(({ data }) => ({ id: "pass-1", ...data }));
-    const result = await custodyService.issueDispatchPass(
-      "transporter-1",
-      "transport-1",
-      { grossWeightKg: 110, tareWeightKg: 10, latitude: 28.6, longitude: 77.2 },
-    );
+    (transaction.dispatchPass.create as jest.Mock).mockImplementation(({ data }) => ({
+      id: "pass-1",
+      ...data,
+    }));
+    const result = await custodyService.issueDispatchPass("transporter-1", "transport-1", {
+      grossWeightKg: 110,
+      tareWeightKg: 10,
+      latitude: 28.6,
+      longitude: 77.2,
+    });
     expect(result.netWeightKg).toBe(100);
     expect(result.otp).toMatch(/^\d{6}$/);
     expect((transaction.dispatchPass.create as jest.Mock).mock.calls[0][0].data).toEqual(
@@ -74,7 +78,10 @@ describe("dispatch pass, ePOD, and payout scheduling", () => {
     });
     (prisma.electronicPOD.findUnique as jest.Mock).mockResolvedValue(null);
     (prisma.platformSetting.findUnique as jest.Mock).mockResolvedValue(null);
-    (transaction.electronicPOD.create as jest.Mock).mockImplementation(({ data }) => ({ id: "pod-1", ...data }));
+    (transaction.electronicPOD.create as jest.Mock).mockImplementation(({ data }) => ({
+      id: "pod-1",
+      ...data,
+    }));
     await custodyService.confirmEPOD("buyer-1", "transport-1", {
       confirmationMethod: "OTP",
       confirmationCode: "123456",
@@ -85,9 +92,11 @@ describe("dispatch pass, ePOD, and payout scheduling", () => {
       longitude: 77.2,
       weighSlipUrl: "https://example.test/slip",
     });
-    expect(transaction.escrowAccount.update).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: "FROZEN" }),
-    }));
+    expect(transaction.escrowAccount.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "FROZEN" }),
+      }),
+    );
     expect((transaction.electronicPOD.create as jest.Mock).mock.calls[0][0].data).toEqual(
       expect.objectContaining({
         status: "DISPUTED",
@@ -113,7 +122,10 @@ describe("dispatch pass, ePOD, and payout scheduling", () => {
     });
     (prisma.electronicPOD.findUnique as jest.Mock).mockResolvedValue(null);
     (prisma.platformSetting.findUnique as jest.Mock).mockResolvedValue(null);
-    (transaction.electronicPOD.create as jest.Mock).mockImplementation(({ data }) => ({ id: "pod-2", ...data }));
+    (transaction.electronicPOD.create as jest.Mock).mockImplementation(({ data }) => ({
+      id: "pod-2",
+      ...data,
+    }));
     await custodyService.confirmEPOD("buyer-1", "transport-1", {
       confirmationMethod: "QR",
       confirmationCode: "qr-code",
@@ -123,9 +135,11 @@ describe("dispatch pass, ePOD, and payout scheduling", () => {
       latitude: 28.6,
       longitude: 77.2,
     });
-    expect(transaction.escrowAccount.update).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: "FROZEN" }),
-    }));
+    expect(transaction.escrowAccount.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "FROZEN" }),
+      }),
+    );
   });
 
   it("schedules uncontested platform/storage shares for T+1 and seller/transport shares for T+2", () => {

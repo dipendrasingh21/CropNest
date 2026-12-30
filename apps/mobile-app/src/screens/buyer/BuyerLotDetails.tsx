@@ -75,7 +75,8 @@ export function BuyerLotDetails() {
     if (!Number.isFinite(bidQty) || bidQty <= 0) nextErrors.qty = "Enter a quantity above 0 qtl";
     if (Number.isFinite(bidQty) && bidQty > lot.qtyQuintal)
       nextErrors.qty = `Only ${formatQty(lot.qtyQuintal)} is available in this lot`;
-    if (!Number.isFinite(bidPrice) || bidPrice <= 0) nextErrors.price = "Enter your price per quintal";
+    if (!Number.isFinite(bidPrice) || bidPrice <= 0)
+      nextErrors.price = "Enter your price per quintal";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -130,14 +131,18 @@ export function BuyerLotDetails() {
       <Card className="mt-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Asking price</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Asking price
+            </p>
             <p className="tnum mt-1 text-[24px] font-bold leading-none">
               {formatINR(lot.pricePerQuintal)}
               <span className="text-[12px] font-medium text-muted">/qtl</span>
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Lot value</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Lot value
+            </p>
             <p className="tnum mt-1 text-[16px] font-bold">{formatINR(totalValue)}</p>
           </div>
         </div>
@@ -165,9 +170,7 @@ export function BuyerLotDetails() {
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
               <Snowflake className="h-3 w-3" /> Storage
             </p>
-            <p className="mt-1 truncate text-[15px] font-bold">
-              {lot.storageName ?? "Farm gate"}
-            </p>
+            <p className="mt-1 truncate text-[15px] font-bold">{lot.storageName ?? "Farm gate"}</p>
           </div>
         </div>
       </Card>
@@ -267,7 +270,9 @@ export function BuyerLotDetails() {
           <div className="flex items-center justify-between rounded-2xl bg-surface2 px-3.5 py-3">
             <span className="text-[12px] font-medium text-muted">Bid value</span>
             <span className="tnum text-[17px] font-bold">
-              {formatINR((Number.isFinite(bidQty) ? bidQty : 0) * (Number.isFinite(bidPrice) ? bidPrice : 0))}
+              {formatINR(
+                (Number.isFinite(bidQty) ? bidQty : 0) * (Number.isFinite(bidPrice) ? bidPrice : 0),
+              )}
             </span>
           </div>
 

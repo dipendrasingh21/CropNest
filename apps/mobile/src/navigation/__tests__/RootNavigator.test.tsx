@@ -37,7 +37,9 @@ beforeEach(() => {
 
 describe("root navigation — unauthenticated", () => {
   function renderNavigator(): ReturnType<typeof render> {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
     return render(
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
@@ -54,7 +56,9 @@ describe("root navigation — unauthenticated", () => {
 
 describe("root navigation — FARMER role", () => {
   function renderNavigator(): ReturnType<typeof render> {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
     return render(
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
@@ -93,7 +97,9 @@ describe("root navigation — FARMER role", () => {
 
 describe("root navigation — BUYER and FPO roles", () => {
   function renderNavigator(): ReturnType<typeof render> {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
     return render(
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
@@ -150,7 +156,9 @@ describe("root navigation — BUYER and FPO roles", () => {
 
 describe("root navigation — STORAGE_OWNER role", () => {
   function renderNavigator(): ReturnType<typeof render> {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
     return render(
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
@@ -209,7 +217,9 @@ describe("root navigation — STORAGE_OWNER role", () => {
 
 describe("root navigation — TRANSPORTER role", () => {
   function renderNavigator(): ReturnType<typeof render> {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
     return render(
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
@@ -249,7 +259,9 @@ describe("root navigation — TRANSPORTER role", () => {
 
 describe("root navigation — session lifecycle", () => {
   function renderNavigator(): ReturnType<typeof render> {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
     return render(
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
@@ -275,5 +287,4 @@ describe("root navigation — session lifecycle", () => {
     expect(screen.getByText("CropNest")).toBeTruthy();
     expect(screen.queryByText("Manage your cold storage facilities")).toBeNull();
   });
-
 });

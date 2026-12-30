@@ -21,11 +21,7 @@ export function Card({
     filled: styles.filledCard,
   };
 
-  return (
-    <View style={[variantStyles[variant], { padding }, style]}>
-      {children}
-    </View>
-  );
+  return <View style={[variantStyles[variant], { padding }, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({

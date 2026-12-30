@@ -1,6 +1,7 @@
 # CropNest Admin Control Center — Implementation Plan
 
 ## Task 1: Prisma schema — add missing models (PlatformSetting, NotificationPreference) + migration
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: None
@@ -17,6 +18,7 @@
 - **Notes**: Ensure PlatformSetting.value uses Json? so we can store booleans, numbers, strings uniformly.
 
 ## Task 2: Add shared types (@scs/shared-types) and validation schemas (@scs/validation)
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 1
@@ -32,6 +34,7 @@
 - **Notes**: Keep enums in shared types aligned exactly with Prisma enums (no duplicates).
 
 ## Task 3: Backend repositories + Redis lazy init
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 1, 2
@@ -49,6 +52,7 @@
   - `rule` TR-3.3: platform-setting.repository.resetToDefaults only deletes/resets rows in PlatformSetting; counts of User/Order/Payment tables remain same before/after. Evidence: integration test with Prisma transaction rollback.
 
 ## Task 4: Backend services layer — new admin services
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 3
@@ -81,6 +85,7 @@
   - `rule` TR-4.5: `changeUserRole(targetId, role, actorId)` where actor.role=BUYER throws FORBIDDEN inside service. Evidence: unit test.
 
 ## Task 5: Backend controllers + routes + app.ts wiring
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 4
@@ -121,6 +126,7 @@
   - `rule` TR-5.3: POST `/admin/settings/change-password` with mismatching new==confirm returns 400. Correct call returns 200 and audit row PASSWORD_CHANGED exists. Evidence: integration test.
 
 ## Task 6: Web-admin API client — add all new endpoints to api/client.ts (or split into modules under api/)
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 5 (contracts known)
@@ -133,6 +139,7 @@
   - `rule` TR-6.2: `fetchUsersFiltered({search: "abc", role: "FARMER", page: 2, pageSize: 50})` produces URL with query string `?search=abc&role=FARMER&page=2&pageSize=50`. Evidence: unit test with axios mocked or intercepted.
 
 ## Task 7: Design System components + brand palette alignment (CropNest green)
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: None (can run parallel with tasks 3-5)
@@ -167,6 +174,7 @@
   - `rubric` TR-7.3: Responsive fidelity; scale 1–5; anchors per spec AC-13; threshold >=4; evidence = 1024/768/425px viewport screenshot or test-simulated media.
 
 ## Task 8: Build the `/admin/settings` page (all tabs)
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 6, Task 7
@@ -187,6 +195,7 @@
   - `rubric` TR-8.3: Settings page visual quality (tab spacing, cards, hierarchy); scale 1–5 anchors: 1 = raw fields, 3 = functional but inconsistent, 5 = premium SaaS feel, excellent typography/spacing. Threshold >=4. Evidence = screenshot + reviewer judgment.
 
 ## Task 9: Redesign `/admin/users` page (filters, search, pagination, actions, ban modal, detail drawer)
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 6, Task 7
@@ -209,6 +218,7 @@
   - `rubric` TR-9.4: Users table premium feel; scale 1–5 anchors: 1 = bare HTML table, 3 = functional but lacks visual hierarchy, 5 = polished cards badges filters actions dropdowns, responsive. Threshold >=4. Evidence = screenshot.
 
 ## Task 10: Create `/admin/audit-logs` page + route + list/filter/detail
+
 - **Status**: `pending`
 - **Priority**: medium
 - **Depends On**: Task 6, Task 7
@@ -223,6 +233,7 @@
   - `rule` TR-10.2: Audit row containing "passwordHash" in hypothetical JSON (even though backend should strip) — UI defensively redacts it. Evidence: Vitest test rendering a mocked row with that key present and asserting it's been masked.
 
 ## Task 11: Dashboard improvements (sections, StatCard grid, Alerts, Quick Actions)
+
 - **Status**: `pending`
 - **Priority**: medium
 - **Depends On**: Task 7
@@ -240,6 +251,7 @@
   - `rubric` TR-11.2: Dashboard visual hierarchy; scale 1–5 anchors: 1 = stat cards only, 3 = sections exist but poorly spaced, 5 = SaaS-level hierarchy. Threshold >=4. Evidence = screenshot.
 
 ## Task 12: Toast provider / session expiry / UX states
+
 - **Status**: `pending`
 - **Priority**: medium
 - **Depends On**: Task 7
@@ -254,6 +266,7 @@
   - `rule` TR-12.2: Error toast appears when a mutation rejects. Evidence: Vitest with provider.
 
 ## Task 13: Security + RBAC automated tests (minimum 15 new tests checklist items 1-15)
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 5 (backend) + Task 6 (frontend API types for alignment)
@@ -276,6 +289,7 @@
   - `rubric` TR-13.3: Test quality (assertions specific, not smoke-only). Scale 1–5: 1 = only 200s asserted, 3 = includes DB side effects, 5 = checks audit rows + negative paths + RBAC boundaries. Threshold >=4. Evidence = code review of test files.
 
 ## Task 14: TypeScript + lint + Prisma validate + build verification
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: Task 1 through Task 13 all completed
@@ -294,6 +308,7 @@
   - `rule` TR-14.2: Any warnings during lint are either pre-existing (baseline before) or justified. Evidence: diff of warnings count.
 
 ## Task 15: Browser verification (manual/integrated against localhost:5173)
+
 - **Status**: `pending`
 - **Priority**: medium
 - **Depends On**: Task 14 builds pass
@@ -316,6 +331,7 @@
   - `rule` TR-15.2: At least 3 non-destructive happy-path interactions verified (e.g. open tabs, submit settings read-only fetch, apply search filter). Evidence: browser console / network log.
 
 ## Task 16: Independent Review gate
+
 - **Status**: `pending`
 - **Priority**: high
 - **Depends On**: All prior tasks completed (queue drained)

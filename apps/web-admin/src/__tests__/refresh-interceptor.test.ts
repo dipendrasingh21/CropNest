@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { writeStoredSession, readStoredSession, clearStoredSession, rotateStoredTokens } from "../utils/session";
+import {
+  writeStoredSession,
+  readStoredSession,
+  clearStoredSession,
+  rotateStoredTokens,
+} from "../utils/session";
 import { fetchCurrentUser, handleUnauthorizedSession, loginAdmin } from "../api/client";
 import type { PublicUserDto } from "@scs/shared-types";
 
@@ -95,7 +100,11 @@ describe("web-admin refresh interceptor behavior", () => {
   });
 
   it("clears the session and notifies the app on a protected 401", () => {
-    writeStoredSession({ user: adminUser, accessToken: "expired", refreshToken: "expired-refresh" });
+    writeStoredSession({
+      user: adminUser,
+      accessToken: "expired",
+      refreshToken: "expired-refresh",
+    });
     const expiredEvent = vi.fn();
     window.addEventListener("cropnest:auth-expired", expiredEvent);
     window.history.replaceState({}, "", "/admin/dashboard");
@@ -108,7 +117,11 @@ describe("web-admin refresh interceptor behavior", () => {
   });
 
   it("clears an invalid session without redirecting again on the login page", () => {
-    writeStoredSession({ user: adminUser, accessToken: "expired", refreshToken: "expired-refresh" });
+    writeStoredSession({
+      user: adminUser,
+      accessToken: "expired",
+      refreshToken: "expired-refresh",
+    });
     const expiredEvent = vi.fn();
     window.addEventListener("cropnest:auth-expired", expiredEvent);
     window.history.replaceState({}, "", "/login");

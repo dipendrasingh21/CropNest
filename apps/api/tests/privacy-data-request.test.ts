@@ -28,8 +28,8 @@ const tx = {
 describe("admin-approved DPDP data requests", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (prisma.$transaction as jest.Mock).mockImplementation((operation: (transaction: typeof tx) => unknown) =>
-      operation(tx),
+    (prisma.$transaction as jest.Mock).mockImplementation(
+      (operation: (transaction: typeof tx) => unknown) => operation(tx),
     );
   });
 
@@ -53,14 +53,18 @@ describe("admin-approved DPDP data requests", () => {
       },
       "BUYER",
     );
-    expect(immutableAuditLogService.record).toHaveBeenCalledWith(expect.objectContaining({
-      action: "CONSENT_ACCEPTED",
-    }));
+    expect(immutableAuditLogService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "CONSENT_ACCEPTED",
+      }),
+    );
     (prisma.consentRecord.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
     await privacyService.withdrawConsent("user-1", "TERMS_OF_SERVICE", "BUYER", "127.0.0.1");
-    expect(immutableAuditLogService.record).toHaveBeenCalledWith(expect.objectContaining({
-      action: "CONSENT_WITHDRAWN",
-    }));
+    expect(immutableAuditLogService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "CONSENT_WITHDRAWN",
+      }),
+    );
   });
 
   it("requires an approval transition before a correction is executable", async () => {
@@ -81,9 +85,11 @@ describe("admin-approved DPDP data requests", () => {
       ipAddress: "127.0.0.1",
     });
     expect(approved.status).toBe("APPROVED");
-    expect(immutableAuditLogService.record).toHaveBeenCalledWith(expect.objectContaining({
-      action: "DATA_REQUEST_APPROVED",
-    }));
+    expect(immutableAuditLogService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "DATA_REQUEST_APPROVED",
+      }),
+    );
   });
 
   it("executes only approved corrections against permitted, non-locked user fields", async () => {
@@ -101,19 +107,27 @@ describe("admin-approved DPDP data requests", () => {
       auditReason: "Approved verified profile correction",
       ipAddress: "127.0.0.1",
     });
-    expect(result).toEqual({ id: "request-1", status: "FULFILLED", changedFields: ["name", "phone"] });
+    expect(result).toEqual({
+      id: "request-1",
+      status: "FULFILLED",
+      changedFields: ["name", "phone"],
+    });
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: "user-1" },
       data: { name: "Updated Name", phone: "+919876543210" },
     });
-    expect(tx.dataRequest.update).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "request-1" },
-      data: expect.objectContaining({ status: "FULFILLED" }),
-    }));
-    expect(immutableAuditLogService.record).toHaveBeenCalledWith(expect.objectContaining({
-      action: "DATA_REQUEST_CORRECTION_EXECUTED",
-      reason: "Approved verified profile correction",
-    }));
+    expect(tx.dataRequest.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "request-1" },
+        data: expect.objectContaining({ status: "FULFILLED" }),
+      }),
+    );
+    expect(immutableAuditLogService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "DATA_REQUEST_CORRECTION_EXECUTED",
+        reason: "Approved verified profile correction",
+      }),
+    );
   });
 
   it("does not execute unapproved requests or allow correction of role/financial fields", async () => {
@@ -124,13 +138,15 @@ describe("admin-approved DPDP data requests", () => {
       status: "PENDING",
       details: { role: "SUPER_ADMIN" },
     });
-    await expect(privacyService.executeDataRequest({
-      requestId: "request-2",
-      actorId: "admin-1",
-      actorRole: "SUPER_ADMIN",
-      auditReason: "Reviewed request and approved",
-      ipAddress: "127.0.0.1",
-    })).rejects.toMatchObject({ code: "DATA_REQUEST_NOT_APPROVED" });
+    await expect(
+      privacyService.executeDataRequest({
+        requestId: "request-2",
+        actorId: "admin-1",
+        actorRole: "SUPER_ADMIN",
+        auditReason: "Reviewed request and approved",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toMatchObject({ code: "DATA_REQUEST_NOT_APPROVED" });
     expect(tx.user.update).not.toHaveBeenCalled();
   });
 

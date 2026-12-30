@@ -135,7 +135,11 @@ export function FpoLots() {
                     >
                       Passport
                     </Button>
-                    <Button size="sm" variant="secondary" onClick={() => navigate(`/fpo/lots/${lot.id}`)}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => navigate(`/fpo/lots/${lot.id}`)}
+                    >
                       Details
                     </Button>
                   </div>
@@ -155,7 +159,10 @@ export function FpoLots() {
         <div className="flex flex-col gap-3.5">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Crop">
-              <SelectInput value={form.crop} onChange={(event) => update("crop", event.target.value)}>
+              <SelectInput
+                value={form.crop}
+                onChange={(event) => update("crop", event.target.value)}
+              >
                 {cropKeys.map((key) => (
                   <option key={key} value={key}>
                     {crops[key].label}
@@ -164,7 +171,10 @@ export function FpoLots() {
               </SelectInput>
             </Field>
             <Field label="Grade">
-              <SelectInput value={form.grade} onChange={(event) => update("grade", event.target.value)}>
+              <SelectInput
+                value={form.grade}
+                onChange={(event) => update("grade", event.target.value)}
+              >
                 {(["A+", "A", "B", "C"] as Grade[]).map((grade) => (
                   <option key={grade} value={grade}>
                     Grade {grade}

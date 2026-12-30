@@ -45,7 +45,12 @@ export function StatCard({
           <View style={styles.valueRow}>
             <Text style={[styles.value, { color: textColors[variant] }]}>{value}</Text>
             {trend && (
-              <Text style={[styles.trend, { color: trend.direction === "up" ? colors.success : colors.danger }]}>
+              <Text
+                style={[
+                  styles.trend,
+                  { color: trend.direction === "up" ? colors.success : colors.danger },
+                ]}
+              >
                 {trend.direction === "up" ? "↑" : "↓"} {trend.value}
               </Text>
             )}

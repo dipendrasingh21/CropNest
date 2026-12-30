@@ -1,50 +1,53 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import type { CSSProperties, ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
-import { SparkBars } from '@/components/kit/charts'
-import { DeltaPill, Skeleton } from '@/components/kit/primitives'
-import { InfoTooltip } from '@/components/kit/tooltip'
-import { cn } from '@/lib/utils'
+import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { SparkBars } from "@/components/kit/charts";
+import { DeltaPill, Skeleton } from "@/components/kit/primitives";
+import { InfoTooltip } from "@/components/kit/tooltip";
+import { cn } from "@/lib/utils";
 
 const ACCENTS: Record<string, string> = {
-  brand: 'bg-brand-tint text-brand-ink',
-  amber: 'bg-warning-soft text-warning-ink',
-  blue: 'bg-info-soft text-info-ink',
-  danger: 'bg-danger-soft text-danger-ink',
-  neutral: 'bg-secondary text-foreground',
-}
+  brand: "bg-brand-tint text-brand-ink",
+  amber: "bg-warning-soft text-warning-ink",
+  blue: "bg-info-soft text-info-ink",
+  danger: "bg-danger-soft text-danger-ink",
+  neutral: "bg-secondary text-foreground",
+};
 
 export function StatCard({
   label,
   value,
   delta,
-  hint = 'vs previous period',
+  hint = "vs previous period",
   icon: Icon,
   spark,
-  accent = 'brand',
+  accent = "brand",
   href,
   tooltip,
   index = 0,
   className,
 }: {
-  label: string
-  value: string
-  delta?: number
-  hint?: string
-  icon?: LucideIcon
-  spark?: number[]
-  accent?: keyof typeof ACCENTS
-  href?: string
-  tooltip?: ReactNode
-  index?: number
-  className?: string
+  label: string;
+  value: string;
+  delta?: number;
+  hint?: string;
+  icon?: LucideIcon;
+  spark?: number[];
+  accent?: keyof typeof ACCENTS;
+  href?: string;
+  tooltip?: ReactNode;
+  index?: number;
+  className?: string;
 }) {
   return (
     <div
-      className={cn('stat-card group relative rounded-xl border border-border bg-card p-5 shadow-card', className)}
-      style={{ '--enter-index': index } as CSSProperties}
+      className={cn(
+        "stat-card group relative rounded-xl border border-border bg-card p-5 shadow-card",
+        className,
+      )}
+      style={{ "--enter-index": index } as CSSProperties}
     >
       {href ? (
         <Link
@@ -66,7 +69,7 @@ export function StatCard({
         {Icon ? (
           <span
             className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110',
+              "flex size-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110",
               ACCENTS[accent],
             )}
           >
@@ -76,8 +79,10 @@ export function StatCard({
       </div>
       <div className="mt-2.5 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="num text-[26px] leading-none font-semibold tracking-[-0.03em] text-foreground">{value}</p>
-          {typeof delta === 'number' ? (
+          <p className="num text-[26px] leading-none font-semibold tracking-[-0.03em] text-foreground">
+            {value}
+          </p>
+          {typeof delta === "number" ? (
             <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
               <DeltaPill value={delta} />
               <span className="text-xs text-muted-foreground">{hint}</span>
@@ -89,7 +94,7 @@ export function StatCard({
         {spark ? <SparkBars values={spark} className="mb-0.5 hidden shrink-0 sm:flex" /> : null}
       </div>
     </div>
-  )
+  );
 }
 
 export function StatCardSkeleton() {
@@ -99,5 +104,5 @@ export function StatCardSkeleton() {
       <Skeleton className="mt-4 h-7 w-28" />
       <Skeleton className="mt-3 h-3 w-32" />
     </div>
-  )
+  );
 }

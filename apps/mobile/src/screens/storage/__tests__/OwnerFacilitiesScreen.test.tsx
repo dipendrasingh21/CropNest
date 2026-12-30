@@ -29,8 +29,8 @@ describe("OwnerFacilitiesScreen", () => {
   }
 
   beforeEach(() => {
-    mockUseOwnerFacilitiesQuery.mockReturnValue({ 
-      data: [], 
+    mockUseOwnerFacilitiesQuery.mockReturnValue({
+      data: [],
       isLoading: false,
       error: null,
       refetch: jest.fn(),
@@ -51,8 +51,8 @@ describe("OwnerFacilitiesScreen", () => {
   });
 
   it("shows loading state while fetching", () => {
-    mockUseOwnerFacilitiesQuery.mockReturnValue({ 
-      data: undefined, 
+    mockUseOwnerFacilitiesQuery.mockReturnValue({
+      data: undefined,
       isLoading: true,
       error: null,
       refetch: jest.fn(),
@@ -64,8 +64,8 @@ describe("OwnerFacilitiesScreen", () => {
   });
 
   it("shows error state on API failure", () => {
-    mockUseOwnerFacilitiesQuery.mockReturnValue({ 
-      data: undefined, 
+    mockUseOwnerFacilitiesQuery.mockReturnValue({
+      data: undefined,
       isLoading: false,
       error: new Error("API Error"),
       refetch: jest.fn(),
@@ -78,19 +78,19 @@ describe("OwnerFacilitiesScreen", () => {
   });
 
   it("displays facility cards when data is loaded", () => {
-    mockUseOwnerFacilitiesQuery.mockReturnValue({ 
+    mockUseOwnerFacilitiesQuery.mockReturnValue({
       data: [
-        { 
-          id: "1", 
-          name: "Test Facility", 
-          address: "123 Main St", 
+        {
+          id: "1",
+          name: "Test Facility",
+          address: "123 Main St",
           district: "Test District",
           totalCapacityKg: "10000",
           availableCapacityKg: "5000",
           status: "ACTIVE",
-          chambers: [{ id: "ch1" }]
-        }
-      ], 
+          chambers: [{ id: "ch1" }],
+        },
+      ],
       isLoading: false,
       error: null,
       refetch: jest.fn(),

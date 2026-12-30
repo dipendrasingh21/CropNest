@@ -1,13 +1,6 @@
 import { useMemo, useState } from "react";
 import { CalendarCheck, Check, X } from "lucide-react";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Segmented,
-  type BadgeTone,
-} from "../../components/ui";
+import { Badge, Button, Card, EmptyState, Segmented, type BadgeTone } from "../../components/ui";
 import { cropImage, formatINR, formatQty, shortDate } from "../../lib/format";
 import { useStore } from "../../store/store";
 import type { Booking, BookingStatus } from "../../types";
@@ -36,7 +29,9 @@ export function StorageBookings() {
 
   const requests = mine.filter((booking) => booking.status === "pending");
   const active = mine.filter((booking) => booking.status === "active");
-  const history = mine.filter((booking) => booking.status === "declined" || booking.status === "completed");
+  const history = mine.filter(
+    (booking) => booking.status === "declined" || booking.status === "completed",
+  );
   const list = view === "requests" ? requests : view === "active" ? active : history;
 
   const decide = (booking: Booking, status: BookingStatus) => {

@@ -208,11 +208,18 @@ export function useCreateOwnerFacilityMutation() {
 export function useUpdateOwnerFacilityMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ facilityId, data }: { facilityId: string; data: UpdateStorageFacilityRequest }) =>
-      updateOwnerFacility(facilityId, data),
+    mutationFn: ({
+      facilityId,
+      data,
+    }: {
+      facilityId: string;
+      data: UpdateStorageFacilityRequest;
+    }) => updateOwnerFacility(facilityId, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilities });
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacility(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacility(variables.facilityId),
+      });
     },
   });
 }
@@ -223,7 +230,9 @@ export function useCreateOwnerFacilityChamberMutation() {
     mutationFn: ({ facilityId, data }: { facilityId: string; data: CreateStorageChamberRequest }) =>
       createOwnerFacilityChamber(facilityId, data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilityChambers(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacilityChambers(variables.facilityId),
+      });
     },
   });
 }
@@ -231,11 +240,22 @@ export function useCreateOwnerFacilityChamberMutation() {
 export function useUpdateOwnerFacilityChamberMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ facilityId, chamberId, data }: { facilityId: string; chamberId: string; data: UpdateStorageChamberRequest }) =>
-      updateOwnerFacilityChamber(facilityId, chamberId, data),
+    mutationFn: ({
+      facilityId,
+      chamberId,
+      data,
+    }: {
+      facilityId: string;
+      chamberId: string;
+      data: UpdateStorageChamberRequest;
+    }) => updateOwnerFacilityChamber(facilityId, chamberId, data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilityChambers(variables.facilityId) });
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilityChamber(variables.facilityId, variables.chamberId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacilityChambers(variables.facilityId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacilityChamber(variables.facilityId, variables.chamberId),
+      });
     },
   });
 }
@@ -246,7 +266,9 @@ export function useDeleteOwnerFacilityChamberMutation() {
     mutationFn: ({ facilityId, chamberId }: { facilityId: string; chamberId: string }) =>
       deleteOwnerFacilityChamber(facilityId, chamberId),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilityChambers(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacilityChambers(variables.facilityId),
+      });
     },
   });
 }
@@ -257,7 +279,9 @@ export function useSetOwnerFacilityFeaturesMutation() {
     mutationFn: ({ facilityId, featureIds }: { facilityId: string; featureIds: string[] }) =>
       setOwnerFacilityFeatures(facilityId, featureIds),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacility(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacility(variables.facilityId),
+      });
     },
   });
 }
@@ -268,7 +292,9 @@ export function useSetOwnerFacilityCropCompatibilityMutation() {
     mutationFn: ({ facilityId, cropIds }: { facilityId: string; cropIds: string[] }) =>
       setOwnerFacilityCropCompatibility(facilityId, cropIds),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacility(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacility(variables.facilityId),
+      });
     },
   });
 }
@@ -279,7 +305,9 @@ export function useCreateOwnerFacilityPriceMutation() {
     mutationFn: ({ facilityId, data }: { facilityId: string; data: CreateStoragePriceRequest }) =>
       createOwnerFacilityPrice(facilityId, data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilityPricing(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacilityPricing(variables.facilityId),
+      });
     },
   });
 }
@@ -287,10 +315,19 @@ export function useCreateOwnerFacilityPriceMutation() {
 export function useUpdateOwnerFacilityPriceMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ facilityId, priceId, data }: { facilityId: string; priceId: string; data: UpdateStoragePriceRequest }) =>
-      updateOwnerFacilityPrice(facilityId, priceId, data),
+    mutationFn: ({
+      facilityId,
+      priceId,
+      data,
+    }: {
+      facilityId: string;
+      priceId: string;
+      data: UpdateStoragePriceRequest;
+    }) => updateOwnerFacilityPrice(facilityId, priceId, data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerFacilityPricing(variables.facilityId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerFacilityPricing(variables.facilityId),
+      });
     },
   });
 }
@@ -302,7 +339,9 @@ export function useUpdateOwnerBookingStatusMutation() {
       updateOwnerBookingStatus(bookingId, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerBookings });
-      queryClient.invalidateQueries({ queryKey: storageQueryKeys.ownerBooking(variables.bookingId) });
+      queryClient.invalidateQueries({
+        queryKey: storageQueryKeys.ownerBooking(variables.bookingId),
+      });
     },
   });
 }

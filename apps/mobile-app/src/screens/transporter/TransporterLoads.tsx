@@ -121,7 +121,9 @@ export function TransporterLoads() {
                   <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
                     Payout
                   </p>
-                  <p className="tnum text-[16px] font-bold leading-tight">{formatINR(load.payout)}</p>
+                  <p className="tnum text-[16px] font-bold leading-tight">
+                    {formatINR(load.payout)}
+                  </p>
                 </div>
                 <div className="text-right">
                   <p className="flex items-center justify-end gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-muted">

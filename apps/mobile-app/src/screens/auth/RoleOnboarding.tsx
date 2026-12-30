@@ -16,29 +16,89 @@ interface Question {
 
 const onboardingQuestions: Record<RoleKey, Question[]> = {
   farmer: [
-    { question: "What do you grow most?", hint: "We'll tailor crop forms and price alerts.", options: ["Wheat & potato", "Rice & maize", "Mustard & pulses", "Vegetables"] },
-    { question: "How do you mostly irrigate?", hint: "Used for irrigation advisories.", options: ["Canal", "Borewell", "Drip", "Rainfed"] },
-    { question: "Typical season volume", hint: "Helps us suggest storage and transport.", options: ["Under 100 qtl", "100–500 qtl", "500–2,000 qtl", "2,000+ qtl"] },
+    {
+      question: "What do you grow most?",
+      hint: "We'll tailor crop forms and price alerts.",
+      options: ["Wheat & potato", "Rice & maize", "Mustard & pulses", "Vegetables"],
+    },
+    {
+      question: "How do you mostly irrigate?",
+      hint: "Used for irrigation advisories.",
+      options: ["Canal", "Borewell", "Drip", "Rainfed"],
+    },
+    {
+      question: "Typical season volume",
+      hint: "Helps us suggest storage and transport.",
+      options: ["Under 100 qtl", "100–500 qtl", "500–2,000 qtl", "2,000+ qtl"],
+    },
   ],
   buyer: [
-    { question: "What do you buy most?", hint: "We'll prioritise matching lots.", options: ["Wheat & mustard", "Potato & vegetables", "Rice & maize", "Mixed basket"] },
-    { question: "Main buying region", hint: "Used to show nearby suppliers.", options: ["Mathura & Agra", "Delhi NCR", "Kanpur belt", "Pan-India"] },
-    { question: "Monthly procurement", hint: "Helps size your requirements.", options: ["Under 200 qtl", "200–800 qtl", "800–2,000 qtl", "2,000+ qtl"] },
+    {
+      question: "What do you buy most?",
+      hint: "We'll prioritise matching lots.",
+      options: ["Wheat & mustard", "Potato & vegetables", "Rice & maize", "Mixed basket"],
+    },
+    {
+      question: "Main buying region",
+      hint: "Used to show nearby suppliers.",
+      options: ["Mathura & Agra", "Delhi NCR", "Kanpur belt", "Pan-India"],
+    },
+    {
+      question: "Monthly procurement",
+      hint: "Helps size your requirements.",
+      options: ["Under 200 qtl", "200–800 qtl", "800–2,000 qtl", "2,000+ qtl"],
+    },
   ],
   transporter: [
-    { question: "What does your fleet carry?", hint: "We'll match loads to your vehicles.", options: ["General trucks", "Container trucks", "Reefer trucks", "Mixed fleet"] },
-    { question: "Main routes you run", hint: "Used for load recommendations.", options: ["Mathura → Agra", "Mathura → Delhi", "UP → Rajasthan", "Long haul"] },
-    { question: "Vehicles owned", hint: "Used for fleet setup tips.", options: ["1–2", "3–5", "6–10", "10+"] },
+    {
+      question: "What does your fleet carry?",
+      hint: "We'll match loads to your vehicles.",
+      options: ["General trucks", "Container trucks", "Reefer trucks", "Mixed fleet"],
+    },
+    {
+      question: "Main routes you run",
+      hint: "Used for load recommendations.",
+      options: ["Mathura → Agra", "Mathura → Delhi", "UP → Rajasthan", "Long haul"],
+    },
+    {
+      question: "Vehicles owned",
+      hint: "Used for fleet setup tips.",
+      options: ["1–2", "3–5", "6–10", "10+"],
+    },
   ],
   storage: [
-    { question: "What type of facility do you run?", hint: "We'll configure chambers and sensors.", options: ["Cold storage", "Ambient warehouse", "Multi-commodity hub", "Both cold & ambient"] },
-    { question: "Where is your facility?", hint: "Used to list you in storage discovery.", options: ["Mathura", "Agra", "Vrindavan", "Other district"] },
-    { question: "Total storage capacity", hint: "Used to set capacity targets.", options: ["Under 1,000 qtl", "1,000–3,000 qtl", "3,000–6,000 qtl", "6,000+ qtl"] },
+    {
+      question: "What type of facility do you run?",
+      hint: "We'll configure chambers and sensors.",
+      options: ["Cold storage", "Ambient warehouse", "Multi-commodity hub", "Both cold & ambient"],
+    },
+    {
+      question: "Where is your facility?",
+      hint: "Used to list you in storage discovery.",
+      options: ["Mathura", "Agra", "Vrindavan", "Other district"],
+    },
+    {
+      question: "Total storage capacity",
+      hint: "Used to set capacity targets.",
+      options: ["Under 1,000 qtl", "1,000–3,000 qtl", "3,000–6,000 qtl", "6,000+ qtl"],
+    },
   ],
   fpo: [
-    { question: "What do your members grow?", hint: "We'll configure aggregation pools.", options: ["Wheat & potato", "Mustard & wheat", "Rice & maize", "Mixed produce"] },
-    { question: "How many villages do you cover?", hint: "Used for member directory setup.", options: ["1–3 villages", "4–7 villages", "8–15 villages", "15+ villages"] },
-    { question: "How many farmer members?", hint: "Used for organisation profile.", options: ["Under 50", "50–150", "150–500", "500+"] },
+    {
+      question: "What do your members grow?",
+      hint: "We'll configure aggregation pools.",
+      options: ["Wheat & potato", "Mustard & wheat", "Rice & maize", "Mixed produce"],
+    },
+    {
+      question: "How many villages do you cover?",
+      hint: "Used for member directory setup.",
+      options: ["1–3 villages", "4–7 villages", "8–15 villages", "15+ villages"],
+    },
+    {
+      question: "How many farmer members?",
+      hint: "Used for organisation profile.",
+      options: ["Under 50", "50–150", "150–500", "500+"],
+    },
   ],
 };
 
@@ -145,7 +205,8 @@ export function RoleOnboarding() {
             <ArrowLeft className="h-4 w-4" /> Back
           </Button>
           <Button full onClick={next} disabled={!selected}>
-            {step === total - 1 ? "Continue to profile setup" : "Next"} <ArrowRight className="h-4 w-4" />
+            {step === total - 1 ? "Continue to profile setup" : "Next"}{" "}
+            <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       </Card>

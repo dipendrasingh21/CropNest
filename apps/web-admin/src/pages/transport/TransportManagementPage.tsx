@@ -31,32 +31,32 @@ function formatDate(value?: string | Date | null): string {
     day: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
 function formatAmount(amount: string): string {
   const num = Number(amount);
   if (Number.isNaN(num)) return amount;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
   }).format(num);
 }
 
 function getTransportStatusClass(status: string): string {
   const statusColors: Record<string, string> = {
-    PENDING: 'status-badge--warning',
-    ASSIGNED: 'status-badge--info',
-    ACCEPTED: 'status-badge--info',
-    PICKUP_STARTED: 'status-badge--warning',
-    PICKED_UP: 'status-badge--info',
-    IN_TRANSIT: 'status-badge--info',
-    DELIVERED: 'status-badge--success',
-    CANCELLED: 'status-badge--danger',
+    PENDING: "status-badge--warning",
+    ASSIGNED: "status-badge--info",
+    ACCEPTED: "status-badge--info",
+    PICKUP_STARTED: "status-badge--warning",
+    PICKED_UP: "status-badge--info",
+    IN_TRANSIT: "status-badge--info",
+    DELIVERED: "status-badge--success",
+    CANCELLED: "status-badge--danger",
   };
-  return statusColors[status] || 'status-badge--muted';
+  return statusColors[status] || "status-badge--muted";
 }
 
 interface AdminTransportItem {
@@ -159,7 +159,9 @@ export function TransportManagementPage() {
     setMutationLoading(true);
     setMutationNotice(null);
     try {
-      const updated = await updateAdminTransportStatus<AdminTransportItem>(selectedTransport.id, { status: mutationStatus });
+      const updated = await updateAdminTransportStatus<AdminTransportItem>(selectedTransport.id, {
+        status: mutationStatus,
+      });
       setSelectedTransport(updated);
       setMutationNotice("Transport status updated successfully.");
       void loadTransports(page);
@@ -176,23 +178,52 @@ export function TransportManagementPage() {
     : [];
 
   // Calculate KPIs
-  const inTransit = transports.filter(t => ['PICKUP_STARTED', 'PICKED_UP', 'IN_TRANSIT'].includes(t.status)).length;
-  const delivered = transports.filter(t => t.status === 'DELIVERED').length;
+  const inTransit = transports.filter((t) =>
+    ["PICKUP_STARTED", "PICKED_UP", "IN_TRANSIT"].includes(t.status),
+  ).length;
+  const delivered = transports.filter((t) => t.status === "DELIVERED").length;
   const transportStatusData: ChartSlice[] = [
-    { name: "Pending", value: transports.filter((item) => item.status === "PENDING").length, color: "#D97706" },
-    { name: "Assigned", value: transports.filter((item) => item.status === "ASSIGNED").length, color: "#2563EB" },
-    { name: "Accepted", value: transports.filter((item) => item.status === "ACCEPTED").length, color: "#7C3AED" },
+    {
+      name: "Pending",
+      value: transports.filter((item) => item.status === "PENDING").length,
+      color: "#D97706",
+    },
+    {
+      name: "Assigned",
+      value: transports.filter((item) => item.status === "ASSIGNED").length,
+      color: "#2563EB",
+    },
+    {
+      name: "Accepted",
+      value: transports.filter((item) => item.status === "ACCEPTED").length,
+      color: "#7C3AED",
+    },
     { name: "In Transit", value: inTransit, color: "#EA580C" },
     { name: "Delivered", value: delivered, color: "#16A34A" },
-    { name: "Cancelled", value: transports.filter((item) => item.status === "CANCELLED").length, color: "#DC2626" },
+    {
+      name: "Cancelled",
+      value: transports.filter((item) => item.status === "CANCELLED").length,
+      color: "#DC2626",
+    },
   ];
 
   if (isLoading) {
-    return <LoadingState title="Loading Transport Management" message="Fetching transports from the admin API…" />;
+    return (
+      <LoadingState
+        title="Loading Transport Management"
+        message="Fetching transports from the admin API…"
+      />
+    );
   }
 
   if (error) {
-    return <ErrorState title="Transports could not be loaded" message={error} onRetry={() => void loadTransports()} />;
+    return (
+      <ErrorState
+        title="Transports could not be loaded"
+        message={error}
+        onRetry={() => void loadTransports()}
+      />
+    );
   }
 
   return (
@@ -210,7 +241,11 @@ export function TransportManagementPage() {
 
       <div className="admin-kpi-chart-layout">
         <div className="admin-kpi-column">
-          <AdminMetricCard label="Total Transports" value={total} detail="Matching current filter" />
+          <AdminMetricCard
+            label="Total Transports"
+            value={total}
+            detail="Matching current filter"
+          />
           <AdminMetricCard label="In Transit" value={inTransit} detail="Active shipments" />
         </div>
         <section className="admin-chart-panel" aria-label="Transport status breakdown">
@@ -221,7 +256,12 @@ export function TransportManagementPage() {
             </div>
           </header>
           <div className="admin-status-chart-body">
-            <AdminDonutChart data={transportStatusData} centerValue={transports.length} centerLabel="Shipments" chartLabel="Transport status breakdown" />
+            <AdminDonutChart
+              data={transportStatusData}
+              centerValue={transports.length}
+              centerLabel="Shipments"
+              chartLabel="Transport status breakdown"
+            />
             <AdminChartLegend data={transportStatusData} />
           </div>
         </section>
@@ -233,48 +273,67 @@ export function TransportManagementPage() {
           aria-label="Transport status filter"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as TransportStatus | "ALL")}
-          style={{ minWidth: '180px' }}
+          style={{ minWidth: "180px" }}
         >
           <option value="ALL">All statuses</option>
           {TRANSPORT_STATUSES.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
         </select>
       </div>
 
       {transports.length === 0 ? (
-        <EmptyState title="No transports found" message="No transport bookings match the current filter." />
+        <EmptyState
+          title="No transports found"
+          message="No transport bookings match the current filter."
+        />
       ) : (
         <>
           <div className="data-table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th style={{ width: '12%' }}>Transport ID</th>
-                  <th style={{ width: '14%' }}>Order #</th>
-                  <th style={{ width: '15%' }}>Status</th>
-                  <th style={{ width: '14%' }}>Buyer</th>
-                  <th style={{ width: '10%' }}>Qty (kg)</th>
-                  <th style={{ width: '12%' }}>Price</th>
-                  <th style={{ width: '13%' }}>Created</th>
-                  <th style={{ width: '10%' }}>Action</th>
+                  <th style={{ width: "12%" }}>Transport ID</th>
+                  <th style={{ width: "14%" }}>Order #</th>
+                  <th style={{ width: "15%" }}>Status</th>
+                  <th style={{ width: "14%" }}>Buyer</th>
+                  <th style={{ width: "10%" }}>Qty (kg)</th>
+                  <th style={{ width: "12%" }}>Price</th>
+                  <th style={{ width: "13%" }}>Created</th>
+                  <th style={{ width: "10%" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {transports.map((transport) => (
                   <tr key={transport.id}>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--muted)', fontFamily: 'monospace' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.8rem",
+                          color: "var(--muted)",
+                          fontFamily: "monospace",
+                        }}
+                      >
                         {transport.id.slice(0, 8)}...
                       </div>
                     </td>
                     <td>
                       {transport.order?.orderNumber ? (
-                        <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--primary)', fontFamily: 'monospace' }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: "0.85rem",
+                            color: "var(--primary)",
+                            fontFamily: "monospace",
+                          }}
+                        >
                           {transport.order.orderNumber}
                         </div>
                       ) : (
-                        <span style={{ color: 'var(--muted)' }}>—</span>
+                        <span style={{ color: "var(--muted)" }}>—</span>
                       )}
                     </td>
                     <td>
@@ -284,28 +343,40 @@ export function TransportManagementPage() {
                       </span>
                     </td>
                     <td>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                      <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
                         {transport.order?.buyer?.name ?? "—"}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         {transport.quantityKg}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         {formatAmount(transport.price)}
                       </div>
                     </td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <td style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                       {formatDate(transport.createdAt)}
                     </td>
                     <td>
                       <button
                         onClick={() => void openDetail(transport.id)}
                         className="ghost-button"
-                        style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                        style={{ padding: "6px 12px", fontSize: "0.85rem" }}
                       >
                         View
                       </button>
@@ -325,7 +396,11 @@ export function TransportManagementPage() {
                 <button
                   className="page-btn"
                   disabled={page <= 1}
-                  onClick={() => { const next = page - 1; setPage(next); void loadTransports(next); }}
+                  onClick={() => {
+                    const next = page - 1;
+                    setPage(next);
+                    void loadTransports(next);
+                  }}
                 >
                   Previous
                 </button>
@@ -333,7 +408,11 @@ export function TransportManagementPage() {
                 <button
                   className="page-btn"
                   disabled={page >= totalPages}
-                  onClick={() => { const next = page + 1; setPage(next); void loadTransports(next); }}
+                  onClick={() => {
+                    const next = page + 1;
+                    setPage(next);
+                    void loadTransports(next);
+                  }}
                 >
                   Next
                 </button>
@@ -348,131 +427,339 @@ export function TransportManagementPage() {
           <div className="drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-header">
               <h3 className="drawer-title">Transport Details</h3>
-              <button onClick={() => setSelectedTransport(null)} className="drawer-close-btn" aria-label="Close">
+              <button
+                onClick={() => setSelectedTransport(null)}
+                className="drawer-close-btn"
+                aria-label="Close"
+              >
                 ✕
               </button>
             </div>
             <div className="drawer-body">
               {detailLoading ? (
-                <p style={{ color: 'var(--text-secondary)' }}>Loading transport details…</p>
+                <p style={{ color: "var(--text-secondary)" }}>Loading transport details…</p>
               ) : detailError ? (
-                <p style={{ color: 'var(--danger)' }}>{detailError}</p>
+                <p style={{ color: "var(--danger)" }}>{detailError}</p>
               ) : (
                 <>
-                  <div style={{ display: 'grid', gap: '16px', marginBottom: '24px' }}>
+                  <div style={{ display: "grid", gap: "16px", marginBottom: "24px" }}>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Transport ID</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.8rem' }}>{selectedTransport.id}</p>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Transport ID
+                      </strong>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: "var(--text-secondary)",
+                          fontFamily: "monospace",
+                          fontSize: "0.8rem",
+                        }}
+                      >
+                        {selectedTransport.id}
+                      </p>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Status</strong>
-                      <span className={`status-badge ${getTransportStatusClass(selectedTransport.status)}`}>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Status
+                      </strong>
+                      <span
+                        className={`status-badge ${getTransportStatusClass(selectedTransport.status)}`}
+                      >
                         <span className="status-badge-dot"></span>
                         {selectedTransport.status}
                       </span>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Order Details</strong>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Order Details
+                      </strong>
                       {selectedTransport.order ? (
                         <>
-                          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', fontFamily: 'monospace' }}>
+                          <p
+                            style={{
+                              margin: 0,
+                              color: "var(--text-secondary)",
+                              fontSize: "0.9rem",
+                              fontFamily: "monospace",
+                            }}
+                          >
                             {selectedTransport.order.orderNumber}
                           </p>
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr",
+                              gap: "8px",
+                              marginTop: "8px",
+                            }}
+                          >
                             <div>
-                              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--muted)' }}>Buyer</p>
-                              <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                              <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--muted)" }}>
+                                Buyer
+                              </p>
+                              <p
+                                style={{
+                                  margin: "2px 0 0",
+                                  fontSize: "0.85rem",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
                                 {selectedTransport.order.buyer?.name ?? "—"}
                               </p>
                             </div>
                             <div>
-                              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--muted)' }}>Farmer</p>
-                              <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                              <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--muted)" }}>
+                                Farmer
+                              </p>
+                              <p
+                                style={{
+                                  margin: "2px 0 0",
+                                  fontSize: "0.85rem",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
                                 {selectedTransport.order.farmer?.name ?? "—"}
                               </p>
                             </div>
                           </div>
                         </>
                       ) : (
-                        <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>No associated order</p>
+                        <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.9rem" }}>
+                          No associated order
+                        </p>
                       )}
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Quantity</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Quantity
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "1.1rem",
+                            fontWeight: 600,
+                          }}
+                        >
                           {selectedTransport.quantityKg} kg
                         </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Price</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Price
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "1.1rem",
+                            fontWeight: 600,
+                          }}
+                        >
                           {formatAmount(selectedTransport.price)}
                         </p>
                       </div>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>📍 Pickup Address</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        📍 Pickup Address
+                      </strong>
+                      <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}>
                         {selectedTransport.pickupAddress}
                       </p>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>📍 Delivery Address</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        📍 Delivery Address
+                      </strong>
+                      <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}>
                         {selectedTransport.deliveryAddress}
                       </p>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Transporter</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Transporter
+                      </strong>
+                      <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}>
                         {selectedTransport.transporter?.companyName ?? "Not assigned"}
                       </p>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>🚛 Vehicle</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                        {selectedTransport.vehicle 
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        🚛 Vehicle
+                      </strong>
+                      <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                        {selectedTransport.vehicle
                           ? `${selectedTransport.vehicle.vehicleNumber} (${selectedTransport.vehicle.vehicleType})`
                           : "Not assigned"}
                       </p>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Picked Up</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Picked Up
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
                           {formatDate(selectedTransport.pickupAt)}
                         </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Delivered</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Delivered
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
                           {formatDate(selectedTransport.deliveredAt)}
                         </p>
                       </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Created</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatDate(selectedTransport.createdAt)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Created
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
+                          {formatDate(selectedTransport.createdAt)}
+                        </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Updated</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatDate(selectedTransport.updatedAt)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Updated
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
+                          {formatDate(selectedTransport.updatedAt)}
+                        </p>
                       </div>
                     </div>
                   </div>
 
                   <div className="section-divider" />
-                  
-                  <div style={{ marginTop: 16, padding: '16px', background: 'var(--cream)', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
-                    <h4 style={{ margin: '0 0 8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+
+                  <div
+                    style={{
+                      marginTop: 16,
+                      padding: "16px",
+                      background: "var(--cream)",
+                      borderRadius: "12px",
+                      border: "1px solid var(--border-subtle)",
+                    }}
+                  >
+                    <h4
+                      style={{
+                        margin: "0 0 8px",
+                        fontSize: "0.9rem",
+                        fontWeight: 600,
+                        color: "var(--text-primary)",
+                      }}
+                    >
                       Route Details
                     </h4>
-                    <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)" }}>
                       {selectedTransport.pickupAddress} → {selectedTransport.deliveryAddress}
                     </p>
-                    <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--muted)' }} role="note">
+                    <p
+                      style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--muted)" }}
+                      role="note"
+                    >
                       Live GPS updates are unavailable because no location feed is connected.
                     </p>
                   </div>
@@ -480,9 +767,20 @@ export function TransportManagementPage() {
                   {allowedTransitions.length > 0 && (
                     <form onSubmit={(e) => void handleStatusUpdate(e)} style={{ marginTop: 24 }}>
                       <div className="section-divider" />
-                      <h4 style={{ margin: '16px 0 12px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>Update Status</h4>
+                      <h4
+                        style={{
+                          margin: "16px 0 12px",
+                          fontSize: "1rem",
+                          fontWeight: 600,
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Update Status
+                      </h4>
                       <div className="form-field-2x">
-                        <label className="form-label" htmlFor="transport-status-select">Update Status</label>
+                        <label className="form-label" htmlFor="transport-status-select">
+                          Update Status
+                        </label>
                         <select
                           id="transport-status-select"
                           className="form-select"
@@ -491,19 +789,27 @@ export function TransportManagementPage() {
                         >
                           <option value="">— Select transition —</option>
                           {allowedTransitions.map((s) => (
-                            <option key={s} value={s}>{s}</option>
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
                           ))}
                         </select>
                       </div>
                       {mutationNotice && (
-                        <p style={{ 
-                          margin: '12px 0 0', 
-                          padding: '8px 12px', 
-                          borderRadius: '8px',
-                          background: mutationNotice.includes("successfully") ? 'var(--success-soft)' : 'var(--danger-soft)',
-                          color: mutationNotice.includes("successfully") ? '#047857' : 'var(--danger)',
-                          fontSize: '0.9rem'
-                        }}>
+                        <p
+                          style={{
+                            margin: "12px 0 0",
+                            padding: "8px 12px",
+                            borderRadius: "8px",
+                            background: mutationNotice.includes("successfully")
+                              ? "var(--success-soft)"
+                              : "var(--danger-soft)",
+                            color: mutationNotice.includes("successfully")
+                              ? "#047857"
+                              : "var(--danger)",
+                            fontSize: "0.9rem",
+                          }}
+                        >
                           {mutationNotice}
                         </p>
                       )}
@@ -511,15 +817,23 @@ export function TransportManagementPage() {
                         type="submit"
                         className="primary-button"
                         disabled={mutationLoading || !mutationStatus}
-                        style={{ marginTop: 12, width: '100%' }}
+                        style={{ marginTop: 12, width: "100%" }}
                       >
                         {mutationLoading ? "Updating…" : "Update Status"}
                       </button>
                     </form>
                   )}
                   {allowedTransitions.length === 0 && (
-                    <div style={{ marginTop: 16, padding: '12px', background: 'var(--info-soft)', borderRadius: '8px', border: '1px solid var(--info)' }}>
-                      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--info)' }}>
+                    <div
+                      style={{
+                        marginTop: 16,
+                        padding: "12px",
+                        background: "var(--info-soft)",
+                        borderRadius: "8px",
+                        border: "1px solid var(--info)",
+                      }}
+                    >
+                      <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--info)" }}>
                         No further admin status transitions are available for this transport.
                       </p>
                     </div>

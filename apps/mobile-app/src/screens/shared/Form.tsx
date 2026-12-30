@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Field, SelectInput, TextArea, TextInput, inputClass } from "../../components/ui";
 import { cn } from "../../lib/cn";
 
-export type FormFieldType = "text" | "number" | "select" | "date" | "email" | "tel" | "password" | "textarea";
+export type FormFieldType =
+  "text" | "number" | "select" | "date" | "email" | "tel" | "password" | "textarea";
 
 export interface FormField {
   name: string;
@@ -49,8 +50,10 @@ export function useForm(initial: FormValues, fields: FormField[]) {
       if (field.type === "number") {
         const num = Number(raw);
         if (!Number.isFinite(num)) next[field.name] = "Enter a valid number";
-        else if (field.min !== undefined && num < field.min) next[field.name] = `Must be at least ${field.min}`;
-        else if (field.max !== undefined && num > field.max) next[field.name] = `Must be at most ${field.max}`;
+        else if (field.min !== undefined && num < field.min)
+          next[field.name] = `Must be at least ${field.min}`;
+        else if (field.max !== undefined && num > field.max)
+          next[field.name] = `Must be at most ${field.max}`;
       }
       if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
         next[field.name] = "Enter a valid email address";
@@ -131,7 +134,10 @@ export function FormFields({
         const value = values[field.name] ?? "";
         const type = field.type ?? "text";
         return (
-          <div key={field.name} className={cn(field.span === 2 && columns === 2 && "sm:col-span-2")}>
+          <div
+            key={field.name}
+            className={cn(field.span === 2 && columns === 2 && "sm:col-span-2")}
+          >
             <Field
               label={field.required ? `${field.label} *` : field.label}
               hint={field.hint}

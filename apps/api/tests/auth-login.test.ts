@@ -65,7 +65,9 @@ const mockVerifyTurnstile = verifyTurnstileToken as jest.MockedFunction<
 const mockUserService = userService as jest.Mocked<typeof userService>;
 const mockFindPermissions = prisma.adminPermissionAssignment.findMany as jest.Mock;
 const mockFindRoleAssignment = prisma.userRoleAssignment.findFirst as jest.Mock;
-const mockRefreshSessions = refreshSessionRepository as jest.Mocked<typeof refreshSessionRepository>;
+const mockRefreshSessions = refreshSessionRepository as jest.Mocked<
+  typeof refreshSessionRepository
+>;
 
 const adminUser = {
   id: "admin-1",
@@ -238,9 +240,10 @@ describe("login authentication contract", () => {
   });
 
   it("rejects inactive accounts before creating a session", async () => {
-    mockUserService.findUserForAuthentication.mockResolvedValue(
-      { ...adminUser, status: "INACTIVE" },
-    );
+    mockUserService.findUserForAuthentication.mockResolvedValue({
+      ...adminUser,
+      status: "INACTIVE",
+    });
     mockVerifyPassword.mockResolvedValue(true);
     mockUserService.ensureAccountActive.mockImplementation(() => {
       throw Object.assign(new Error("Account is inactive"), { code: "ACCOUNT_INACTIVE" });
@@ -323,9 +326,9 @@ describe("login authentication contract", () => {
     });
     mockFindRoleAssignment.mockResolvedValue(null);
 
-    await expect(
-      authService.refresh({ refreshToken: "role-revoked-token" }),
-    ).rejects.toMatchObject({ code: "INVALID_REFRESH_TOKEN" });
+    await expect(authService.refresh({ refreshToken: "role-revoked-token" })).rejects.toMatchObject(
+      { code: "INVALID_REFRESH_TOKEN" },
+    );
     expect(mockRefreshSessions.rotate).not.toHaveBeenCalled();
   });
 

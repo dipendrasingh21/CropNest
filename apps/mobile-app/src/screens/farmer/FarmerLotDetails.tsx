@@ -1,4 +1,13 @@
-import { CalendarDays, Droplets, Gavel, MapPin, Package, Share2, Snowflake, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  Droplets,
+  Gavel,
+  MapPin,
+  Package,
+  Share2,
+  Snowflake,
+  Wallet,
+} from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { LotPassport } from "../../components/LotPassport";
 import { Badge, Button, Card, EmptyState, Progress, ScreenHeader } from "../../components/ui";
@@ -37,9 +46,7 @@ export function FarmerLotDetails() {
       <ScreenHeader
         title={lot.id}
         subtitle={`${lot.crop} · ${lot.variety}`}
-        action={
-          <Badge tone={gradeTone[lot.grade]}>Grade {lot.grade}</Badge>
-        }
+        action={<Badge tone={gradeTone[lot.grade]}>Grade {lot.grade}</Badge>}
       />
 
       <div className="relative overflow-hidden rounded-card shadow-card">
@@ -57,7 +64,10 @@ export function FarmerLotDetails() {
             <MapPin className="h-3 w-3" /> {lot.village}, {lot.district}
           </p>
         </div>
-        <Badge tone={lot.verified ? "success" : "warning"} className="absolute left-3 top-3 bg-surface/95">
+        <Badge
+          tone={lot.verified ? "success" : "warning"}
+          className="absolute left-3 top-3 bg-surface/95"
+        >
           {lot.verified ? "Verified lot" : "Verification pending"}
         </Badge>
       </div>
@@ -171,7 +181,13 @@ export function FarmerLotDetails() {
         <div className="mt-3">
           <Progress
             value={
-              lot.status === "listed" ? 100 : lot.status === "in_storage" ? 65 : lot.status === "sold" ? 100 : 35
+              lot.status === "listed"
+                ? 100
+                : lot.status === "in_storage"
+                  ? 65
+                  : lot.status === "sold"
+                    ? 100
+                    : 35
             }
           />
           <p className="mt-2 text-[11.5px] font-medium text-muted">

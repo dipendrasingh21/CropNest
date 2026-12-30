@@ -64,8 +64,7 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
     } catch (caughtError) {
       const message =
         caughtError instanceof Error ? caughtError.message : "Login failed. Please try again.";
-      const code =
-        caughtError instanceof Error ? (caughtError as ApiClientError).code : undefined;
+      const code = caughtError instanceof Error ? (caughtError as ApiClientError).code : undefined;
       if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_INVALID") {
         setCaptchaRequired(true);
       }
@@ -109,9 +108,7 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
 
           <form className="form-stack login-form" onSubmit={handleSubmit} noValidate>
             <div className="form-field login-field">
-              <label htmlFor="identifier">
-                Email, phone, username, or login ID
-              </label>
+              <label htmlFor="identifier">Email, phone, username, or login ID</label>
               <div className="login-input-wrap">
                 <Mail size={19} aria-hidden="true" />
                 <input
@@ -146,7 +143,9 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
               <button
                 type="button"
                 className="login-text-button"
-                onClick={() => setHelpMessage("Contact your platform support team to reset your password.")}
+                onClick={() =>
+                  setHelpMessage("Contact your platform support team to reset your password.")
+                }
               >
                 Forgot Password?
               </button>
@@ -166,8 +165,16 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
               )
             ) : null}
 
-            {error ? <p className="form-error" role="alert">{error}</p> : null}
-            {helpMessage ? <p className="login-help-message" role="status">{helpMessage}</p> : null}
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            {helpMessage ? (
+              <p className="login-help-message" role="status">
+                {helpMessage}
+              </p>
+            ) : null}
 
             <button
               type="submit"
@@ -183,12 +190,16 @@ export function LoginPage({ onAuthChange }: LoginPageProps) {
             <button
               type="button"
               className="login-text-button"
-              onClick={() => setHelpMessage("Contact your platform support team to request an admin account.")}
+              onClick={() =>
+                setHelpMessage("Contact your platform support team to request an admin account.")
+              }
             >
               Contact Support
             </button>
           </p>
-          <div className="login-secure-note"><Sprout size={15} aria-hidden="true" /> Secure administrator access</div>
+          <div className="login-secure-note">
+            <Sprout size={15} aria-hidden="true" /> Secure administrator access
+          </div>
         </div>
       </section>
     </main>

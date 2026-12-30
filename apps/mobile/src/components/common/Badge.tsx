@@ -10,7 +10,11 @@ interface BadgeProps {
   size?: "small" | "medium";
 }
 
-export function Badge({ label, variant = "default", size = "small" }: BadgeProps): React.ReactElement {
+export function Badge({
+  label,
+  variant = "default",
+  size = "small",
+}: BadgeProps): React.ReactElement {
   const variantStyles = {
     success: styles.successBadge,
     warning: styles.warningBadge,

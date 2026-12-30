@@ -1,7 +1,15 @@
 import { CalendarDays, MapPin, Search, Snowflake, Star, Warehouse } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Badge, Button, Card, EmptyState, Progress, SelectInput, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Progress,
+  SelectInput,
+  TextInput,
+} from "../../components/ui";
 import { crops, pricingRows, TODAY } from "../../data/mock";
 import { formatDate, formatINR, formatQty } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -35,7 +43,8 @@ export function StorageDiscoveryScreen({ basePath }: { basePath: string }) {
     const needle = query.trim().toLowerCase();
     return facilities.filter((facility) => {
       const matchesCrop = cropFilter === "all" || (facility.crops as string[]).includes(cropFilter);
-      const haystack = `${facility.name} ${facility.district} ${facility.address} ${facility.crops.join(" ")}`.toLowerCase();
+      const haystack =
+        `${facility.name} ${facility.district} ${facility.address} ${facility.crops.join(" ")}`.toLowerCase();
       return matchesCrop && (!needle || haystack.includes(needle));
     });
   }, [facilities, query, cropFilter]);
@@ -47,7 +56,10 @@ export function StorageDiscoveryScreen({ basePath }: { basePath: string }) {
     >
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
           <TextInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -103,7 +115,8 @@ export function StorageDiscoveryScreen({ basePath }: { basePath: string }) {
                     <div className="min-w-0">
                       <h3 className="truncate text-[14px] font-bold">{facility.name}</h3>
                       <p className="flex items-center gap-1 text-[11.5px] text-muted">
-                        <MapPin className="h-3 w-3" /> {facility.district} · {facility.distanceKm} km
+                        <MapPin className="h-3 w-3" /> {facility.district} · {facility.distanceKm}{" "}
+                        km
                       </p>
                     </div>
                   </div>
@@ -114,12 +127,20 @@ export function StorageDiscoveryScreen({ basePath }: { basePath: string }) {
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Available</p>
-                    <p className="tnum mt-1 text-[14px] font-bold">{formatQty(facility.availableQuintal)}</p>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Available
+                    </p>
+                    <p className="tnum mt-1 text-[14px] font-bold">
+                      {formatQty(facility.availableQuintal)}
+                    </p>
                   </div>
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Rate</p>
-                    <p className="tnum mt-1 text-[14px] font-bold">{formatINR(facility.ratePerQuintalMonth)}/qtl</p>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Rate
+                    </p>
+                    <p className="tnum mt-1 text-[14px] font-bold">
+                      {formatINR(facility.ratePerQuintalMonth)}/qtl
+                    </p>
                   </div>
                 </div>
 
@@ -139,7 +160,10 @@ export function StorageDiscoveryScreen({ basePath }: { basePath: string }) {
                 </p>
 
                 <div className="mt-3 flex items-center justify-end gap-2 border-t border-line/60 pt-3">
-                  <Button size="sm" onClick={() => navigate(`${basePath}/storage/${facility.id}/book`)}>
+                  <Button
+                    size="sm"
+                    onClick={() => navigate(`${basePath}/storage/${facility.id}/book`)}
+                  >
                     Book storage
                   </Button>
                 </div>
@@ -162,7 +186,10 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
 
   if (!facility) {
     return (
-      <Page title="Facility not found" extraCrumbs={[{ label: "Storage", to: `${basePath}/storage` }]}>
+      <Page
+        title="Facility not found"
+        extraCrumbs={[{ label: "Storage", to: `${basePath}/storage` }]}
+      >
         <EmptyState
           icon={<Warehouse className="h-5 w-5" />}
           title="We couldn't find that facility"
@@ -200,7 +227,8 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
               <div>
                 <p className="text-[15px] font-bold">{facility.name}</p>
                 <p className="text-[12.5px] text-muted">
-                  {facility.tempRange} · {facility.chambers.length} chambers · {facility.rating.toFixed(1)} rating
+                  {facility.tempRange} · {facility.chambers.length} chambers ·{" "}
+                  {facility.rating.toFixed(1)} rating
                 </p>
               </div>
             </div>
@@ -213,8 +241,8 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
             <div className="flex items-center justify-between text-[12px]">
               <span className="text-muted">Occupancy</span>
               <span className="tnum font-semibold">
-                {formatQty(facility.totalQuintal - facility.availableQuintal)} of {formatQty(facility.totalQuintal)} ·{" "}
-                {usedPct}%
+                {formatQty(facility.totalQuintal - facility.availableQuintal)} of{" "}
+                {formatQty(facility.totalQuintal)} · {usedPct}%
               </span>
             </div>
             <div className="mt-2">
@@ -226,7 +254,9 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
             <h2 className="mb-2 text-[13px] font-bold">Chambers</h2>
             <div className="flex flex-col gap-2.5">
               {facility.chambers.map((chamber) => {
-                const chamberPct = Math.round((chamber.occupiedQuintal / chamber.capacityQuintal) * 100);
+                const chamberPct = Math.round(
+                  (chamber.occupiedQuintal / chamber.capacityQuintal) * 100,
+                );
                 return (
                   <div key={chamber.id} className="rounded-2xl border border-line/70 p-3.5">
                     <div className="flex items-center justify-between gap-2">
@@ -237,7 +267,8 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
                       <Progress value={chamberPct} tone={chamberPct > 85 ? "accent" : "brand"} />
                     </div>
                     <p className="tnum mt-1.5 text-[11.5px] text-muted">
-                      {formatQty(chamber.occupiedQuintal)} / {formatQty(chamber.capacityQuintal)} occupied
+                      {formatQty(chamber.occupiedQuintal)} / {formatQty(chamber.capacityQuintal)}{" "}
+                      occupied
                     </p>
                   </div>
                 );
@@ -255,8 +286,14 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
                 { label: "Address", value: facility.address },
                 { label: "District", value: facility.district },
                 { label: "Temperature range", value: facility.tempRange },
-                { label: "Base rate", value: `${formatINR(facility.ratePerQuintalMonth)} / qtl / month` },
-                { label: "Crops accepted", value: facility.crops.map((crop) => crops[crop].label).join(", ") },
+                {
+                  label: "Base rate",
+                  value: `${formatINR(facility.ratePerQuintalMonth)} / qtl / month`,
+                },
+                {
+                  label: "Crops accepted",
+                  value: facility.crops.map((crop) => crops[crop].label).join(", "),
+                },
               ]}
             />
           </Card>
@@ -277,7 +314,8 @@ export function FacilityDetailsScreen({ basePath }: { basePath: string }) {
               ))}
             </ul>
             <p className="mt-3 text-[11px] leading-relaxed text-muted">
-              Final rent is calculated from quantity and duration when you book. Payments are simulated.
+              Final rent is calculated from quantity and duration when you book. Payments are
+              simulated.
             </p>
           </Card>
         </div>
@@ -298,17 +336,37 @@ export function BookStorageScreen({ basePath }: { basePath: string }) {
     if (role === "fpo") {
       return fpoLots
         .filter((lot) => lot.status !== "sold")
-        .map((lot) => ({ value: lot.id, label: `${lot.id} · ${crops[lot.crop].label} ${lot.variety} · ${formatQty(lot.qtyQuintal)}` }));
+        .map((lot) => ({
+          value: lot.id,
+          label: `${lot.id} · ${crops[lot.crop].label} ${lot.variety} · ${formatQty(lot.qtyQuintal)}`,
+        }));
     }
     return lots
       .filter((lot) => lot.mine && lot.status !== "sold")
-      .map((lot) => ({ value: lot.id, label: `${lot.id} · ${crops[lot.crop].label} ${lot.variety} · ${formatQty(lot.qtyQuintal)}` }));
+      .map((lot) => ({
+        value: lot.id,
+        label: `${lot.id} · ${crops[lot.crop].label} ${lot.variety} · ${formatQty(lot.qtyQuintal)}`,
+      }));
   }, [lots, fpoLots, role]);
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "lotId", label: "Produce lot", type: "select", required: true, span: 2, options: lotOptions },
-      { name: "qtyQuintal", label: "Quantity to store (qtl)", type: "number", required: true, min: 1, placeholder: "e.g. 120" },
+      {
+        name: "lotId",
+        label: "Produce lot",
+        type: "select",
+        required: true,
+        span: 2,
+        options: lotOptions,
+      },
+      {
+        name: "qtyQuintal",
+        label: "Quantity to store (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        placeholder: "e.g. 120",
+      },
       { name: "fromDate", label: "Storage from", type: "date", required: true },
       { name: "toDate", label: "Storage until", type: "date", required: true },
     ],
@@ -323,7 +381,10 @@ export function BookStorageScreen({ basePath }: { basePath: string }) {
 
   if (!facility) {
     return (
-      <Page title="Facility not found" extraCrumbs={[{ label: "Storage", to: `${basePath}/storage` }]}>
+      <Page
+        title="Facility not found"
+        extraCrumbs={[{ label: "Storage", to: `${basePath}/storage` }]}
+      >
         <EmptyState
           icon={<Warehouse className="h-5 w-5" />}
           title="That storage facility is unavailable"
@@ -338,11 +399,21 @@ export function BookStorageScreen({ basePath }: { basePath: string }) {
     );
   }
 
-  const selectedLot = role === "fpo" ? fpoLots.find((lot) => lot.id === form.values.lotId) : lots.find((lot) => lot.id === form.values.lotId);
+  const selectedLot =
+    role === "fpo"
+      ? fpoLots.find((lot) => lot.id === form.values.lotId)
+      : lots.find((lot) => lot.id === form.values.lotId);
   const qty = Number(form.values.qtyQuintal);
-  const days = Math.max(0, Math.round((new Date(form.values.toDate).getTime() - new Date(form.values.fromDate).getTime()) / 86400000));
+  const days = Math.max(
+    0,
+    Math.round(
+      (new Date(form.values.toDate).getTime() - new Date(form.values.fromDate).getTime()) /
+        86400000,
+    ),
+  );
   const months = Math.max(1, Math.round(days / 30));
-  const estimate = Number.isFinite(qty) && qty > 0 ? Math.round(qty * facility.ratePerQuintalMonth * months) : 0;
+  const estimate =
+    Number.isFinite(qty) && qty > 0 ? Math.round(qty * facility.ratePerQuintalMonth * months) : 0;
 
   const submit = () => {
     setFormError("");
@@ -359,11 +430,16 @@ export function BookStorageScreen({ basePath }: { basePath: string }) {
       return;
     }
     if (form.values.toDate <= form.values.fromDate) {
-      form.setErrors((current) => ({ ...current, toDate: "Return date must be after the start date" }));
+      form.setErrors((current) => ({
+        ...current,
+        toDate: "Return date must be after the start date",
+      }));
       return;
     }
     if (Number(form.values.qtyQuintal) > facility.availableQuintal) {
-      setFormError(`Only ${formatQty(facility.availableQuintal)} is available at this facility right now.`);
+      setFormError(
+        `Only ${formatQty(facility.availableQuintal)} is available at this facility right now.`,
+      );
       return;
     }
 
@@ -402,9 +478,17 @@ export function BookStorageScreen({ basePath }: { basePath: string }) {
               submit();
             }}
           >
-            <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+            <FormFields
+              fields={fields}
+              values={form.values}
+              errors={form.errors}
+              onChange={form.setValue}
+            />
             {formError ? (
-              <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
+              <p
+                role="alert"
+                className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger"
+              >
                 {formError}
               </p>
             ) : null}
@@ -420,26 +504,45 @@ export function BookStorageScreen({ basePath }: { basePath: string }) {
             <InfoGrid
               columns={1}
               items={[
-                { label: "Lot", value: selectedLot ? `${selectedLot.id} · ${crops[selectedLot.crop].label}` : "Select a lot" },
-                { label: "Quantity", value: Number.isFinite(qty) && qty > 0 ? formatQty(qty) : "—" },
-                { label: "Duration", value: days > 0 ? `${days} days · ${months} month${months > 1 ? "s" : ""}` : "—" },
-                { label: "Rate", value: `${formatINR(facility.ratePerQuintalMonth)} / qtl / month` },
+                {
+                  label: "Lot",
+                  value: selectedLot
+                    ? `${selectedLot.id} · ${crops[selectedLot.crop].label}`
+                    : "Select a lot",
+                },
+                {
+                  label: "Quantity",
+                  value: Number.isFinite(qty) && qty > 0 ? formatQty(qty) : "—",
+                },
+                {
+                  label: "Duration",
+                  value: days > 0 ? `${days} days · ${months} month${months > 1 ? "s" : ""}` : "—",
+                },
+                {
+                  label: "Rate",
+                  value: `${formatINR(facility.ratePerQuintalMonth)} / qtl / month`,
+                },
                 { label: "Estimated rent", value: estimate > 0 ? formatINR(estimate) : "—" },
                 { label: "Available capacity", value: formatQty(facility.availableQuintal) },
               ]}
             />
             <p className="mt-3 text-[11px] leading-relaxed text-muted">
-              The facility owner approves your request. You&apos;ll see it in My Bookings with a pending status
-              until then. Rent is simulated.
+              The facility owner approves your request. You&apos;ll see it in My Bookings with a
+              pending status until then. Rent is simulated.
             </p>
           </Card>
           <Card className="p-5">
             <h2 className="text-[13px] font-bold">Chamber conditions</h2>
             <ul className="mt-3 flex flex-col gap-2">
               {facility.chambers.map((chamber) => (
-                <li key={chamber.id} className="flex items-center justify-between gap-2 text-[12.5px]">
+                <li
+                  key={chamber.id}
+                  className="flex items-center justify-between gap-2 text-[12.5px]"
+                >
                   <span className="text-muted">{chamber.name}</span>
-                  <span className="tnum font-semibold">{chamber.tempC}°C · {chamber.capacityQuintal - chamber.occupiedQuintal} qtl free</span>
+                  <span className="tnum font-semibold">
+                    {chamber.tempC}°C · {chamber.capacityQuintal - chamber.occupiedQuintal} qtl free
+                  </span>
                 </li>
               ))}
             </ul>
@@ -563,7 +666,10 @@ export function BookingDetailsScreen({ basePath }: { basePath: string }) {
 
   if (!booking) {
     return (
-      <Page title="Booking not found" extraCrumbs={[{ label: "Bookings", to: `${basePath}/bookings` }]}>
+      <Page
+        title="Booking not found"
+        extraCrumbs={[{ label: "Bookings", to: `${basePath}/bookings` }]}
+      >
         <EmptyState
           icon={<CalendarDays className="h-5 w-5" />}
           title="We couldn't find that booking"
@@ -581,20 +687,38 @@ export function BookingDetailsScreen({ basePath }: { basePath: string }) {
   const facility = facilities.find((item) => item.id === booking.facilityId);
   const isStorage = role === "storage";
   const steps = [
-    { label: "Booking requested", note: `By ${booking.requestedBy}`, time: formatDate(booking.createdAt), done: true },
+    {
+      label: "Booking requested",
+      note: `By ${booking.requestedBy}`,
+      time: formatDate(booking.createdAt),
+      done: true,
+    },
     {
       label: booking.status === "declined" ? "Request declined" : "Approved by facility",
-      note: booking.status === "pending" ? "Waiting for facility owner" : booking.status === "declined" ? "No space allocated" : "Space allocated",
+      note:
+        booking.status === "pending"
+          ? "Waiting for facility owner"
+          : booking.status === "declined"
+            ? "No space allocated"
+            : "Space allocated",
       done: booking.status === "active" || booking.status === "completed",
     },
     {
       label: "Produce in storage",
-      note: booking.status === "active" ? `${formatQty(booking.qtyQuintal)} stored` : booking.status === "completed" ? "Cleared" : "Not started",
+      note:
+        booking.status === "active"
+          ? `${formatQty(booking.qtyQuintal)} stored`
+          : booking.status === "completed"
+            ? "Cleared"
+            : "Not started",
       done: booking.status === "active" || booking.status === "completed",
     },
     {
       label: "Booking completed",
-      note: booking.status === "completed" ? "Produce checked out" : `Scheduled ${formatDate(booking.toDate)}`,
+      note:
+        booking.status === "completed"
+          ? "Produce checked out"
+          : `Scheduled ${formatDate(booking.toDate)}`,
       done: booking.status === "completed",
     },
   ];
@@ -616,14 +740,20 @@ export function BookingDetailsScreen({ basePath }: { basePath: string }) {
             items={[
               { label: "Facility", value: booking.facilityName },
               { label: "Booking ID", value: booking.id },
-              { label: "Produce", value: `${crops[booking.crop].label}${booking.lotId ? ` · ${booking.lotId}` : ""}` },
+              {
+                label: "Produce",
+                value: `${crops[booking.crop].label}${booking.lotId ? ` · ${booking.lotId}` : ""}`,
+              },
               { label: "Quantity", value: formatQty(booking.qtyQuintal) },
               { label: "Storage from", value: formatDate(booking.fromDate) },
               { label: "Storage until", value: formatDate(booking.toDate) },
               { label: "Estimated rent", value: formatINR(booking.amount) },
               { label: "Requested by", value: booking.requestedBy },
               { label: "Requested on", value: formatDate(booking.createdAt) },
-              { label: "Status", value: <Badge tone={bookingStatusTone[booking.status]}>{booking.status}</Badge> },
+              {
+                label: "Status",
+                value: <Badge tone={bookingStatusTone[booking.status]}>{booking.status}</Badge>,
+              },
             ]}
           />
 
@@ -707,4 +837,3 @@ export function BookingDetailsScreen({ basePath }: { basePath: string }) {
     </Page>
   );
 }
-

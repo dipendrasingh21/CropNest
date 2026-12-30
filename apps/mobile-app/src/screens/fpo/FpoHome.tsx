@@ -65,10 +65,29 @@ export function FpoHome() {
       </section>
 
       <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <StatTile label="Registered farmers" value={String(members.length)} hint="Mathura cluster" />
-        <StatTile label="Aggregated produce" value={formatQty(aggregated)} hint="Member contributions" tone="success" />
-        <StatTile label="Active lots" value={String(fpoLots.length)} hint="Consolidated & listed" tone="info" />
-        <StatTile label="Open bids" value={String(openBids.length)} hint="From verified buyers" tone="accent" />
+        <StatTile
+          label="Registered farmers"
+          value={String(members.length)}
+          hint="Mathura cluster"
+        />
+        <StatTile
+          label="Aggregated produce"
+          value={formatQty(aggregated)}
+          hint="Member contributions"
+          tone="success"
+        />
+        <StatTile
+          label="Active lots"
+          value={String(fpoLots.length)}
+          hint="Consolidated & listed"
+          tone="info"
+        />
+        <StatTile
+          label="Open bids"
+          value={String(openBids.length)}
+          hint="From verified buyers"
+          tone="accent"
+        />
       </section>
 
       <section>
@@ -139,7 +158,10 @@ export function FpoHome() {
         <SectionHeader
           title="Top contributors"
           action={
-            <Link to="/fpo/members" className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+            <Link
+              to="/fpo/members"
+              className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+            >
               All members
             </Link>
           }

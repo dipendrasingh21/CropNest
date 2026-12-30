@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readStoredSession, writeStoredSession, clearStoredSession, rotateStoredTokens } from "../utils/session";
+import {
+  readStoredSession,
+  writeStoredSession,
+  clearStoredSession,
+  rotateStoredTokens,
+} from "../utils/session";
 import type { PublicUserDto } from "@scs/shared-types";
 
 const adminUser: PublicUserDto = {
@@ -83,7 +88,7 @@ describe("session refresh utilities", () => {
   it("returns null for session missing required fields", () => {
     localStorage.setItem(
       "scs-admin-session",
-      JSON.stringify({ user: adminUser, accessToken: "access" })
+      JSON.stringify({ user: adminUser, accessToken: "access" }),
       // missing refreshToken
     );
     expect(readStoredSession()).toBeNull();

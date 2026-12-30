@@ -1,5 +1,13 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
@@ -19,7 +27,7 @@ export function OwnerChambersScreen(): React.ReactElement {
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const { facilityId } = route.params;
-  
+
   const { data: chambers, isLoading, error, refetch } = useOwnerFacilityChambersQuery(facilityId);
   const { data: facility } = useOwnerFacilityQuery(facilityId);
 
@@ -27,7 +35,7 @@ export function OwnerChambersScreen(): React.ReactElement {
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyTitle}>No Chambers Yet</Text>
       <Text style={styles.emptyText}>This facility doesn't have any chambers yet.</Text>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.emptyButton}
         onPress={() => navigation.navigate("CreateChamber", { facilityId })}
       >
@@ -67,26 +75,38 @@ export function OwnerChambersScreen(): React.ReactElement {
     <TouchableOpacity
       key={chamber.id}
       style={styles.chamberCard}
-      onPress={() => navigation.navigate("OwnerChamberDetails", { facilityId, chamberId: chamber.id })}
+      onPress={() =>
+        navigation.navigate("OwnerChamberDetails", { facilityId, chamberId: chamber.id })
+      }
     >
       <View style={styles.chamberHeader}>
         <Text style={styles.chamberName}>{chamber.name}</Text>
-        <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(chamber.status)}20` }]}>
-          <Text style={[styles.statusText, { color: getStatusColor(chamber.status) }]}>{chamber.status}</Text>
+        <View
+          style={[styles.statusBadge, { backgroundColor: `${getStatusColor(chamber.status)}20` }]}
+        >
+          <Text style={[styles.statusText, { color: getStatusColor(chamber.status) }]}>
+            {chamber.status}
+          </Text>
         </View>
       </View>
       <View style={styles.chamberStats}>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Capacity</Text>
-          <Text style={styles.statValue}>{(parseFloat(chamber.capacityKg) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.statValue}>
+            {(parseFloat(chamber.capacityKg) / 1000).toFixed(1)}t
+          </Text>
         </View>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Occupied</Text>
-          <Text style={styles.statValue}>{(parseFloat(chamber.occupiedKg) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.statValue}>
+            {(parseFloat(chamber.occupiedKg) / 1000).toFixed(1)}t
+          </Text>
         </View>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Available</Text>
-          <Text style={styles.statValue}>{((parseFloat(chamber.capacityKg) - parseFloat(chamber.occupiedKg)) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.statValue}>
+            {((parseFloat(chamber.capacityKg) - parseFloat(chamber.occupiedKg)) / 1000).toFixed(1)}t
+          </Text>
         </View>
       </View>
       {(chamber.temperatureMin || chamber.temperatureMax) && (
@@ -115,27 +135,23 @@ export function OwnerChambersScreen(): React.ReactElement {
   }
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={refetch} />
-      }
+      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
     >
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Chambers</Text>
           {facility && <Text style={styles.subtitle}>{facility.name}</Text>}
         </View>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.addButton}
           onPress={() => navigation.navigate("CreateChamber", { facilityId })}
         >
           <Text style={styles.addButtonText}>+ Add Chamber</Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.chambersList}>
-        {chambers.map(renderChamberCard)}
-      </View>
+      <View style={styles.chambersList}>{chambers.map(renderChamberCard)}</View>
     </ScrollView>
   );
 }

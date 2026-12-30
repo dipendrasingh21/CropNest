@@ -1,7 +1,16 @@
 import { CheckCircle2, Handshake, Send, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Badge, Button, Card, EmptyState, Field, Segmented, Sheet, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Segmented,
+  Sheet,
+  TextInput,
+} from "../../components/ui";
 import { crops } from "../../data/mock";
 import { formatINR, formatQty, gradeTone } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -45,10 +54,18 @@ function threadFor(bid: Bid, viewer: ViewerRole): BidMessage[] {
     });
   }
   if (bid.status === "accepted") {
-    messages.push({ from: viewerIsBuyer ? "them" : "me", text: "Offer accepted — order created.", time: "Accepted" });
+    messages.push({
+      from: viewerIsBuyer ? "them" : "me",
+      text: "Offer accepted — order created.",
+      time: "Accepted",
+    });
   }
   if (bid.status === "declined") {
-    messages.push({ from: viewerIsBuyer ? "them" : "me", text: "Offer declined.", time: "Declined" });
+    messages.push({
+      from: viewerIsBuyer ? "them" : "me",
+      text: "Offer declined.",
+      time: "Declined",
+    });
   }
   return messages;
 }
@@ -105,11 +122,25 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
   const accept = () => {
     if (viewer === "buyer") {
       acceptCounter(bid.id);
-      append([{ from: "me", text: `Accepted ${formatINR(effectivePrice)}/qtl`, price: effectivePrice, time: "Just now" }]);
+      append([
+        {
+          from: "me",
+          text: `Accepted ${formatINR(effectivePrice)}/qtl`,
+          price: effectivePrice,
+          time: "Just now",
+        },
+      ]);
       toast("Counter-offer accepted · order created");
     } else {
       acceptReceivedBid(bid.id);
-      append([{ from: "me", text: "Bid accepted · order created", price: bid.pricePerQuintal, time: "Just now" }]);
+      append([
+        {
+          from: "me",
+          text: "Bid accepted · order created",
+          price: bid.pricePerQuintal,
+          time: "Just now",
+        },
+      ]);
       toast("Bid accepted · order created");
     }
   };
@@ -126,7 +157,12 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
       setCounterError("Enter a valid price per quintal");
       return;
     }
-    patch("bids", bid.id, { pricePerQuintal: price, status: "pending", message: "Revised offer", time: "Just now" });
+    patch("bids", bid.id, {
+      pricePerQuintal: price,
+      status: "pending",
+      message: "Revised offer",
+      time: "Just now",
+    });
     append([{ from: "me", text: "Revised offer sent", price, time: "Just now" }]);
     toast(`Revised offer of ${formatINR(price)}/qtl sent`);
     setCounterOpen(false);
@@ -168,7 +204,8 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
                 <>
                   {bid.status === "countered" ? (
                     <Button onClick={accept}>
-                      <CheckCircle2 className="h-4 w-4" /> Accept counter at {formatINR(bid.counterPrice ?? bid.pricePerQuintal)}
+                      <CheckCircle2 className="h-4 w-4" /> Accept counter at{" "}
+                      {formatINR(bid.counterPrice ?? bid.pricePerQuintal)}
                     </Button>
                   ) : null}
                   <Button
@@ -185,7 +222,8 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
                 <>
                   {bid.status === "pending" ? (
                     <Button onClick={accept}>
-                      <CheckCircle2 className="h-4 w-4" /> Accept bid at {formatINR(bid.pricePerQuintal)}
+                      <CheckCircle2 className="h-4 w-4" /> Accept bid at{" "}
+                      {formatINR(bid.pricePerQuintal)}
                     </Button>
                   ) : null}
                   <Button
@@ -234,7 +272,10 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
                   items={[
                     { label: "Lot", value: lot.id },
                     { label: "Variety", value: lot.variety },
-                    { label: "Grade", value: <Badge tone={gradeTone[lot.grade]}>Grade {lot.grade}</Badge> },
+                    {
+                      label: "Grade",
+                      value: <Badge tone={gradeTone[lot.grade]}>Grade {lot.grade}</Badge>,
+                    },
                     { label: "Moisture", value: `${lot.moisturePct}%` },
                     { label: "Available", value: formatQty(lot.qtyQuintal) },
                     { label: "Asking price", value: `${formatINR(lot.pricePerQuintal)} / qtl` },
@@ -251,7 +292,8 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
               </>
             ) : (
               <p className="text-[12.5px] text-muted">
-                Lot {bid.lotId} is no longer in the marketplace, but the bid record is kept for your history.
+                Lot {bid.lotId} is no longer in the marketplace, but the bid record is kept for your
+                history.
               </p>
             )}
           </DetailSection>
@@ -264,7 +306,12 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
                 : "Closed bids stay visible for your records and invoices."}
             </p>
             {bid.status === "declined" && viewer === "buyer" ? (
-              <Button size="sm" variant="secondary" className="mt-3" onClick={() => navigate("/buyer/market")}>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="mt-3"
+                onClick={() => navigate("/buyer/market")}
+              >
                 Browse marketplace
               </Button>
             ) : null}
@@ -300,7 +347,8 @@ export function BidDetailsScreen({ viewer }: { viewer: ViewerRole }) {
             </span>
           </div>
           <Button full size="lg" onClick={viewer === "buyer" ? revise : sendCounter}>
-            <Send className="h-4 w-4" /> {viewer === "buyer" ? "Send revised offer" : "Send counter-offer"}
+            <Send className="h-4 w-4" />{" "}
+            {viewer === "buyer" ? "Send revised offer" : "Send counter-offer"}
           </Button>
         </div>
       </Sheet>
@@ -389,10 +437,14 @@ export function NegotiationListScreen({ role }: { role: "buyer" | "fpo" }) {
                   <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
                     {role === "buyer" ? "Your bid" : "Buyer bid"}
                   </p>
-                  <p className="tnum mt-0.5 text-[14px] font-bold">{formatINR(bid.pricePerQuintal)}/qtl</p>
+                  <p className="tnum mt-0.5 text-[14px] font-bold">
+                    {formatINR(bid.pricePerQuintal)}/qtl
+                  </p>
                 </div>
                 <div className="rounded-2xl bg-surface2/70 p-2.5">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Counter</p>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                    Counter
+                  </p>
                   <p className="tnum mt-0.5 text-[14px] font-bold">
                     {bid.counterPrice ? `${formatINR(bid.counterPrice)}/qtl` : "—"}
                   </p>
@@ -400,7 +452,9 @@ export function NegotiationListScreen({ role }: { role: "buyer" | "fpo" }) {
               </div>
 
               <p className="line-clamp-2 text-[12px] leading-relaxed text-muted">
-                {role === "buyer" ? `Lot ${bid.lotId} · ${bid.location}` : `${bid.buyerOrg} · ${bid.buyerName}`}
+                {role === "buyer"
+                  ? `Lot ${bid.lotId} · ${bid.location}`
+                  : `${bid.buyerOrg} · ${bid.buyerName}`}
                 {bid.message ? ` · "${bid.message}"` : ""}
               </p>
 
@@ -408,7 +462,11 @@ export function NegotiationListScreen({ role }: { role: "buyer" | "fpo" }) {
                 <span className="tnum text-[12px] font-semibold text-muted">
                   Value at bid: {formatINR(bid.pricePerQuintal * bid.qtyQuintal)}
                 </span>
-                <Button size="sm" variant="secondary" onClick={() => navigate(`/${role}/negotiations/${bid.id}`)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`/${role}/negotiations/${bid.id}`)}
+                >
                   <Handshake className="h-4 w-4" /> Open thread
                 </Button>
               </div>
@@ -432,7 +490,10 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
 
   if (!bid) {
     return (
-      <Page title="Negotiation not found" extraCrumbs={[{ label: "Negotiations", to: `/${role}/negotiations` }]}>
+      <Page
+        title="Negotiation not found"
+        extraCrumbs={[{ label: "Negotiations", to: `/${role}/negotiations` }]}
+      >
         <EmptyState
           icon={<Handshake className="h-5 w-5" />}
           title="We couldn't find that negotiation"
@@ -451,7 +512,8 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
   const lastCounter = bid.counterPrice;
   const active = bid.status === "pending" || bid.status === "countered";
   const effectivePrice = lastCounter ?? bid.pricePerQuintal;
-  const defaultPrice = role === "buyer" ? bid.pricePerQuintal : lastCounter ?? bid.pricePerQuintal;
+  const defaultPrice =
+    role === "buyer" ? bid.pricePerQuintal : (lastCounter ?? bid.pricePerQuintal);
 
   const append = (entry: BidMessage) => {
     patch("bids", bid.id, { thread: [...threadFor(bid, role), entry] });
@@ -469,13 +531,29 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
         status: "pending",
         message: message.trim() || "Revised offer",
         time: "Just now",
-        thread: [...threadFor(bid, role), { from: "me", text: message.trim() || "Revised offer sent", price: value, time: "Just now" }],
+        thread: [
+          ...threadFor(bid, role),
+          {
+            from: "me",
+            text: message.trim() || "Revised offer sent",
+            price: value,
+            time: "Just now",
+          },
+        ],
       });
       toast(`Revised offer of ${formatINR(value)}/qtl sent`);
     } else {
       updateBid(bid.id, "countered", value);
       patch("bids", bid.id, {
-        thread: [...threadFor(bid, role), { from: "me", text: message.trim() || "Counter-offer sent", price: value, time: "Just now" }],
+        thread: [
+          ...threadFor(bid, role),
+          {
+            from: "me",
+            text: message.trim() || "Counter-offer sent",
+            price: value,
+            time: "Just now",
+          },
+        ],
       });
       toast(`Counter-offer of ${formatINR(value)}/qtl sent`);
     }
@@ -486,11 +564,21 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
   const accept = () => {
     if (role === "buyer") {
       acceptCounter(bid.id);
-      append({ from: "me", text: `Accepted counter at ${formatINR(effectivePrice)}/qtl`, price: effectivePrice, time: "Just now" });
+      append({
+        from: "me",
+        text: `Accepted counter at ${formatINR(effectivePrice)}/qtl`,
+        price: effectivePrice,
+        time: "Just now",
+      });
       toast("Counter-offer accepted · order created");
     } else {
       acceptReceivedBid(bid.id);
-      append({ from: "me", text: `Bid accepted at ${formatINR(bid.pricePerQuintal)}/qtl`, price: bid.pricePerQuintal, time: "Just now" });
+      append({
+        from: "me",
+        text: `Bid accepted at ${formatINR(bid.pricePerQuintal)}/qtl`,
+        price: bid.pricePerQuintal,
+        time: "Just now",
+      });
       toast("Bid accepted · order created");
     }
   };
@@ -543,7 +631,9 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
                     {formatINR(entry.price)}/qtl · total {formatINR(entry.price * bid.qtyQuintal)}
                   </p>
                 ) : null}
-                <p className={`mt-1 text-[10.5px] ${entry.from === "me" ? "text-brandInk/70" : "text-muted"}`}>
+                <p
+                  className={`mt-1 text-[10.5px] ${entry.from === "me" ? "text-brandInk/70" : "text-muted"}`}
+                >
                   {entry.time}
                 </p>
               </div>
@@ -565,13 +655,16 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
                   <TextInput
                     value={message}
                     onChange={(event) => setMessage(event.target.value)}
-                    placeholder={role === "buyer" ? "Add a note for the seller" : "Add a note for the buyer"}
+                    placeholder={
+                      role === "buyer" ? "Add a note for the seller" : "Add a note for the buyer"
+                    }
                   />
                 </Field>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={sendCounter}>
-                  <Send className="h-4 w-4" /> {role === "buyer" ? "Send revised offer" : "Send counter-offer"}
+                  <Send className="h-4 w-4" />{" "}
+                  {role === "buyer" ? "Send revised offer" : "Send counter-offer"}
                 </Button>
                 {role === "buyer" && bid.status === "countered" ? (
                   <Button variant="secondary" onClick={accept}>
@@ -592,10 +685,16 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
             <div className="flex flex-col gap-3 border-t border-line/60 pt-3">
               <div
                 className={`flex items-center gap-2.5 rounded-2xl p-3 text-[12.5px] font-medium ${
-                  bid.status === "accepted" ? "bg-success/10 text-success" : "bg-surface2 text-muted"
+                  bid.status === "accepted"
+                    ? "bg-success/10 text-success"
+                    : "bg-surface2 text-muted"
                 }`}
               >
-                {bid.status === "accepted" ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                {bid.status === "accepted" ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <XCircle className="h-4 w-4" />
+                )}
                 {bid.status === "accepted"
                   ? "Deal closed. An order has been created for this negotiation."
                   : "This negotiation was declined and is closed."}
@@ -606,7 +705,11 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
                     View order
                   </Button>
                 ) : null}
-                <Button size="sm" variant="outline" onClick={() => navigate(`/${role}/negotiations`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate(`/${role}/negotiations`)}
+                >
                   Back to negotiations
                 </Button>
               </div>
@@ -621,7 +724,10 @@ export function NegotiationDetailScreen({ role }: { role: "buyer" | "fpo" }) {
                 { label: "Produce", value: crops[bid.crop].label },
                 { label: "Quantity", value: formatQty(bid.qtyQuintal) },
                 { label: "Original bid", value: `${formatINR(bid.pricePerQuintal)}/qtl` },
-                { label: "Latest counter", value: bid.counterPrice ? `${formatINR(bid.counterPrice)}/qtl` : "—" },
+                {
+                  label: "Latest counter",
+                  value: bid.counterPrice ? `${formatINR(bid.counterPrice)}/qtl` : "—",
+                },
                 { label: "Effective price", value: `${formatINR(effectivePrice)}/qtl` },
                 { label: "Deal value", value: formatINR(effectivePrice * bid.qtyQuintal) },
               ]}

@@ -20,9 +20,7 @@ export function StorageOwnerProfileScreen(): React.ReactElement {
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>
-            {user?.name?.charAt(0).toUpperCase() || "S"}
-          </Text>
+          <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase() || "S"}</Text>
         </View>
         <Text style={styles.userName}>{user?.name || "Storage Owner"}</Text>
         <Text style={styles.userRole}>{user?.role || "STORAGE_OWNER"}</Text>

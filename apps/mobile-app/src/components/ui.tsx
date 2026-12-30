@@ -67,7 +67,13 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: "surface" | "brand" | "plain";
 }
 
-export function IconButton({ label, tone = "surface", className, children, ...rest }: IconButtonProps) {
+export function IconButton({
+  label,
+  tone = "surface",
+  className,
+  children,
+  ...rest
+}: IconButtonProps) {
   return (
     <button
       type="button"
@@ -88,13 +94,7 @@ export function IconButton({ label, tone = "surface", className, children, ...re
 
 /* ----------------------------------- Card ---------------------------------- */
 
-export function Card({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div className={cn("rounded-card border border-line/70 bg-surface p-4 shadow-card", className)}>
       {children}
@@ -191,7 +191,9 @@ export function StatTile({
   return (
     <div className="rounded-card border border-line/70 bg-surface p-3.5 shadow-card">
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          {label}
+        </span>
         {icon ? (
           <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full", toneClass)}>
             {icon}
@@ -325,9 +327,16 @@ export function Sheet({
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold tracking-tight">{title}</h3>
-                {subtitle ? <p className="mt-1 text-[13px] leading-relaxed text-muted">{subtitle}</p> : null}
+                {subtitle ? (
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{subtitle}</p>
+                ) : null}
               </div>
-              <IconButton label="Close" tone="plain" onClick={onClose} className="-mr-1 -mt-1 h-9 w-9">
+              <IconButton
+                label="Close"
+                tone="plain"
+                onClick={onClose}
+                className="-mr-1 -mt-1 h-9 w-9"
+              >
                 <X className="h-5 w-5" strokeWidth={2.2} />
               </IconButton>
             </div>
@@ -363,7 +372,9 @@ export function Field({
         {hint ? <span className="font-medium text-muted">{hint}</span> : null}
       </span>
       {children}
-      {error ? <span className="mt-1 block text-[12px] font-medium text-danger">{error}</span> : null}
+      {error ? (
+        <span className="mt-1 block text-[12px] font-medium text-danger">{error}</span>
+      ) : null}
     </label>
   );
 }
@@ -372,7 +383,11 @@ export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputE
   return <input className={cn(inputClass, className)} {...rest} />;
 }
 
-export function SelectInput({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+export function SelectInput({
+  className,
+  children,
+  ...rest
+}: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select className={cn(inputClass, "appearance-none pr-9", className)} {...rest}>
       {children}
@@ -432,7 +447,9 @@ export function ScreenHeader({
       </IconButton>
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-lg font-bold tracking-tight">{title}</h1>
-        {subtitle ? <p className="truncate text-[12px] font-medium text-muted">{subtitle}</p> : null}
+        {subtitle ? (
+          <p className="truncate text-[12px] font-medium text-muted">{subtitle}</p>
+        ) : null}
       </div>
       {action}
     </div>

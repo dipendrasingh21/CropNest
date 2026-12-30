@@ -71,14 +71,18 @@ describe("buyer dispute escrow freeze window", () => {
       reason: "QUALITY_ISSUE",
       description: "Produce quality differs from the approved grade",
     } as any);
-    expect(prisma.escrowAccount.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { orderId: "order-1", status: { notIn: ["RELEASED", "FROZEN"] } },
-      data: expect.objectContaining({ status: "DISPUTED" }),
-    }));
-    expect(prisma.electronicPOD.update).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "pod-1" },
-      data: expect.objectContaining({ disputeRaised: true, status: "DISPUTED" }),
-    }));
+    expect(prisma.escrowAccount.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { orderId: "order-1", status: { notIn: ["RELEASED", "FROZEN"] } },
+        data: expect.objectContaining({ status: "DISPUTED" }),
+      }),
+    );
+    expect(prisma.electronicPOD.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "pod-1" },
+        data: expect.objectContaining({ disputeRaised: true, status: "DISPUTED" }),
+      }),
+    );
   });
 
   it("does not freeze escrow after the 24-hour buyer dispute window", async () => {

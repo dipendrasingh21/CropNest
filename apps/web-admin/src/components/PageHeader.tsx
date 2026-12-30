@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface PageHeaderBreadcrumb {
   label: React.ReactNode;
@@ -21,7 +21,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   icon,
   actions,
   breadcrumbs,
-  className = '',
+  className = "",
 }) => {
   return (
     <div className={`page-header ${className}`.trim()}>
@@ -33,7 +33,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
               <React.Fragment key={i}>
                 {i > 0 && <span aria-hidden="true">/</span>}
                 {crumb.to ? (
-                  <a href={crumb.to} onClick={crumb.onClick} style={{ color: isLast ? 'var(--accent)' : undefined, fontWeight: isLast ? 600 : undefined }}>
+                  <a
+                    href={crumb.to}
+                    onClick={crumb.onClick}
+                    style={{
+                      color: isLast ? "var(--accent)" : undefined,
+                      fontWeight: isLast ? 600 : undefined,
+                    }}
+                  >
                     {crumb.label}
                   </a>
                 ) : crumb.onClick ? (
@@ -41,19 +48,24 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                     type="button"
                     onClick={crumb.onClick}
                     style={{
-                      background: 'none',
-                      border: 'none',
+                      background: "none",
+                      border: "none",
                       padding: 0,
-                      cursor: 'pointer',
-                      color: isLast ? 'var(--accent)' : 'inherit',
+                      cursor: "pointer",
+                      color: isLast ? "var(--accent)" : "inherit",
                       fontWeight: isLast ? 600 : undefined,
-                      font: 'inherit',
+                      font: "inherit",
                     }}
                   >
                     {crumb.label}
                   </button>
                 ) : (
-                  <span style={{ color: isLast ? 'var(--accent)' : undefined, fontWeight: isLast ? 600 : undefined }}>
+                  <span
+                    style={{
+                      color: isLast ? "var(--accent)" : undefined,
+                      fontWeight: isLast ? 600 : undefined,
+                    }}
+                  >
                     {crumb.label}
                   </span>
                 )}

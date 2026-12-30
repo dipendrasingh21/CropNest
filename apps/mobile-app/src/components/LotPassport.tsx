@@ -16,7 +16,9 @@ export function LotPassport({ lot, onCopy }: { lot: ProduceLot; onCopy: () => vo
     <Card className="mt-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Lot passport</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Lot passport
+          </p>
           <h3 className="mt-0.5 text-[15px] font-bold">Traceable produce credential</h3>
         </div>
         <Badge tone={lot.verified ? "success" : "warning"}>
@@ -29,7 +31,9 @@ export function LotPassport({ lot, onCopy }: { lot: ProduceLot; onCopy: () => vo
           <QrCode className="h-9 w-9" strokeWidth={1.8} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Passport ID</p>
+          <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+            Passport ID
+          </p>
           <p className="tnum mt-0.5 truncate text-[13px] font-bold">{passportCode(lot.id)}</p>
           <p className="mt-1 text-[11px] text-muted">Scan-ready · simulated credential</p>
         </div>

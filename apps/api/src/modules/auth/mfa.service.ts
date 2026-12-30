@@ -1,4 +1,11 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 import { AppError } from "../../common/errors";
 import { env } from "../../config/env";
 import { prisma } from "../../lib/prisma";
@@ -61,7 +68,9 @@ function encryptSecret(secret: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(secret, "utf8"), cipher.final()]);
-  return [iv.toString("hex"), cipher.getAuthTag().toString("hex"), ciphertext.toString("hex")].join(".");
+  return [iv.toString("hex"), cipher.getAuthTag().toString("hex"), ciphertext.toString("hex")].join(
+    ".",
+  );
 }
 
 function decryptSecret(encrypted: string): string {
@@ -116,7 +125,10 @@ export const mfaService = {
   async beginSetup(userId: string, email?: string | null) {
     const existing = await prisma.userMFA.findUnique({ where: { userId } });
     if (existing?.isEnabled) {
-      throw new AppError("MFA is already enabled", { code: "MFA_ALREADY_ENABLED", statusCode: 409 });
+      throw new AppError("MFA is already enabled", {
+        code: "MFA_ALREADY_ENABLED",
+        statusCode: 409,
+      });
     }
     const secret = base32Encode(randomBytes(20));
     await prisma.userMFA.upsert({

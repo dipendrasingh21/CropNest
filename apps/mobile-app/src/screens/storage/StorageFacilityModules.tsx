@@ -2,7 +2,17 @@ import { BarChart3, LayoutGrid, Snowflake, Warehouse, Wrench } from "lucide-reac
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { GradeDonut, TrendBars } from "../../components/charts";
-import { Badge, Button, Card, EmptyState, Field, Progress, Sheet, StatTile, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Progress,
+  Sheet,
+  StatTile,
+  TextInput,
+} from "../../components/ui";
 import { cropKeys, crops } from "../../data/mock";
 import { downloadCsv } from "../../lib/csv";
 import { formatINR, formatQty } from "../../lib/format";
@@ -41,16 +51,57 @@ function tempFromRange(range: string): number {
 
 function facilityFields(includeChambers: boolean): FormField[] {
   const fields: FormField[] = [
-    { name: "name", label: "Facility name", required: true, span: 2, placeholder: "e.g. Mathura Cold Chain Hub" },
+    {
+      name: "name",
+      label: "Facility name",
+      required: true,
+      span: 2,
+      placeholder: "e.g. Mathura Cold Chain Hub",
+    },
     { name: "address", label: "Address", required: true, span: 2, placeholder: "Street, landmark" },
     { name: "district", label: "District", required: true, placeholder: "e.g. Mathura, UP" },
-    { name: "tempRange", label: "Temperature range", type: "select", required: true, options: tempRanges.map((item) => ({ value: item, label: item })) },
-    { name: "totalQuintal", label: "Total capacity (qtl)", type: "number", required: true, min: 1, placeholder: "e.g. 3000" },
-    { name: "ratePerQuintalMonth", label: "Rate (₹ / qtl / month)", type: "number", required: true, min: 1, placeholder: "e.g. 45" },
-    { name: "primaryCrop", label: "Primary crop stored", type: "select", required: true, options: cropOptions },
+    {
+      name: "tempRange",
+      label: "Temperature range",
+      type: "select",
+      required: true,
+      options: tempRanges.map((item) => ({ value: item, label: item })),
+    },
+    {
+      name: "totalQuintal",
+      label: "Total capacity (qtl)",
+      type: "number",
+      required: true,
+      min: 1,
+      placeholder: "e.g. 3000",
+    },
+    {
+      name: "ratePerQuintalMonth",
+      label: "Rate (₹ / qtl / month)",
+      type: "number",
+      required: true,
+      min: 1,
+      placeholder: "e.g. 45",
+    },
+    {
+      name: "primaryCrop",
+      label: "Primary crop stored",
+      type: "select",
+      required: true,
+      options: cropOptions,
+    },
   ];
   if (includeChambers) {
-    fields.push({ name: "chambers", label: "Number of chambers", type: "number", required: true, min: 1, max: 8, span: 2, placeholder: "e.g. 2" });
+    fields.push({
+      name: "chambers",
+      label: "Number of chambers",
+      type: "number",
+      required: true,
+      min: 1,
+      max: 8,
+      span: 2,
+      placeholder: "e.g. 2",
+    });
   }
   return fields;
 }
@@ -80,7 +131,10 @@ export function AddFacilityScreen() {
     const perChamber = Math.max(1, Math.round(total / chamberCount));
     const tempC = tempFromRange(form.values.tempRange);
     const isCold = form.values.tempRange.includes("2");
-    const id = makeId("F", facilities.map((item) => item.id));
+    const id = makeId(
+      "F",
+      facilities.map((item) => item.id),
+    );
     const facility: StorageFacility = {
       id,
       name: form.values.name.trim(),
@@ -99,7 +153,8 @@ export function AddFacilityScreen() {
         name: `Chamber ${index + 1} · ${isCold ? "Cold" : "Ambient"}`,
         tempC,
         occupiedQuintal: 0,
-        capacityQuintal: index === chamberCount - 1 ? total - perChamber * (chamberCount - 1) : perChamber,
+        capacityQuintal:
+          index === chamberCount - 1 ? total - perChamber * (chamberCount - 1) : perChamber,
       })),
     };
     create("facilities", facility);
@@ -121,12 +176,22 @@ export function AddFacilityScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               Add facility
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate("/storage/facilities")}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/storage/facilities")}
+            >
               Cancel
             </Button>
           </div>
@@ -157,7 +222,10 @@ export function EditFacilityScreen() {
 
   if (!facility) {
     return (
-      <Page title="Facility not found" extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }]}>
+      <Page
+        title="Facility not found"
+        extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }]}
+      >
         <EmptyState
           icon={<Warehouse className="h-5 w-5" />}
           title="We couldn't find that facility"
@@ -208,12 +276,22 @@ export function EditFacilityScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               Save facility changes
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate(`/storage/facilities/${facility.id}`)}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate(`/storage/facilities/${facility.id}`)}
+            >
               Cancel
             </Button>
           </div>
@@ -233,7 +311,10 @@ export function StorageFacilityDetails() {
 
   if (!facility) {
     return (
-      <Page title="Facility not found" extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }]}>
+      <Page
+        title="Facility not found"
+        extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }]}
+      >
         <EmptyState
           icon={<Warehouse className="h-5 w-5" />}
           title="We couldn't find that facility"
@@ -249,7 +330,9 @@ export function StorageFacilityDetails() {
   }
 
   const usedPct = occupancyPct(facility.totalQuintal, facility.availableQuintal);
-  const facilityInventory = inventory.filter((item) => item.facilityId === facility.id && item.status === "stored");
+  const facilityInventory = inventory.filter(
+    (item) => item.facilityId === facility.id && item.status === "stored",
+  );
   const slots = warehouseSlots.filter((slot) => slot.facilityId === facility.id);
   const occupiedQtl = facility.totalQuintal - facility.availableQuintal;
 
@@ -260,7 +343,11 @@ export function StorageFacilityDetails() {
       extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }, { label: facility.name }]}
       action={
         <>
-          <Button size="sm" variant="outline" onClick={() => navigate(`/storage/facilities/${facility.id}/layout`)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate(`/storage/facilities/${facility.id}/layout`)}
+          >
             <LayoutGrid className="h-4 w-4" /> Warehouse layout
           </Button>
           <Button size="sm" onClick={() => navigate(`/storage/facilities/${facility.id}/edit`)}>
@@ -270,10 +357,30 @@ export function StorageFacilityDetails() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total capacity" value={formatQty(facility.totalQuintal)} hint={`${facility.chambers.length} chambers`} icon={<Warehouse className="h-4 w-4" />} />
-        <StatTile label="Occupied" value={formatQty(occupiedQtl)} hint={`${usedPct}% utilization`} tone="accent" />
-        <StatTile label="Available" value={formatQty(facility.availableQuintal)} hint="Free capacity" tone="success" />
-        <StatTile label="Rate" value={`${formatINR(facility.ratePerQuintalMonth)}/qtl`} hint="Per month" tone="info" />
+        <StatTile
+          label="Total capacity"
+          value={formatQty(facility.totalQuintal)}
+          hint={`${facility.chambers.length} chambers`}
+          icon={<Warehouse className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Occupied"
+          value={formatQty(occupiedQtl)}
+          hint={`${usedPct}% utilization`}
+          tone="accent"
+        />
+        <StatTile
+          label="Available"
+          value={formatQty(facility.availableQuintal)}
+          hint="Free capacity"
+          tone="success"
+        />
+        <StatTile
+          label="Rate"
+          value={`${formatINR(facility.ratePerQuintalMonth)}/qtl`}
+          hint="Per month"
+          tone="info"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
@@ -288,7 +395,9 @@ export function StorageFacilityDetails() {
                       <p className="text-[13px] font-semibold">{chamber.name}</p>
                       <div className="flex gap-2">
                         <Badge tone="neutral">{chamber.tempC}°C</Badge>
-                        <Badge tone={pct >= 90 ? "danger" : pct >= 60 ? "accent" : "success"}>{pct}% full</Badge>
+                        <Badge tone={pct >= 90 ? "danger" : pct >= 60 ? "accent" : "success"}>
+                          {pct}% full
+                        </Badge>
                       </div>
                     </div>
                     <div className="mt-2">
@@ -318,7 +427,8 @@ export function StorageFacilityDetails() {
           >
             {facilityInventory.length === 0 ? (
               <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
-                No produce currently stored at this facility. Approve bookings or check in produce to fill it.
+                No produce currently stored at this facility. Approve bookings or check in produce
+                to fill it.
               </p>
             ) : (
               <div className="flex flex-col gap-2">
@@ -335,7 +445,11 @@ export function StorageFacilityDetails() {
                         {item.id} · {item.owner} · {item.chamber}
                       </p>
                     </div>
-                    <Button size="sm" variant="outline" onClick={() => navigate(`/storage/inventory/${item.id}`)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigate(`/storage/inventory/${item.id}`)}
+                    >
                       Details
                     </Button>
                   </div>
@@ -352,7 +466,10 @@ export function StorageFacilityDetails() {
               items={[
                 { label: "Address", value: `${facility.address}, ${facility.district}` },
                 { label: "Temperature range", value: facility.tempRange },
-                { label: "Crops accepted", value: facility.crops.map((crop) => crops[crop].label).join(", ") },
+                {
+                  label: "Crops accepted",
+                  value: facility.crops.map((crop) => crops[crop].label).join(", "),
+                },
                 { label: "Rating", value: `${facility.rating.toFixed(1)} / 5` },
                 { label: "Facility ID", value: facility.id },
                 { label: "Slots configured", value: String(slots.length) },
@@ -385,7 +502,10 @@ export function WarehouseLayoutScreen() {
 
   if (!facility) {
     return (
-      <Page title="Facility not found" extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }]}>
+      <Page
+        title="Facility not found"
+        extraCrumbs={[{ label: "Facilities", to: "/storage/facilities" }]}
+      >
         <EmptyState
           icon={<Warehouse className="h-5 w-5" />}
           title="We couldn't find that facility"
@@ -402,7 +522,8 @@ export function WarehouseLayoutScreen() {
 
   const slots = warehouseSlots.filter((slot) => slot.facilityId === facility.id);
   const chamberNames = facility.chambers.map((item) => item.name);
-  const activeChamber = chamber && chamberNames.includes(chamber) ? chamber : chamberNames[0] ?? "";
+  const activeChamber =
+    chamber && chamberNames.includes(chamber) ? chamber : (chamberNames[0] ?? "");
   const chamberSlots = slots.filter((slot) => slot.chamber === activeChamber);
   const selectedSlot = slots.find((slot) => slot.id === selectedSlotId) ?? null;
 
@@ -421,7 +542,8 @@ export function WarehouseLayoutScreen() {
           status: "available",
           tempC: item.tempC,
         };
-        if (!warehouseSlots.some((existing) => existing.id === slotId)) create("warehouseSlots", slot);
+        if (!warehouseSlots.some((existing) => existing.id === slotId))
+          create("warehouseSlots", slot);
       }
     });
     toast("Slot layout generated for all chambers");
@@ -437,7 +559,11 @@ export function WarehouseLayoutScreen() {
         { label: "Layout" },
       ]}
       action={
-        <Button size="sm" variant="outline" onClick={() => navigate(`/storage/facilities/${facility.id}`)}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => navigate(`/storage/facilities/${facility.id}`)}
+        >
           Facility details
         </Button>
       }
@@ -457,7 +583,8 @@ export function WarehouseLayoutScreen() {
             >
               <p className="text-[12.5px] font-bold">{item.name}</p>
               <p className="tnum text-[11px] text-muted">
-                {formatQty(item.occupiedQuintal)} / {formatQty(item.capacityQuintal)} · {item.tempC}°C
+                {formatQty(item.occupiedQuintal)} / {formatQty(item.capacityQuintal)} · {item.tempC}
+                °C
               </p>
             </button>
           );
@@ -501,7 +628,10 @@ export function WarehouseLayoutScreen() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {chamberSlots.map((slot) => {
-            const pct = slot.capacityQuintal > 0 ? Math.round((slot.occupiedQuintal / slot.capacityQuintal) * 100) : 0;
+            const pct =
+              slot.capacityQuintal > 0
+                ? Math.round((slot.occupiedQuintal / slot.capacityQuintal) * 100)
+                : 0;
             return (
               <button
                 key={slot.id}
@@ -516,13 +646,17 @@ export function WarehouseLayoutScreen() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="tnum text-[15px] font-extrabold tracking-tight">{slot.code}</span>
+                  <span className="tnum text-[15px] font-extrabold tracking-tight">
+                    {slot.code}
+                  </span>
                   <Badge tone={slotTone[slot.status]}>{slotLabel[slot.status]}</Badge>
                 </div>
                 <div className="flex items-end justify-between gap-2">
                   <div>
                     <p className="text-[11px] text-muted">Capacity</p>
-                    <p className="tnum text-[12.5px] font-bold">{formatQty(slot.capacityQuintal)}</p>
+                    <p className="tnum text-[12.5px] font-bold">
+                      {formatQty(slot.capacityQuintal)}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className="text-[11px] text-muted">Filled</p>
@@ -531,8 +665,10 @@ export function WarehouseLayoutScreen() {
                 </div>
                 <Progress value={pct} tone={slot.status === "maintenance" ? "accent" : "brand"} />
                 <p className="truncate text-[11px] text-muted">
-                  {slot.status === "occupied" && slot.crop ? crops[slot.crop].label : slotLabel[slot.status]} ·{" "}
-                  {slot.tempC}°C
+                  {slot.status === "occupied" && slot.crop
+                    ? crops[slot.crop].label
+                    : slotLabel[slot.status]}{" "}
+                  · {slot.tempC}°C
                 </p>
               </button>
             );
@@ -550,10 +686,20 @@ export function WarehouseLayoutScreen() {
           <div className="flex flex-col gap-4">
             <InfoGrid
               items={[
-                { label: "Status", value: <Badge tone={slotTone[selectedSlot.status]}>{slotLabel[selectedSlot.status]}</Badge> },
+                {
+                  label: "Status",
+                  value: (
+                    <Badge tone={slotTone[selectedSlot.status]}>
+                      {slotLabel[selectedSlot.status]}
+                    </Badge>
+                  ),
+                },
                 { label: "Capacity", value: formatQty(selectedSlot.capacityQuintal) },
                 { label: "Occupied", value: formatQty(selectedSlot.occupiedQuintal) },
-                { label: "Produce", value: selectedSlot.crop ? crops[selectedSlot.crop].label : "—" },
+                {
+                  label: "Produce",
+                  value: selectedSlot.crop ? crops[selectedSlot.crop].label : "—",
+                },
                 { label: "Temperature", value: `${selectedSlot.tempC}°C` },
                 { label: "Slot ID", value: selectedSlot.id },
               ]}
@@ -564,7 +710,11 @@ export function WarehouseLayoutScreen() {
                 variant={selectedSlot.status === "available" ? "primary" : "outline"}
                 disabled={selectedSlot.status === "available"}
                 onClick={() => {
-                  update("warehouseSlots", selectedSlot.id, { status: "available", occupiedQuintal: 0, crop: undefined });
+                  update("warehouseSlots", selectedSlot.id, {
+                    status: "available",
+                    occupiedQuintal: 0,
+                    crop: undefined,
+                  });
                   toast(`Slot ${selectedSlot.code} marked as available`, "info");
                 }}
               >
@@ -575,17 +725,17 @@ export function WarehouseLayoutScreen() {
                 variant={selectedSlot.status === "maintenance" ? "primary" : "outline"}
                 disabled={selectedSlot.status === "maintenance"}
                 onClick={() => {
-                  update("warehouseSlots", selectedSlot.id, { status: "maintenance", occupiedQuintal: 0, crop: undefined });
+                  update("warehouseSlots", selectedSlot.id, {
+                    status: "maintenance",
+                    occupiedQuintal: 0,
+                    crop: undefined,
+                  });
                   toast(`Slot ${selectedSlot.code} sent to maintenance`, "info");
                 }}
               >
                 <Wrench className="h-3.5 w-3.5" /> Mark maintenance
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => navigate("/storage/check-in")}
-              >
+              <Button size="sm" variant="outline" onClick={() => navigate("/storage/check-in")}>
                 Check in produce
               </Button>
             </div>
@@ -609,7 +759,9 @@ export function CapacityManagementScreen() {
   const editing = facilities.find((item) => item.id === editingId) ?? null;
   const totalCapacity = facilities.reduce((sum, item) => sum + item.totalQuintal, 0);
   const totalAvailable = facilities.reduce((sum, item) => sum + item.availableQuintal, 0);
-  const stored = inventory.filter((item) => item.status === "stored").reduce((sum, item) => sum + item.qtyQuintal, 0);
+  const stored = inventory
+    .filter((item) => item.status === "stored")
+    .reduce((sum, item) => sum + item.qtyQuintal, 0);
 
   const openEdit = (facility: StorageFacility) => {
     setEditingId(facility.id);
@@ -655,10 +807,30 @@ export function CapacityManagementScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total capacity" value={formatQty(totalCapacity)} hint={`${facilities.length} facilities`} icon={<Warehouse className="h-4 w-4" />} />
-        <StatTile label="Occupied" value={formatQty(totalCapacity - totalAvailable)} hint={`${occupancyPct(totalCapacity, totalAvailable)}% utilized`} tone="accent" />
-        <StatTile label="Available" value={formatQty(totalAvailable)} hint="Ready to book" tone="success" />
-        <StatTile label="Inventory booked" value={formatQty(stored)} hint="Currently in chambers" tone="info" />
+        <StatTile
+          label="Total capacity"
+          value={formatQty(totalCapacity)}
+          hint={`${facilities.length} facilities`}
+          icon={<Warehouse className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Occupied"
+          value={formatQty(totalCapacity - totalAvailable)}
+          hint={`${occupancyPct(totalCapacity, totalAvailable)}% utilized`}
+          tone="accent"
+        />
+        <StatTile
+          label="Available"
+          value={formatQty(totalAvailable)}
+          hint="Ready to book"
+          tone="success"
+        />
+        <StatTile
+          label="Inventory booked"
+          value={formatQty(stored)}
+          hint="Currently in chambers"
+          tone="info"
+        />
       </div>
 
       <div className="flex flex-col gap-3">
@@ -674,18 +846,25 @@ export function CapacityManagementScreen() {
                   <div className="min-w-0">
                     <p className="truncate text-[14px] font-bold">{facility.name}</p>
                     <p className="text-[11.5px] text-muted">
-                      {facility.district} · {facility.chambers.length} chambers · {facility.tempRange}
+                      {facility.district} · {facility.chambers.length} chambers ·{" "}
+                      {facility.tempRange}
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={facility.availableQuintal === 0 ? "danger" : "success"}>
-                    {facility.availableQuintal === 0 ? "Full" : `${formatQty(facility.availableQuintal)} free`}
+                    {facility.availableQuintal === 0
+                      ? "Full"
+                      : `${formatQty(facility.availableQuintal)} free`}
                   </Badge>
                   <Button size="sm" variant="outline" onClick={() => openEdit(facility)}>
                     Update capacity
                   </Button>
-                  <Button size="sm" variant="secondary" onClick={() => navigate(`/storage/facilities/${facility.id}`)}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => navigate(`/storage/facilities/${facility.id}`)}
+                  >
                     View
                   </Button>
                 </div>
@@ -693,7 +872,8 @@ export function CapacityManagementScreen() {
               <div className="mt-3">
                 <div className="mb-1.5 flex items-center justify-between text-[11.5px] text-muted">
                   <span>
-                    {formatQty(facility.totalQuintal - facility.availableQuintal)} of {formatQty(facility.totalQuintal)} occupied
+                    {formatQty(facility.totalQuintal - facility.availableQuintal)} of{" "}
+                    {formatQty(facility.totalQuintal)} occupied
                   </span>
                   <span className="tnum font-semibold text-ink">{pct}%</span>
                 </div>
@@ -701,12 +881,15 @@ export function CapacityManagementScreen() {
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {facility.chambers.map((chamber) => {
-                  const chamberPct = Math.round((chamber.occupiedQuintal / chamber.capacityQuintal) * 100);
+                  const chamberPct = Math.round(
+                    (chamber.occupiedQuintal / chamber.capacityQuintal) * 100,
+                  );
                   return (
                     <div key={chamber.id} className="rounded-2xl bg-surface2/70 p-2.5">
                       <p className="truncate text-[11.5px] font-semibold">{chamber.name}</p>
                       <p className="tnum text-[11px] text-muted">
-                        {formatQty(chamber.occupiedQuintal)} / {formatQty(chamber.capacityQuintal)} · {chamberPct}%
+                        {formatQty(chamber.occupiedQuintal)} / {formatQty(chamber.capacityQuintal)}{" "}
+                        · {chamberPct}%
                       </p>
                     </div>
                   );
@@ -726,13 +909,24 @@ export function CapacityManagementScreen() {
         {editing ? (
           <div className="flex flex-col gap-3.5">
             <Field label="Total capacity (qtl)">
-              <TextInput inputMode="numeric" value={total} onChange={(event) => setTotal(event.target.value)} />
+              <TextInput
+                inputMode="numeric"
+                value={total}
+                onChange={(event) => setTotal(event.target.value)}
+              />
             </Field>
             <Field label="Rate (₹ / qtl / month)">
-              <TextInput inputMode="numeric" value={rate} onChange={(event) => setRate(event.target.value)} />
+              <TextInput
+                inputMode="numeric"
+                value={rate}
+                onChange={(event) => setRate(event.target.value)}
+              />
             </Field>
             {error ? (
-              <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
+              <p
+                role="alert"
+                className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger"
+              >
                 {error}
               </p>
             ) : null}
@@ -760,10 +954,15 @@ export function AvailableCapacityScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = warehouseSlots.find((slot) => slot.id === selectedId) ?? null;
 
-  const facilityName = (facilityId: string) => facilities.find((item) => item.id === facilityId)?.name ?? facilityId;
+  const facilityName = (facilityId: string) =>
+    facilities.find((item) => item.id === facilityId)?.name ?? facilityId;
   const totalFreeByFacility = facilities.reduce((sum, item) => sum + item.availableQuintal, 0);
-  const freeSlotCapacity = warehouseSlots.filter((slot) => slot.status === "available").reduce((sum, slot) => sum + slot.capacityQuintal, 0);
-  const inStorage = inventory.filter((item) => item.status === "stored").reduce((sum, item) => sum + item.qtyQuintal, 0);
+  const freeSlotCapacity = warehouseSlots
+    .filter((slot) => slot.status === "available")
+    .reduce((sum, slot) => sum + slot.capacityQuintal, 0);
+  const inStorage = inventory
+    .filter((item) => item.status === "stored")
+    .reduce((sum, item) => sum + item.qtyQuintal, 0);
 
   return (
     <Page
@@ -776,10 +975,29 @@ export function AvailableCapacityScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Free capacity" value={formatQty(totalFreeByFacility)} hint="All facilities" tone="success" />
-        <StatTile label="Available slots" value={String(warehouseSlots.filter((slot) => slot.status === "available").length)} hint={`${formatQty(freeSlotCapacity)} slot capacity`} tone="info" />
-        <StatTile label="Produce stored" value={formatQty(inStorage)} hint="Current inventory" tone="accent" />
-        <StatTile label="Chambers" value={String(facilities.reduce((sum, item) => sum + item.chambers.length, 0))} hint="Across facilities" />
+        <StatTile
+          label="Free capacity"
+          value={formatQty(totalFreeByFacility)}
+          hint="All facilities"
+          tone="success"
+        />
+        <StatTile
+          label="Available slots"
+          value={String(warehouseSlots.filter((slot) => slot.status === "available").length)}
+          hint={`${formatQty(freeSlotCapacity)} slot capacity`}
+          tone="info"
+        />
+        <StatTile
+          label="Produce stored"
+          value={formatQty(inStorage)}
+          hint="Current inventory"
+          tone="accent"
+        />
+        <StatTile
+          label="Chambers"
+          value={String(facilities.reduce((sum, item) => sum + item.chambers.length, 0))}
+          hint="Across facilities"
+        />
       </div>
 
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -787,7 +1005,9 @@ export function AvailableCapacityScreen() {
           type="button"
           onClick={() => setFacilityFilter("all")}
           className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${
-            facilityFilter === "all" ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted"
+            facilityFilter === "all"
+              ? "border-brand bg-brand text-brandInk"
+              : "border-line bg-surface text-muted"
           }`}
         >
           All facilities
@@ -798,7 +1018,9 @@ export function AvailableCapacityScreen() {
             type="button"
             onClick={() => setFacilityFilter(facility.id)}
             className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${
-              facilityFilter === facility.id ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted"
+              facilityFilter === facility.id
+                ? "border-brand bg-brand text-brandInk"
+                : "border-line bg-surface text-muted"
             }`}
           >
             {facility.name}
@@ -832,11 +1054,17 @@ export function AvailableCapacityScreen() {
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-surface2/70 p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Capacity</p>
-                  <p className="tnum mt-0.5 text-[13px] font-bold">{formatQty(slot.capacityQuintal)}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Capacity
+                  </p>
+                  <p className="tnum mt-0.5 text-[13px] font-bold">
+                    {formatQty(slot.capacityQuintal)}
+                  </p>
                 </div>
                 <div className="rounded-2xl bg-surface2/70 p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Temp</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Temp
+                  </p>
                   <p className="tnum mt-0.5 text-[13px] font-bold">{slot.tempC}°C</p>
                 </div>
               </div>
@@ -853,7 +1081,11 @@ export function AvailableCapacityScreen() {
         </div>
       )}
 
-      <Sheet open={Boolean(selected)} onClose={() => setSelectedId(null)} title={selected ? `Slot ${selected.code}` : "Slot"}>
+      <Sheet
+        open={Boolean(selected)}
+        onClose={() => setSelectedId(null)}
+        title={selected ? `Slot ${selected.code}` : "Slot"}
+      >
         {selected ? (
           <div className="flex flex-col gap-4">
             <InfoGrid
@@ -869,7 +1101,11 @@ export function AvailableCapacityScreen() {
               <Button
                 size="sm"
                 onClick={() => {
-                  update("warehouseSlots", selected.id, { status: "occupied", occupiedQuintal: selected.capacityQuintal, crop: "potato" });
+                  update("warehouseSlots", selected.id, {
+                    status: "occupied",
+                    occupiedQuintal: selected.capacityQuintal,
+                    crop: "potato",
+                  });
                   toast(`Slot ${selected.code} held for an incoming lot`);
                   setSelectedId(null);
                 }}
@@ -936,7 +1172,10 @@ export function OccupancyAnalyticsScreen() {
     { month: "Mar", value: overall },
   ];
 
-  const bestChamber = chamberRows.reduce((top, row) => (!top || row.pct > top.pct ? row : top), chamberRows[0]);
+  const bestChamber = chamberRows.reduce(
+    (top, row) => (!top || row.pct > top.pct ? row : top),
+    chamberRows[0],
+  );
   const emptySlots = warehouseSlots.filter((slot) => slot.status === "available").length;
   const alerts = warehouseSlots.filter((slot) => slot.status === "maintenance").length;
 
@@ -1018,10 +1257,33 @@ export function OccupancyAnalyticsScreen() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile label="Overall occupancy" value={`${overall}%`} hint={`${formatQty(totalCapacity - totalAvailable)} stored`} icon={<BarChart3 className="h-4 w-4" />} />
-            <StatTile label="Best chamber" value={bestChamber ? `${bestChamber.pct}%` : "—"} hint={bestChamber ? `${bestChamber.facility} · ${bestChamber.chamber}` : "No chambers"} tone="success" />
-            <StatTile label="Free slots" value={String(emptySlots)} hint="Available for booking" tone="info" />
-            <StatTile label="Slots in maintenance" value={String(alerts)} hint="Temporarily blocked" tone="accent" icon={<Wrench className="h-4 w-4" />} />
+            <StatTile
+              label="Overall occupancy"
+              value={`${overall}%`}
+              hint={`${formatQty(totalCapacity - totalAvailable)} stored`}
+              icon={<BarChart3 className="h-4 w-4" />}
+            />
+            <StatTile
+              label="Best chamber"
+              value={bestChamber ? `${bestChamber.pct}%` : "—"}
+              hint={
+                bestChamber ? `${bestChamber.facility} · ${bestChamber.chamber}` : "No chambers"
+              }
+              tone="success"
+            />
+            <StatTile
+              label="Free slots"
+              value={String(emptySlots)}
+              hint="Available for booking"
+              tone="info"
+            />
+            <StatTile
+              label="Slots in maintenance"
+              value={String(alerts)}
+              hint="Temporarily blocked"
+              tone="accent"
+              icon={<Wrench className="h-4 w-4" />}
+            />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
@@ -1036,13 +1298,17 @@ export function OccupancyAnalyticsScreen() {
               {facilityShare.length > 0 ? (
                 <GradeDonut data={facilityShare} />
               ) : (
-                <p className="mt-4 text-[12.5px] text-muted">Add a facility to see occupancy by facility.</p>
+                <p className="mt-4 text-[12.5px] text-muted">
+                  Add a facility to see occupancy by facility.
+                </p>
               )}
               <ul className="mt-2 flex flex-col gap-1.5">
                 {facilities.map((facility) => (
                   <li key={facility.id} className="flex items-center justify-between text-[12px]">
                     <span className="truncate text-muted">{facility.name}</span>
-                    <span className="tnum font-semibold">{occupancyPct(facility.totalQuintal, facility.availableQuintal)}%</span>
+                    <span className="tnum font-semibold">
+                      {occupancyPct(facility.totalQuintal, facility.availableQuintal)}%
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -1080,7 +1346,8 @@ export function SlotManagementScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = warehouseSlots.find((slot) => slot.id === selectedId) ?? null;
 
-  const facilityName = (facilityId: string) => facilities.find((item) => item.id === facilityId)?.name ?? facilityId;
+  const facilityName = (facilityId: string) =>
+    facilities.find((item) => item.id === facilityId)?.name ?? facilityId;
 
   const columns: DataColumn<WarehouseSlot>[] = [
     {
@@ -1110,7 +1377,11 @@ export function SlotManagementScreen() {
         <span className="tnum">
           {formatQty(row.occupiedQuintal)}{" "}
           <span className="text-muted">
-            ({row.capacityQuintal > 0 ? Math.round((row.occupiedQuintal / row.capacityQuintal) * 100) : 0}%)
+            (
+            {row.capacityQuintal > 0
+              ? Math.round((row.occupiedQuintal / row.capacityQuintal) * 100)
+              : 0}
+            %)
           </span>
         </span>
       ),
@@ -1119,7 +1390,9 @@ export function SlotManagementScreen() {
     {
       key: "crop",
       header: "Produce",
-      render: (row) => <span className="text-[12.5px]">{row.crop ? crops[row.crop].label : "—"}</span>,
+      render: (row) => (
+        <span className="text-[12.5px]">{row.crop ? crops[row.crop].label : "—"}</span>
+      ),
       sortValue: (row) => row.crop ?? "",
     },
     {
@@ -1147,10 +1420,31 @@ export function SlotManagementScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total slots" value={String(warehouseSlots.length)} hint="Configured across facilities" icon={<LayoutGrid className="h-4 w-4" />} />
-        <StatTile label="Occupied" value={String(warehouseSlots.filter((slot) => slot.status === "occupied").length)} hint="Holding produce" tone="accent" />
-        <StatTile label="Available" value={String(warehouseSlots.filter((slot) => slot.status === "available").length)} hint="Ready to book" tone="success" />
-        <StatTile label="Maintenance" value={String(warehouseSlots.filter((slot) => slot.status === "maintenance").length)} hint="Blocked" tone="info" icon={<Wrench className="h-4 w-4" />} />
+        <StatTile
+          label="Total slots"
+          value={String(warehouseSlots.length)}
+          hint="Configured across facilities"
+          icon={<LayoutGrid className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Occupied"
+          value={String(warehouseSlots.filter((slot) => slot.status === "occupied").length)}
+          hint="Holding produce"
+          tone="accent"
+        />
+        <StatTile
+          label="Available"
+          value={String(warehouseSlots.filter((slot) => slot.status === "available").length)}
+          hint="Ready to book"
+          tone="success"
+        />
+        <StatTile
+          label="Maintenance"
+          value={String(warehouseSlots.filter((slot) => slot.status === "maintenance").length)}
+          hint="Blocked"
+          tone="info"
+          icon={<Wrench className="h-4 w-4" />}
+        />
       </div>
 
       <DataTable
@@ -1158,7 +1452,9 @@ export function SlotManagementScreen() {
         columns={columns}
         rowKey={(row) => row.id}
         onRowClick={(row) => setSelectedId(row.id)}
-        searchText={(row) => `${row.code} ${facilityName(row.facilityId)} ${row.chamber} ${row.status}`}
+        searchText={(row) =>
+          `${row.code} ${facilityName(row.facilityId)} ${row.chamber} ${row.status}`
+        }
         searchPlaceholder="Search slot, facility or chamber"
         filters={[
           {
@@ -1194,13 +1490,20 @@ export function SlotManagementScreen() {
         open={Boolean(selected)}
         onClose={() => setSelectedId(null)}
         title={selected ? `Slot ${selected.code}` : "Slot"}
-        subtitle={selected ? `${facilityName(selected.facilityId)} · ${selected.chamber}` : undefined}
+        subtitle={
+          selected ? `${facilityName(selected.facilityId)} · ${selected.chamber}` : undefined
+        }
       >
         {selected ? (
           <div className="flex flex-col gap-4">
             <InfoGrid
               items={[
-                { label: "Status", value: <Badge tone={slotTone[selected.status]}>{slotLabel[selected.status]}</Badge> },
+                {
+                  label: "Status",
+                  value: (
+                    <Badge tone={slotTone[selected.status]}>{slotLabel[selected.status]}</Badge>
+                  ),
+                },
                 { label: "Capacity", value: formatQty(selected.capacityQuintal) },
                 { label: "Occupied", value: formatQty(selected.occupiedQuintal) },
                 { label: "Produce", value: selected.crop ? crops[selected.crop].label : "—" },
@@ -1214,7 +1517,11 @@ export function SlotManagementScreen() {
                   size="sm"
                   variant="secondary"
                   onClick={() => {
-                    update("warehouseSlots", selected.id, { status: "available", occupiedQuintal: 0, crop: undefined });
+                    update("warehouseSlots", selected.id, {
+                      status: "available",
+                      occupiedQuintal: 0,
+                      crop: undefined,
+                    });
                     toast(`Slot ${selected.code} marked available`, "info");
                   }}
                 >
@@ -1226,14 +1533,22 @@ export function SlotManagementScreen() {
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    update("warehouseSlots", selected.id, { status: "maintenance", occupiedQuintal: 0, crop: undefined });
+                    update("warehouseSlots", selected.id, {
+                      status: "maintenance",
+                      occupiedQuintal: 0,
+                      crop: undefined,
+                    });
                     toast(`Slot ${selected.code} blocked for maintenance`, "info");
                   }}
                 >
                   <Wrench className="h-3.5 w-3.5" /> Block for maintenance
                 </Button>
               ) : null}
-              <Button size="sm" variant="outline" onClick={() => navigate(`/storage/facilities/${selected.facilityId}/layout`)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => navigate(`/storage/facilities/${selected.facilityId}/layout`)}
+              >
                 Open layout
               </Button>
             </div>
@@ -1243,4 +1558,3 @@ export function SlotManagementScreen() {
     </Page>
   );
 }
-

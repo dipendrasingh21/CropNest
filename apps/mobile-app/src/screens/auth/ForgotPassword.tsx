@@ -37,7 +37,10 @@ export function ForgotPassword() {
       subtitle="Enter your account email and we'll generate a one-time reset code. This demo shows the code on screen instead of sending email."
       footer={
         <p className="text-center text-[12.5px] text-muted">
-          <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-brand dark:text-mintStrong">
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 font-semibold text-brand dark:text-mintStrong"
+          >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
           </Link>
         </p>
@@ -53,8 +56,8 @@ export function ForgotPassword() {
               <div className="min-w-0">
                 <p className="text-[13.5px] font-bold">Reset code generated</p>
                 <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">
-                  For <span className="font-semibold text-ink">{email.trim().toLowerCase()}</span>, your
-                  demo reset code is:
+                  For <span className="font-semibold text-ink">{email.trim().toLowerCase()}</span>,
+                  your demo reset code is:
                 </p>
                 <p className="tnum mt-2 text-[26px] font-extrabold tracking-[0.3em] text-brand dark:text-mintStrong">
                   {code}
@@ -64,7 +67,9 @@ export function ForgotPassword() {
             <Button
               full
               size="lg"
-              onClick={() => navigate(`/reset-password?email=${encodeURIComponent(email.trim().toLowerCase())}`)}
+              onClick={() =>
+                navigate(`/reset-password?email=${encodeURIComponent(email.trim().toLowerCase())}`)
+              }
             >
               Continue to reset password
             </Button>

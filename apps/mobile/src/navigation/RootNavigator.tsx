@@ -46,10 +46,7 @@ export function RootNavigator(): React.ReactElement {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isAuthenticated ? (
-          <Stack.Screen
-            name="AuthenticatedHome"
-            component={authenticatedComponent}
-          />
+          <Stack.Screen name="AuthenticatedHome" component={authenticatedComponent} />
         ) : (
           <>
             <Stack.Screen name="Login" component={LoginScreen} />

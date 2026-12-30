@@ -89,7 +89,8 @@ interface Collections {
 
 export type CollectionKey = keyof Collections;
 export type CollectionItem<K extends CollectionKey> = Collections[K][number];
-type LegacyCollectionKey = "lots" | "bookings" | "bids" | "orders" | "loads" | "members" | "fpoLots";
+type LegacyCollectionKey =
+  "lots" | "bookings" | "bids" | "orders" | "loads" | "members" | "fpoLots";
 
 const moduleSeeds: Collections = {
   farms: seeds.initialFarms,
@@ -169,7 +170,13 @@ const initialState: AppState = {
 };
 
 function isRoleKey(value: unknown): value is RoleKey {
-  return value === "farmer" || value === "buyer" || value === "transporter" || value === "storage" || value === "fpo";
+  return (
+    value === "farmer" ||
+    value === "buyer" ||
+    value === "transporter" ||
+    value === "storage" ||
+    value === "fpo"
+  );
 }
 
 function isAccount(value: unknown): value is Account {
@@ -199,13 +206,15 @@ function loadState(): AppState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...initialState, theme: defaultTheme() };
     const parsed = JSON.parse(raw) as Partial<AppState>;
-    const accounts = Array.isArray(parsed.accounts) ? parsed.accounts.filter(isAccount) : initialState.accounts;
+    const accounts = Array.isArray(parsed.accounts)
+      ? parsed.accounts.filter(isAccount)
+      : initialState.accounts;
     const rememberedAccount =
       typeof parsed.sessionId === "string"
-        ? accounts.find((account) => account.id === parsed.sessionId) ?? null
+        ? (accounts.find((account) => account.id === parsed.sessionId) ?? null)
         : null;
     const rememberSession = parsed.rememberSession !== false;
-    const sessionId = rememberSession ? rememberedAccount?.id ?? null : null;
+    const sessionId = rememberSession ? (rememberedAccount?.id ?? null) : null;
     const merged: AppState = {
       ...initialState,
       ...parsed,
@@ -301,12 +310,20 @@ interface StoreValue extends AppState {
   create: <K extends CollectionKey>(key: K, item: CollectionItem<K>) => void;
   update: <K extends CollectionKey>(key: K, id: string, patch: Partial<CollectionItem<K>>) => void;
   remove: <K extends CollectionKey>(key: K, id: string) => void;
-  patch: <K extends LegacyCollectionKey>(key: K, id: string, patch: Partial<AppState[K][number]>) => void;
+  patch: <K extends LegacyCollectionKey>(
+    key: K,
+    id: string,
+    patch: Partial<AppState[K][number]>,
+  ) => void;
   makeId: (prefix: string, existing: string[]) => string;
   updateSettings: (patch: Partial<UserSettings>) => void;
   updateFpoProfile: (patch: Partial<FpoProfile>) => void;
   updateAccount: (patch: Partial<Account>) => void;
-  login: (identifier: string, password: string, rememberSession: boolean) => { ok: boolean; error?: string; account?: Account };
+  login: (
+    identifier: string,
+    password: string,
+    rememberSession: boolean,
+  ) => { ok: boolean; error?: string; account?: Account };
   register: (input: RegisterInput) => { ok: boolean; error?: string; account?: Account };
   verifyEmail: (code: string) => boolean;
   resendVerification: () => void;
@@ -396,7 +413,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }
 
-  function patchLegacy<K extends LegacyCollectionKey>(key: K, id: string, patch: Partial<AppState[K][number]>) {
+  function patchLegacy<K extends LegacyCollectionKey>(
+    key: K,
+    id: string,
+    patch: Partial<AppState[K][number]>,
+  ) {
     setState((current) => {
       const list = current[key] as Array<{ id: string }>;
       return {
@@ -415,7 +436,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<StoreValue>(() => {
     const sessionAccount = state.sessionId
-      ? state.accounts.find((account) => account.id === state.sessionId) ?? null
+      ? (state.accounts.find((account) => account.id === state.sessionId) ?? null)
       : null;
 
     let profile: RoleProfile | null = null;
@@ -513,7 +534,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return { ok: false, error: "An account already exists with this email. Try signing in." };
         }
         const account: Account = {
-          id: nextId("ACC", state.accounts.map((item) => item.id)),
+          id: nextId(
+            "ACC",
+            state.accounts.map((item) => item.id),
+          ),
           name: input.name.trim(),
           email,
           password: input.password,
@@ -531,7 +555,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           sessionId: account.id,
           role: input.role,
           verificationCode: "123456",
-          settings: { ...current.settings, businessName: account.org, contactPhone: account.phone, address: account.place },
+          settings: {
+            ...current.settings,
+            businessName: account.org,
+            contactPhone: account.phone,
+            address: account.place,
+          },
         }));
         return { ok: true, account };
       },
@@ -570,7 +599,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!state.pendingReset || state.pendingReset.email !== normalized) {
           return { ok: false, error: "Request a reset code for this email first." };
         }
-        if (state.pendingReset.code !== code.trim()) return { ok: false, error: "That reset code is not valid." };
+        if (state.pendingReset.code !== code.trim())
+          return { ok: false, error: "That reset code is not valid." };
         setState((current) => ({
           ...current,
           accounts: current.accounts.map((account) =>
@@ -614,7 +644,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addLot: (input) => {
         const lot: ProduceLot = {
           ...input,
-          id: nextId("LOT", state.lots.map((item) => item.id)),
+          id: nextId(
+            "LOT",
+            state.lots.map((item) => item.id),
+          ),
           district: "Mathura, UP",
           ownerName: mock.roleProfiles.farmer.person,
           ownerType: "farmer",
@@ -638,7 +671,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const lot = current.lots.find((item) => item.id === bid.lotId);
           const value = `₹${(bid.qtyQuintal * bid.pricePerQuintal).toLocaleString("en-IN")}`;
           const order: Order = {
-            id: nextId("ORD", current.orders.map((item) => item.id)),
+            id: nextId(
+              "ORD",
+              current.orders.map((item) => item.id),
+            ),
             crop: bid.crop,
             qtyQuintal: bid.qtyQuintal,
             pricePerQuintal: bid.pricePerQuintal,
@@ -648,16 +684,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
             eta: "Pickup in 3 days",
             progress: 10,
             steps: [
-              { label: "Bid accepted", note: `₹${bid.pricePerQuintal}/qtl for ${bid.qtyQuintal} qtl`, done: true },
+              {
+                label: "Bid accepted",
+                note: `₹${bid.pricePerQuintal}/qtl for ${bid.qtyQuintal} qtl`,
+                done: true,
+              },
               { label: "Payment in escrow", note: `Simulated · ${value}`, done: true },
               { label: "Transport assigned", note: "Awaiting transporter", done: false },
-              { label: "Picked up", note: lot ? `${lot.village}, ${lot.district}` : "Farm gate", done: false },
+              {
+                label: "Picked up",
+                note: lot ? `${lot.village}, ${lot.district}` : "Farm gate",
+                done: false,
+              },
               { label: "Delivered", note: bid.buyerOrg, done: false },
             ],
           };
           return {
             ...current,
-            bids: current.bids.map((item) => (item.id === id ? { ...item, status: "accepted" } : item)),
+            bids: current.bids.map((item) =>
+              item.id === id ? { ...item, status: "accepted" } : item,
+            ),
             orders: [order, ...current.orders],
           };
         });
@@ -667,7 +713,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!facility) return undefined;
         const months = monthsBetween(input.fromDate, input.toDate);
         const booking: Booking = {
-          id: nextId("BKG", state.bookings.map((item) => item.id)),
+          id: nextId(
+            "BKG",
+            state.bookings.map((item) => item.id),
+          ),
           facilityId: facility.id,
           facilityName: facility.name,
           lotId: input.lotId,
@@ -693,7 +742,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       placeBid: (input) => {
         const lot = state.lots.find((item) => item.id === input.lotId);
         const bid: Bid = {
-          id: nextId("BID", state.bids.map((item) => item.id)),
+          id: nextId(
+            "BID",
+            state.bids.map((item) => item.id),
+          ),
           lotId: input.lotId,
           crop: lot?.crop ?? "wheat",
           qtyQuintal: input.qtyQuintal,
@@ -715,7 +767,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setState((current) => ({
           ...current,
           bids: current.bids.map((item) =>
-            item.id === id ? { ...item, status, counterPrice: counterPrice ?? item.counterPrice } : item,
+            item.id === id
+              ? { ...item, status, counterPrice: counterPrice ?? item.counterPrice }
+              : item,
           ),
         }));
       },
@@ -726,7 +780,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const price = bid.counterPrice ?? bid.pricePerQuintal;
           const value = `₹${(bid.qtyQuintal * price).toLocaleString("en-IN")}`;
           const order: Order = {
-            id: nextId("ORD", current.orders.map((item) => item.id)),
+            id: nextId(
+              "ORD",
+              current.orders.map((item) => item.id),
+            ),
             crop: bid.crop,
             qtyQuintal: bid.qtyQuintal,
             pricePerQuintal: price,
@@ -736,7 +793,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
             eta: "Pickup in 3 days",
             progress: 10,
             steps: [
-              { label: "Counter accepted", note: `₹${price}/qtl for ${bid.qtyQuintal} qtl`, done: true },
+              {
+                label: "Counter accepted",
+                note: `₹${price}/qtl for ${bid.qtyQuintal} qtl`,
+                done: true,
+              },
               { label: "Payment in escrow", note: `Simulated · ${value}`, done: true },
               { label: "Transport assigned", note: "Awaiting transporter", done: false },
               { label: "Picked up", note: "Aggregation centre, Mathura", done: false },
@@ -745,7 +806,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           };
           return {
             ...current,
-            bids: current.bids.map((item) => (item.id === id ? { ...item, status: "accepted" } : item)),
+            bids: current.bids.map((item) =>
+              item.id === id ? { ...item, status: "accepted" } : item,
+            ),
             orders: [order, ...current.orders],
           };
         });
@@ -770,7 +833,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 progress: 10,
                 milestones: [
                   { label: "Quote accepted", time: "Now · Shipper confirmed", done: true },
-                  { label: "Pickup confirmed", time: `Scheduled ${shortDate(item.pickupDate)}`, done: false },
+                  {
+                    label: "Pickup confirmed",
+                    time: `Scheduled ${shortDate(item.pickupDate)}`,
+                    done: false,
+                  },
                   { label: "In transit", time: "Simulated tracking", done: false },
                   { label: "Delivered", time: "Proof of delivery", done: false },
                 ],
@@ -792,7 +859,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 ...item,
                 status: "delivered",
                 progress: 100,
-                milestones: (item.milestones ?? []).map((milestone) => ({ ...milestone, done: true })),
+                milestones: (item.milestones ?? []).map((milestone) => ({
+                  ...milestone,
+                  done: true,
+                })),
               };
             }
             return item;
@@ -802,7 +872,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addVehicle: (input) => {
         const vehicle: Vehicle = {
           ...input,
-          id: nextId("V", state.vehicles.map((item) => item.id)),
+          id: nextId(
+            "V",
+            state.vehicles.map((item) => item.id),
+          ),
           status: "available",
         };
         setState((current) => ({ ...current, vehicles: [vehicle, ...current.vehicles] }));
@@ -828,7 +901,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addMember: (input) => {
         const member: Member = {
           ...input,
-          id: nextId("M", state.members.map((item) => item.id)),
+          id: nextId(
+            "M",
+            state.members.map((item) => item.id),
+          ),
           active: true,
         };
         setState((current) => ({ ...current, members: [member, ...current.members] }));
@@ -842,7 +918,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addConsolidatedLot: (input) => {
         const lot: ConsolidatedLot = {
           ...input,
-          id: nextId("CL", state.fpoLots.map((item) => item.id)),
+          id: nextId(
+            "CL",
+            state.fpoLots.map((item) => item.id),
+          ),
           status: "listed",
         };
         setState((current) => ({ ...current, fpoLots: [lot, ...current.fpoLots] }));

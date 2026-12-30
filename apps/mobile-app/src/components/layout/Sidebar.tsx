@@ -33,7 +33,10 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav aria-label="Workspace navigation" className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
+      <nav
+        aria-label="Workspace navigation"
+        className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4"
+      >
         {roleNav[role].map((group) => (
           <div key={group.label} className="mb-4">
             <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted/80">
@@ -74,9 +77,7 @@ export function Sidebar() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12.5px] font-bold">{profile.person}</p>
-            <p className="truncate text-[11px] text-muted">
-              {profile.org}
-            </p>
+            <p className="truncate text-[11px] text-muted">{profile.org}</p>
           </div>
           <button
             type="button"

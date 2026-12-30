@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect } from "react";
 
 export interface DetailDrawerProps {
   open: boolean;
@@ -17,21 +17,21 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
   children,
   footer,
   maxWidth,
-  className = '',
+  className = "",
 }) => {
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         e.stopPropagation();
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKey);
+    window.addEventListener("keydown", handleKey);
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener("keydown", handleKey);
       document.body.style.overflow = prevOverflow;
     };
   }, [open, onClose]);
@@ -40,7 +40,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
 
   const drawerStyle: React.CSSProperties = {};
   if (maxWidth !== undefined) {
-    if (typeof maxWidth === 'number') {
+    if (typeof maxWidth === "number") {
       drawerStyle.width = `min(${maxWidth}px, 100%)`;
     } else {
       drawerStyle.width = `min(${maxWidth}, 100%)`;
@@ -58,13 +58,18 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
       >
         <div className="drawer-header">
           <h2 className="drawer-title">{title}</h2>
-          <button
-            type="button"
-            className="drawer-close-btn"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button type="button" className="drawer-close-btn" onClick={onClose} aria-label="Close">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>

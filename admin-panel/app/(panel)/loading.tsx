@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react'
-import { LoadingState, Skeleton } from '@/components/kit/primitives'
+import type { CSSProperties } from "react";
+import { LoadingState, Skeleton } from "@/components/kit/primitives";
 
-const delay = (ms: number) => ({ '--skeleton-delay': `${ms}ms` }) as CSSProperties
+const delay = (ms: number) => ({ "--skeleton-delay": `${ms}ms` }) as CSSProperties;
 
 export default function PanelLoading() {
   return (
@@ -38,7 +38,7 @@ export default function PanelLoading() {
               <Skeleton
                 key={i}
                 className="flex-1 rounded-lg"
-                style={{ height: `${h}%`, '--skeleton-delay': `${i * 70}ms` } as CSSProperties}
+                style={{ height: `${h}%`, "--skeleton-delay": `${i * 70}ms` } as CSSProperties}
               />
             ))}
           </div>
@@ -52,5 +52,5 @@ export default function PanelLoading() {
         </div>
       </div>
     </div>
-  )
+  );
 }

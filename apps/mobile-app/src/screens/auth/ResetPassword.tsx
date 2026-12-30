@@ -15,7 +15,13 @@ export function ResetPassword() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; code?: string; password?: string; confirm?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{
+    email?: string;
+    code?: string;
+    password?: string;
+    confirm?: string;
+    form?: string;
+  }>({});
   const [done, setDone] = useState(false);
 
   const submit = () => {
@@ -44,7 +50,10 @@ export function ResetPassword() {
       subtitle="Enter the reset code from the previous step and choose a new password for your account."
       footer={
         <p className="text-center text-[12.5px] text-muted">
-          <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-brand dark:text-mintStrong">
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 font-semibold text-brand dark:text-mintStrong"
+          >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
           </Link>
         </p>
@@ -76,7 +85,8 @@ export function ResetPassword() {
           >
             {pendingReset ? (
               <p className="rounded-2xl bg-surface2/70 px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
-                Demo reset code for <span className="font-semibold text-ink">{pendingReset.email}</span>:{" "}
+                Demo reset code for{" "}
+                <span className="font-semibold text-ink">{pendingReset.email}</span>:{" "}
                 <span className="tnum font-bold tracking-[0.2em] text-brand dark:text-mintStrong">
                   {pendingReset.code}
                 </span>
@@ -84,7 +94,10 @@ export function ResetPassword() {
             ) : (
               <p className="rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
                 No reset request found yet.{" "}
-                <Link to="/forgot-password" className="font-semibold text-brand dark:text-mintStrong">
+                <Link
+                  to="/forgot-password"
+                  className="font-semibold text-brand dark:text-mintStrong"
+                >
                   Request a code first
                 </Link>
                 .

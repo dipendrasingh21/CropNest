@@ -24,7 +24,9 @@ function createWrapper(): React.ComponentType<{ children: React.ReactNode }> {
       mutations: { retry: false, gcTime: 0 },
     },
   });
-  return ({ children }) => <QueryClientProvider client={testQueryClient}>{children}</QueryClientProvider>;
+  return ({ children }) => (
+    <QueryClientProvider client={testQueryClient}>{children}</QueryClientProvider>
+  );
 }
 
 beforeEach(() => {
@@ -38,7 +40,10 @@ afterEach(() => {
 describe("Smart Rate API and session handling", () => {
   it("posts the real lot analysis payload to STEP 56", async () => {
     mockPost.mockResolvedValue({
-      data: { success: true, data: { lotId: "lot-1", decision: { recommendation: "INSUFFICIENT_DATA" } } },
+      data: {
+        success: true,
+        data: { lotId: "lot-1", decision: { recommendation: "INSUFFICIENT_DATA" } },
+      },
     });
 
     await analyzeSmartRate({ lotId: "lot-1", durationDays: 30, storageFacilityId: "facility-1" });

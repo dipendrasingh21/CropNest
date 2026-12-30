@@ -211,7 +211,10 @@ export function FarmerLots() {
         <div className="flex flex-col gap-3.5">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Crop">
-              <SelectInput value={form.crop} onChange={(event) => updateField("crop", event.target.value)}>
+              <SelectInput
+                value={form.crop}
+                onChange={(event) => updateField("crop", event.target.value)}
+              >
                 {cropKeys.map((key) => (
                   <option key={key} value={key}>
                     {crops[key].label}

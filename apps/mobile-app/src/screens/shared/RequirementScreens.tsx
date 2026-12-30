@@ -2,7 +2,17 @@ import { CheckCircle2, ClipboardList, Plus, Search, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Link } from "react-router-dom";
-import { Badge, Button, Card, Chip, EmptyState, Field, Sheet, StatTile, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  Field,
+  Sheet,
+  StatTile,
+  TextInput,
+} from "../../components/ui";
 import { cropKeys, crops, TODAY } from "../../data/mock";
 import { requirementStatusLabel, requirementStatusTone } from "../../lib/finance";
 import { addDays, formatDate, formatINR, formatQty } from "../../lib/format";
@@ -14,7 +24,10 @@ import { FormFields, useForm, type FormField } from "./Form";
 import { Page } from "./Page";
 
 const cropOptions = cropKeys.map((key) => ({ value: key, label: crops[key].label }));
-const gradeOptions = ["A+", "A", "B", "C"].map((grade) => ({ value: grade, label: `Grade ${grade}` }));
+const gradeOptions = ["A+", "A", "B", "C"].map((grade) => ({
+  value: grade,
+  label: `Grade ${grade}`,
+}));
 
 /* ------------------------- My requirements (buyer) ------------------------- */
 
@@ -101,9 +114,23 @@ export function RequirementsListScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Active requirements" value={String(open.length)} hint="Open or in negotiation" />
-        <StatTile label="Total quantity" value={formatQty(totalQty)} hint="Across active requirements" tone="info" />
-        <StatTile label="Quotes received" value={String(quotes)} hint="From farmers & FPOs" tone="accent" />
+        <StatTile
+          label="Active requirements"
+          value={String(open.length)}
+          hint="Open or in negotiation"
+        />
+        <StatTile
+          label="Total quantity"
+          value={formatQty(totalQty)}
+          hint="Across active requirements"
+          tone="info"
+        />
+        <StatTile
+          label="Quotes received"
+          value={String(quotes)}
+          hint="From farmers & FPOs"
+          tone="accent"
+        />
         <StatTile
           label="Fulfilled"
           value={String(mine.filter((item) => item.status === "fulfilled").length)}
@@ -123,7 +150,10 @@ export function RequirementsListScreen() {
           {
             key: "status",
             label: "statuses",
-            options: statuses.map((status) => ({ value: status, label: requirementStatusLabel[status] })),
+            options: statuses.map((status) => ({
+              value: status,
+              label: requirementStatusLabel[status],
+            })),
             getValue: (row) => row.status,
           },
         ]}
@@ -150,16 +180,61 @@ export function CreateRequirementScreen() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "title", label: "Requirement title", required: true, span: 2, placeholder: "e.g. Sharbati wheat · 300 qtl for April milling" },
+      {
+        name: "title",
+        label: "Requirement title",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Sharbati wheat · 300 qtl for April milling",
+      },
       { name: "crop", label: "Produce", type: "select", required: true, options: cropOptions },
       { name: "variety", label: "Variety", required: true, placeholder: "e.g. Sharbati" },
-      { name: "grade", label: "Minimum grade", type: "select", required: true, options: gradeOptions },
-      { name: "qtyQuintal", label: "Quantity (qtl)", type: "number", required: true, min: 1, placeholder: "e.g. 300" },
-      { name: "maxPricePerQuintal", label: "Max price (₹ / qtl)", type: "number", required: true, min: 1, placeholder: "e.g. 2480" },
-      { name: "moistureMaxPct", label: "Max moisture (%)", type: "number", required: true, min: 1, max: 30, placeholder: "12" },
+      {
+        name: "grade",
+        label: "Minimum grade",
+        type: "select",
+        required: true,
+        options: gradeOptions,
+      },
+      {
+        name: "qtyQuintal",
+        label: "Quantity (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        placeholder: "e.g. 300",
+      },
+      {
+        name: "maxPricePerQuintal",
+        label: "Max price (₹ / qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        placeholder: "e.g. 2480",
+      },
+      {
+        name: "moistureMaxPct",
+        label: "Max moisture (%)",
+        type: "number",
+        required: true,
+        min: 1,
+        max: 30,
+        placeholder: "12",
+      },
       { name: "deliveryBy", label: "Delivery by", type: "date", required: true },
-      { name: "deliveryLocation", label: "Delivery location", required: true, placeholder: "e.g. Sharma Flour Mills, Agra" },
-      { name: "notes", label: "Notes for sellers", type: "textarea", span: 2, placeholder: "Quality preferences, packaging, payment terms…" },
+      {
+        name: "deliveryLocation",
+        label: "Delivery location",
+        required: true,
+        placeholder: "e.g. Sharma Flour Mills, Agra",
+      },
+      {
+        name: "notes",
+        label: "Notes for sellers",
+        type: "textarea",
+        span: 2,
+        placeholder: "Quality preferences, packaging, payment terms…",
+      },
     ],
     [],
   );
@@ -186,7 +261,10 @@ export function CreateRequirementScreen() {
   const submit = () => {
     setFormError("");
     if (!form.validate()) return;
-    const id = makeId("REQ", requirements.map((item) => item.id));
+    const id = makeId(
+      "REQ",
+      requirements.map((item) => item.id),
+    );
     const requirement: Requirement = {
       id,
       title: form.values.title.trim(),
@@ -223,9 +301,17 @@ export function CreateRequirementScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           {formError ? (
-            <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
+            <p
+              role="alert"
+              className="rounded-2xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[12.5px] font-medium text-danger"
+            >
               {formError}
             </p>
           ) : null}
@@ -233,7 +319,12 @@ export function CreateRequirementScreen() {
             <Button type="submit" size="lg">
               Publish requirement
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate("/buyer/requirements")}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/buyer/requirements")}
+            >
               Cancel
             </Button>
           </div>
@@ -253,7 +344,10 @@ export function RequirementDetailsScreen() {
 
   if (!requirement) {
     return (
-      <Page title="Requirement not found" extraCrumbs={[{ label: "My requirements", to: "/buyer/requirements" }]}>
+      <Page
+        title="Requirement not found"
+        extraCrumbs={[{ label: "My requirements", to: "/buyer/requirements" }]}
+      >
         <EmptyState
           icon={<ClipboardList className="h-5 w-5" />}
           title="We couldn't find that requirement"
@@ -279,7 +373,11 @@ export function RequirementDetailsScreen() {
         { label: "My requirements", to: "/buyer/requirements" },
         { label: requirement.id },
       ]}
-      action={<Badge tone={requirementStatusTone[requirement.status]}>{requirementStatusLabel[requirement.status]}</Badge>}
+      action={
+        <Badge tone={requirementStatusTone[requirement.status]}>
+          {requirementStatusLabel[requirement.status]}
+        </Badge>
+      }
     >
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
         <DetailSection title="Requirement details">
@@ -290,7 +388,10 @@ export function RequirementDetailsScreen() {
               { label: "Minimum grade", value: `Grade ${requirement.grade}` },
               { label: "Quantity", value: formatQty(requirement.qtyQuintal) },
               { label: "Max price", value: `${formatINR(requirement.maxPricePerQuintal)} / qtl` },
-              { label: "Estimated budget", value: formatINR(requirement.maxPricePerQuintal * requirement.qtyQuintal) },
+              {
+                label: "Estimated budget",
+                value: formatINR(requirement.maxPricePerQuintal * requirement.qtyQuintal),
+              },
               { label: "Max moisture", value: `${requirement.moistureMaxPct}%` },
               { label: "Delivery by", value: formatDate(requirement.deliveryBy) },
               { label: "Delivery location", value: requirement.deliveryLocation },
@@ -370,15 +471,18 @@ export function RequirementDetailsScreen() {
           <DetailSection
             title="Related bids in your account"
             action={
-              <Link to="/buyer/bids" className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+              <Link
+                to="/buyer/bids"
+                className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+              >
                 All bids
               </Link>
             }
           >
             {relatedBids.length === 0 ? (
               <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
-                No bids yet on {crops[requirement.crop].label}. Quotes from sellers will show up here and in
-                Negotiations.
+                No bids yet on {crops[requirement.crop].label}. Quotes from sellers will show up
+                here and in Negotiations.
               </p>
             ) : (
               <div className="flex flex-col gap-2">
@@ -427,7 +531,8 @@ export function BuyerRequirementsScreen() {
     return requirements.filter((item) => {
       const matchesCrop = cropFilter === "all" || item.crop === cropFilter;
       const matchesStatus = item.status === "open" || item.status === "in_negotiation";
-      const haystack = `${item.title} ${item.org} ${item.variety} ${item.deliveryLocation}`.toLowerCase();
+      const haystack =
+        `${item.title} ${item.org} ${item.variety} ${item.deliveryLocation}`.toLowerCase();
       return matchesCrop && matchesStatus && (!needle || haystack.includes(needle));
     });
   }, [requirements, query, cropFilter]);
@@ -441,7 +546,9 @@ export function BuyerRequirementsScreen() {
       return;
     }
     if (value > selected.maxPricePerQuintal) {
-      setError(`Buyer's maximum price is ${formatINR(selected.maxPricePerQuintal)}/qtl. Enter a value within that.`);
+      setError(
+        `Buyer's maximum price is ${formatINR(selected.maxPricePerQuintal)}/qtl. Enter a value within that.`,
+      );
       return;
     }
     update("requirements", selected.id, {
@@ -449,7 +556,10 @@ export function BuyerRequirementsScreen() {
       status: selected.status === "open" ? "in_negotiation" : selected.status,
     });
     addBid({
-      id: makeId("BID", bids.map((item) => item.id)),
+      id: makeId(
+        "BID",
+        bids.map((item) => item.id),
+      ),
       lotId: selected.id,
       crop: selected.crop,
       qtyQuintal: selected.qtyQuintal,
@@ -481,7 +591,10 @@ export function BuyerRequirementsScreen() {
     >
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
           <TextInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -541,27 +654,39 @@ export function BuyerRequirementsScreen() {
 
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Quantity</p>
-                    <p className="tnum mt-0.5 text-[13px] font-bold">{formatQty(requirement.qtyQuintal)}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Quantity
+                    </p>
+                    <p className="tnum mt-0.5 text-[13px] font-bold">
+                      {formatQty(requirement.qtyQuintal)}
+                    </p>
                   </div>
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Max price</p>
-                    <p className="tnum mt-0.5 text-[13px] font-bold">{formatINR(requirement.maxPricePerQuintal)}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Max price
+                    </p>
+                    <p className="tnum mt-0.5 text-[13px] font-bold">
+                      {formatINR(requirement.maxPricePerQuintal)}
+                    </p>
                   </div>
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Grade</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Grade
+                    </p>
                     <p className="mt-0.5 text-[13px] font-bold">{requirement.grade}</p>
                   </div>
                 </div>
 
                 <p className="mt-3 flex-1 text-[12px] leading-relaxed text-muted">
-                  {crops[requirement.crop].label} · {requirement.variety} · moisture ≤ {requirement.moistureMaxPct}% ·
-                  deliver by {formatDate(requirement.deliveryBy)}
+                  {crops[requirement.crop].label} · {requirement.variety} · moisture ≤{" "}
+                  {requirement.moistureMaxPct}% · deliver by {formatDate(requirement.deliveryBy)}
                   {buyer ? ` · buyer rating ${buyer.rating.toFixed(1)}` : ""}
                 </p>
 
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-line/60 pt-3">
-                  <span className="tnum text-[11.5px] text-muted">{requirement.bidsCount} quotes so far</span>
+                  <span className="tnum text-[11.5px] text-muted">
+                    {requirement.bidsCount} quotes so far
+                  </span>
                   <Button
                     size="sm"
                     onClick={() => {
@@ -584,7 +709,11 @@ export function BuyerRequirementsScreen() {
         open={Boolean(selected)}
         onClose={() => setSelectedId(null)}
         title={selected ? `Quote for ${selected.org}` : "Submit quote"}
-        subtitle={selected ? `${selected.title} · max ${formatINR(selected.maxPricePerQuintal)}/qtl` : undefined}
+        subtitle={
+          selected
+            ? `${selected.title} · max ${formatINR(selected.maxPricePerQuintal)}/qtl`
+            : undefined
+        }
       >
         {selected ? (
           <div className="flex flex-col gap-3.5">

@@ -83,11 +83,7 @@ function isSuperAdminOnlyRoute(request: Request): boolean {
   if (
     (method === "POST" && ["/auth/verify-password", "/users/create-admin"].includes(path)) ||
     (method === "PUT" &&
-      [
-        "/settings/commissions",
-        "/settings/fees",
-        "/settings/fpo-discount-tiers",
-      ].includes(path))
+      ["/settings/commissions", "/settings/fees", "/settings/fpo-discount-tiers"].includes(path))
   ) {
     return true;
   }

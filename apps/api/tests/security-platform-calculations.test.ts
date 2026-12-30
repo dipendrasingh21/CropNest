@@ -22,28 +22,48 @@ jest.mock("../src/lib/prisma", () => ({
 
 describe("dynamic fee schedules and FPO tiers", () => {
   it("calculates fixed, percentage, tiered, and clamped fees from configuration", () => {
-    expect(calculateScheduledFee({ rateType: "FIXED", rateValue: 12.5 }, 100).toString()).toBe("12.5");
-    expect(calculateScheduledFee({ rateType: "PERCENTAGE", rateValue: 2.5 }, 1000).toString()).toBe("25");
+    expect(calculateScheduledFee({ rateType: "FIXED", rateValue: 12.5 }, 100).toString()).toBe(
+      "12.5",
+    );
+    expect(calculateScheduledFee({ rateType: "PERCENTAGE", rateValue: 2.5 }, 1000).toString()).toBe(
+      "25",
+    );
     expect(
       calculateScheduledFee(
         {
           rateType: "TIERED",
           rateValue: 0,
-          conditions: { tiers: [{ minAmount: 0, maxAmount: 999, rateValue: 1 }, { minAmount: 1000, rateValue: 0.5 }] },
+          conditions: {
+            tiers: [
+              { minAmount: 0, maxAmount: 999, rateValue: 1 },
+              { minAmount: 1000, rateValue: 0.5 },
+            ],
+          },
         },
         2000,
       ).toString(),
     ).toBe("10");
     expect(
-      calculateScheduledFee({ rateType: "FIXED", rateValue: 12, minAmount: 15, maxAmount: 18 }, 100).toString(),
+      calculateScheduledFee(
+        { rateType: "FIXED", rateValue: 12, minAmount: 15, maxAmount: 18 },
+        100,
+      ).toString(),
     ).toBe("15");
     expect(calculateScheduledFee(null, 100).toString()).toBe("0");
   });
 
   it("selects the applicable FPO volume tier without inventing a default discount", () => {
     const tiers = [
-      { minVolumeKg: new Prisma.Decimal(0), maxVolumeKg: new Prisma.Decimal(999), discountPercentage: new Prisma.Decimal(2) },
-      { minVolumeKg: new Prisma.Decimal(1000), maxVolumeKg: new Prisma.Decimal(5000), discountPercentage: new Prisma.Decimal(7) },
+      {
+        minVolumeKg: new Prisma.Decimal(0),
+        maxVolumeKg: new Prisma.Decimal(999),
+        discountPercentage: new Prisma.Decimal(2),
+      },
+      {
+        minVolumeKg: new Prisma.Decimal(1000),
+        maxVolumeKg: new Prisma.Decimal(5000),
+        discountPercentage: new Prisma.Decimal(7),
+      },
     ];
     expect(findFpoDiscountTier(tiers, 1500)?.discountPercentage.toString()).toBe("7");
     expect(findFpoDiscountTier(tiers, 6000)).toBeNull();
@@ -57,7 +77,11 @@ describe("dynamic fee schedules and FPO tiers", () => {
       .mockResolvedValueOnce({ rateType: "FIXED", rateValue: new Prisma.Decimal(25) });
     (prisma.fPOMembership.findFirst as jest.Mock).mockResolvedValue({ id: "membership-1" });
     (prisma.fPODiscountTier.findMany as jest.Mock).mockResolvedValue([
-      { minVolumeKg: new Prisma.Decimal(1000), maxVolumeKg: new Prisma.Decimal(5000), discountPercentage: new Prisma.Decimal(10) },
+      {
+        minVolumeKg: new Prisma.Decimal(1000),
+        maxVolumeKg: new Prisma.Decimal(5000),
+        discountPercentage: new Prisma.Decimal(10),
+      },
     ]);
     const orderFee = await calculateOrderPlatformFee(
       "fpo-buyer",

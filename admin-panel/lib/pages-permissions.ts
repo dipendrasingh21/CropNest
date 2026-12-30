@@ -1,7 +1,7 @@
 /**
  * Page-to-permissions mapping
  * Each page/route is protected by specific permissions
- * 
+ *
  * Rules:
  * 1. Routes must be listed here to restrict access
  * 2. Routes NOT in this map are DENIED by default (SUPER_ADMIN only)
@@ -9,12 +9,12 @@
  * 4. Detail routes like /farmers/[id] match against their base path /farmers
  */
 
-import { AdminPermission } from './auth'
+import { AdminPermission } from "./auth";
 
 export interface PageConfig {
-  path: string
-  requiredPermissions: AdminPermission[]
-  label: string
+  path: string;
+  requiredPermissions: AdminPermission[];
+  label: string;
 }
 
 /**
@@ -23,117 +23,117 @@ export interface PageConfig {
  */
 export const PROTECTED_PAGES: Record<string, PageConfig> = {
   overview: {
-    path: 'overview',
+    path: "overview",
     requiredPermissions: [],
-    label: 'Overview',
+    label: "Overview",
   },
 
   // Users Management
   farmers: {
-    path: 'farmers',
-    requiredPermissions: ['USER_MANAGEMENT'],
-    label: 'Farmers',
+    path: "farmers",
+    requiredPermissions: ["USER_MANAGEMENT"],
+    label: "Farmers",
   },
   buyers: {
-    path: 'buyers',
-    requiredPermissions: ['USER_MANAGEMENT'],
-    label: 'Buyers',
+    path: "buyers",
+    requiredPermissions: ["USER_MANAGEMENT"],
+    label: "Buyers",
   },
-  'storage-owners': {
-    path: 'storage-owners',
-    requiredPermissions: ['USER_MANAGEMENT'],
-    label: 'Storage Owners',
+  "storage-owners": {
+    path: "storage-owners",
+    requiredPermissions: ["USER_MANAGEMENT"],
+    label: "Storage Owners",
   },
   transporters: {
-    path: 'transporters',
-    requiredPermissions: ['TRANSPORT_MANAGEMENT'],
-    label: 'Transporters',
+    path: "transporters",
+    requiredPermissions: ["TRANSPORT_MANAGEMENT"],
+    label: "Transporters",
   },
   fpos: {
-    path: 'fpos',
-    requiredPermissions: ['USER_MANAGEMENT'],
-    label: 'FPOs',
+    path: "fpos",
+    requiredPermissions: ["USER_MANAGEMENT"],
+    label: "FPOs",
   },
 
   // Orders & Commerce
   orders: {
-    path: 'orders',
-    requiredPermissions: ['ORDER_HANDOFF'],
-    label: 'Orders',
+    path: "orders",
+    requiredPermissions: ["ORDER_HANDOFF"],
+    label: "Orders",
   },
   payments: {
-    path: 'payments',
-    requiredPermissions: ['PAYOUT_APPROVAL'],
-    label: 'Payments',
+    path: "payments",
+    requiredPermissions: ["PAYOUT_APPROVAL"],
+    label: "Payments",
   },
   bookings: {
-    path: 'bookings',
-    requiredPermissions: ['ORDER_HANDOFF'],
-    label: 'Bookings',
+    path: "bookings",
+    requiredPermissions: ["ORDER_HANDOFF"],
+    label: "Bookings",
   },
 
   // Produce & Inventory
-  'produce-lots': {
-    path: 'produce-lots',
-    requiredPermissions: ['ORDER_HANDOFF'],
-    label: 'Produce Lots',
+  "produce-lots": {
+    path: "produce-lots",
+    requiredPermissions: ["ORDER_HANDOFF"],
+    label: "Produce Lots",
   },
 
   // Logistics
   transport: {
-    path: 'transport',
-    requiredPermissions: ['TRANSPORT_MANAGEMENT'],
-    label: 'Transport',
+    path: "transport",
+    requiredPermissions: ["TRANSPORT_MANAGEMENT"],
+    label: "Transport",
   },
 
   // Disputes & Issues
   disputes: {
-    path: 'disputes',
-    requiredPermissions: ['DISPUTE_MANAGEMENT'],
-    label: 'Disputes',
+    path: "disputes",
+    requiredPermissions: ["DISPUTE_MANAGEMENT"],
+    label: "Disputes",
   },
 
   // Verification
   verification: {
-    path: 'verification',
-    requiredPermissions: ['VERIFICATION_REVIEW'],
-    label: 'Verification',
+    path: "verification",
+    requiredPermissions: ["VERIFICATION_REVIEW"],
+    label: "Verification",
   },
 
   // Analytics & Reporting
   analytics: {
-    path: 'analytics',
-    requiredPermissions: ['AUDIT_LOG_VIEW'],
-    label: 'Analytics',
+    path: "analytics",
+    requiredPermissions: ["AUDIT_LOG_VIEW"],
+    label: "Analytics",
   },
-  'audit-logs': {
-    path: 'audit-logs',
-    requiredPermissions: ['AUDIT_LOG_VIEW'],
-    label: 'Audit Logs',
+  "audit-logs": {
+    path: "audit-logs",
+    requiredPermissions: ["AUDIT_LOG_VIEW"],
+    label: "Audit Logs",
   },
-  'market-intelligence': {
-    path: 'market-intelligence',
-    requiredPermissions: ['MARKET_PRICE_SYNC'],
-    label: 'Market Intelligence',
+  "market-intelligence": {
+    path: "market-intelligence",
+    requiredPermissions: ["MARKET_PRICE_SYNC"],
+    label: "Market Intelligence",
   },
 
   // Settings
   settings: {
-    path: 'settings',
-    requiredPermissions: ['CONFIGURATION'],
-    label: 'Settings',
+    path: "settings",
+    requiredPermissions: ["CONFIGURATION"],
+    label: "Settings",
   },
   notifications: {
-    path: 'notifications',
-    requiredPermissions: ['CONFIGURATION'],
-    label: 'Notifications',
+    path: "notifications",
+    requiredPermissions: ["CONFIGURATION"],
+    label: "Notifications",
   },
   help: {
-    path: 'help',
-    requiredPermissions: ['CONFIGURATION'],
-    label: 'Help',
+    path: "help",
+    requiredPermissions: ["CONFIGURATION"],
+    label: "Help",
   },
-}
+};
 
 /**
  * Extract base path from pathname
@@ -141,12 +141,12 @@ export const PROTECTED_PAGES: Record<string, PageConfig> = {
  */
 function extractBasePath(pathname: string): string {
   // Remove leading slash
-  let path = pathname.startsWith('/') ? pathname.slice(1) : pathname
+  let path = pathname.startsWith("/") ? pathname.slice(1) : pathname;
   // Remove (panel) if present
-  path = path.replace('(panel)', '').replace(/^\//, '')
+  path = path.replace("(panel)", "").replace(/^\//, "");
   // Split and get base segment (handle /farmers/123 -> farmers)
-  const segments = path.split('/').filter(Boolean)
-  return segments[0] || ''
+  const segments = path.split("/").filter(Boolean);
+  return segments[0] || "";
 }
 
 /**
@@ -159,38 +159,36 @@ export function canAccessPage(
   isSuper: boolean,
 ): boolean {
   // SUPER_ADMIN can access everything
-  if (isSuper) return true
+  if (isSuper) return true;
 
-  const basePath = extractBasePath(pathname)
+  const basePath = extractBasePath(pathname);
 
   // Find the page config
-  const page = Object.values(PROTECTED_PAGES).find((p) => p.path === basePath)
+  const page = Object.values(PROTECTED_PAGES).find((p) => p.path === basePath);
 
   // Page not found in PROTECTED_PAGES = SUPER_ADMIN only (deny by default)
-  if (!page) return false
+  if (!page) return false;
 
   // An empty permission list marks a page available to any authenticated user.
-  if (page.requiredPermissions.length === 0) return true
+  if (page.requiredPermissions.length === 0) return true;
 
   // Check if user has any of the required permissions
-  return page.requiredPermissions.some((perm) => permissions.includes(perm))
+  return page.requiredPermissions.some((perm) => permissions.includes(perm));
 }
 
 /**
  * Get all accessible pages for a user
  */
-export function getAccessiblePages(
-  permissions: AdminPermission[],
-  isSuper: boolean,
-): PageConfig[] {
+export function getAccessiblePages(permissions: AdminPermission[], isSuper: boolean): PageConfig[] {
   if (isSuper) {
     // SUPER_ADMIN can see all pages
-    return Object.values(PROTECTED_PAGES)
+    return Object.values(PROTECTED_PAGES);
   }
 
   // ADMIN can see only pages they have permissions for
-  return Object.values(PROTECTED_PAGES).filter((page) =>
-    page.requiredPermissions.length === 0 ||
-    page.requiredPermissions.some((perm) => permissions.includes(perm)),
-  )
+  return Object.values(PROTECTED_PAGES).filter(
+    (page) =>
+      page.requiredPermissions.length === 0 ||
+      page.requiredPermissions.some((perm) => permissions.includes(perm)),
+  );
 }

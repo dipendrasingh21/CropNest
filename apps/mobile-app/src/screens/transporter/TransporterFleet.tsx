@@ -1,14 +1,6 @@
 import { useState } from "react";
 import { Truck } from "lucide-react";
-import {
-  Badge,
-  Button,
-  Card,
-  Field,
-  Sheet,
-  TextInput,
-  type BadgeTone,
-} from "../../components/ui";
+import { Badge, Button, Card, Field, Sheet, TextInput, type BadgeTone } from "../../components/ui";
 import { formatQty } from "../../lib/format";
 import { useStore } from "../../store/store";
 import type { Vehicle } from "../../types";
@@ -82,7 +74,8 @@ export function TransporterFleet() {
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
                 <p className="tnum text-[12px] font-medium text-muted">
-                  Capacity <span className="font-bold text-ink">{formatQty(vehicle.capacityQuintal)}</span>
+                  Capacity{" "}
+                  <span className="font-bold text-ink">{formatQty(vehicle.capacityQuintal)}</span>
                 </p>
                 {vehicle.status === "on_trip" ? (
                   <span className="text-[11.5px] font-medium text-muted">

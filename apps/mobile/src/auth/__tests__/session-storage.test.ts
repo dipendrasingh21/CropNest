@@ -1,11 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import {
-  clearMobileSession,
-  persistMobileSession,
-  readMobileSession,
-} from "../session-storage";
+import { clearMobileSession, persistMobileSession, readMobileSession } from "../session-storage";
 
 const session = {
   accessToken: "access-token",

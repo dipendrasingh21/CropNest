@@ -158,7 +158,11 @@ export function FpoMembers() {
                 </div>
               </div>
               <div className="mt-3 flex justify-end border-t border-line/60 pt-3">
-                <Button size="sm" variant="outline" onClick={() => navigate(`/fpo/members/${member.id}`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate(`/fpo/members/${member.id}`)}
+                >
                   View member
                 </Button>
               </div>
@@ -190,7 +194,10 @@ export function FpoMembers() {
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Primary crop">
-              <SelectInput value={form.crop} onChange={(event) => update("crop", event.target.value)}>
+              <SelectInput
+                value={form.crop}
+                onChange={(event) => update("crop", event.target.value)}
+              >
                 {cropKeys.map((key) => (
                   <option key={key} value={key}>
                     {crops[key].label}
@@ -199,7 +206,10 @@ export function FpoMembers() {
               </SelectInput>
             </Field>
             <Field label="Grade">
-              <SelectInput value={form.grade} onChange={(event) => update("grade", event.target.value)}>
+              <SelectInput
+                value={form.grade}
+                onChange={(event) => update("grade", event.target.value)}
+              >
                 {(["A+", "A", "B", "C"] as Grade[]).map((grade) => (
                   <option key={grade} value={grade}>
                     Grade {grade}

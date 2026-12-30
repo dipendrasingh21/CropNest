@@ -71,7 +71,9 @@ export function NotificationsScreen() {
                 !item.read && "border-mintStrong bg-mint/40",
               )}
             >
-              <span className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full", dotTone[item.tone])} />
+              <span
+                className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full", dotTone[item.tone])}
+              />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-[13.5px] font-bold leading-snug">{item.title}</p>

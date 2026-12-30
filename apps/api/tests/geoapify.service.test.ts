@@ -37,9 +37,9 @@ describe("GeoapifyService", () => {
       json: async () => ({ features: [{ properties: { distance: 12500 } }] }),
     } as Response);
 
-    await expect(
-      service.getDistance({ lat: 12, lng: 77 }, { lat: 13, lng: 78 }),
-    ).resolves.toBe(12.5);
+    await expect(service.getDistance({ lat: 12, lng: 77 }, { lat: 13, lng: 78 })).resolves.toBe(
+      12.5,
+    );
     const requestUrl = new URL(String(fetchMock.mock.calls[0][0]));
     expect(requestUrl.searchParams.get("waypoints")).toBe("12,77|13,78");
     expect(requestUrl.searchParams.get("mode")).toBe("drive");

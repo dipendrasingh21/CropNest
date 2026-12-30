@@ -106,22 +106,45 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
   };
 
   const steps = [
-    { label: "Harvest recorded", note: harvest ? `${harvest.method} harvest · ${formatQty(harvest.qtyQuintal)}` : `${formatQty(lot.qtyQuintal)} harvested`, time: formatDate(lot.harvestDate), done: true },
+    {
+      label: "Harvest recorded",
+      note: harvest
+        ? `${harvest.method} harvest · ${formatQty(harvest.qtyQuintal)}`
+        : `${formatQty(lot.qtyQuintal)} harvested`,
+      time: formatDate(lot.harvestDate),
+      done: true,
+    },
     {
       label: "Quality & moisture assessed",
-      note: report ? `Grade ${report.grade} · ${report.moisturePct}% moisture` : `Grade ${lot.grade} · ${lot.moisturePct}% moisture`,
+      note: report
+        ? `Grade ${report.grade} · ${report.moisturePct}% moisture`
+        : `Grade ${lot.grade} · ${lot.moisturePct}% moisture`,
       time: report ? formatDate(report.testDate) : formatDate(lot.harvestDate),
       done: true,
     },
-    { label: "Lot passport issued", note: "Traceable QR credential generated", time: formatDate(TODAY), done: true },
+    {
+      label: "Lot passport issued",
+      note: "Traceable QR credential generated",
+      time: formatDate(TODAY),
+      done: true,
+    },
     {
       label: lot.verified ? "Verified by CropNest" : "Verification pending",
       note: lot.verified ? "Quality and origin checks passed" : "Awaiting manual verification",
       done: lot.verified,
     },
     {
-      label: lot.status === "sold" ? "Sold to buyer" : lot.status === "in_storage" ? "In storage" : lot.status === "listed" ? "Listed on marketplace" : "Ready for listing",
-      note: lot.storageName ?? (lot.status === "listed" ? "Visible to verified buyers" : "Not listed yet"),
+      label:
+        lot.status === "sold"
+          ? "Sold to buyer"
+          : lot.status === "in_storage"
+            ? "In storage"
+            : lot.status === "listed"
+              ? "Listed on marketplace"
+              : "Ready for listing",
+      note:
+        lot.storageName ??
+        (lot.status === "listed" ? "Visible to verified buyers" : "Not listed yet"),
       done: lot.status !== "ready",
     },
   ];
@@ -130,7 +153,11 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
     <Page
       title="Lot passport"
       subtitle={`${lot.id} · ${crops[lot.crop].label} ${lot.variety}`}
-      extraCrumbs={[{ label: source === "fpo" ? "Consolidated lots" : "My lots", to: listPath }, { label: lot.id }, { label: "Passport" }]}
+      extraCrumbs={[
+        { label: source === "fpo" ? "Consolidated lots" : "My lots", to: listPath },
+        { label: lot.id },
+        { label: "Passport" },
+      ]}
       action={
         <Button size="sm" variant="outline" onClick={download}>
           <Download className="h-4 w-4" /> Download passport
@@ -145,7 +172,9 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
             className="h-24 w-full rounded-2xl object-cover sm:h-20 sm:w-24"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Traceable produce credential</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Traceable produce credential
+            </p>
             <h2 className="mt-1 font-display text-[19px] font-extrabold leading-tight">
               {crops[lot.crop].label} · {lot.variety}
             </h2>
@@ -175,7 +204,10 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
                 { label: "Quantity", value: formatQty(lot.qtyQuintal) },
                 { label: "Harvest date", value: formatDate(lot.harvestDate) },
                 { label: "Origin", value: `${lot.village}, ${lot.district}` },
-                { label: "Producer", value: `${lot.ownerName} (${lot.ownerType === "fpo" ? "FPO" : "Farmer"})` },
+                {
+                  label: "Producer",
+                  value: `${lot.ownerName} (${lot.ownerType === "fpo" ? "FPO" : "Farmer"})`,
+                },
                 { label: "Storage", value: lot.storageName ?? "Not stored yet" },
                 { label: "Current status", value: lot.status.replace("_", " ") },
               ]}
@@ -200,7 +232,9 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="tnum text-[12.5px] font-bold">{formatQty(contributor.qtyQuintal)}</p>
+                      <p className="tnum text-[12.5px] font-bold">
+                        {formatQty(contributor.qtyQuintal)}
+                      </p>
                       <Badge tone={gradeTone[contributor.grade]}>Grade {contributor.grade}</Badge>
                     </div>
                   </div>
@@ -215,7 +249,15 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
             title="Quality report"
             action={
               report ? (
-                <Badge tone={report.status === "passed" ? "success" : report.status === "review" ? "warning" : "danger"}>
+                <Badge
+                  tone={
+                    report.status === "passed"
+                      ? "success"
+                      : report.status === "review"
+                        ? "warning"
+                        : "danger"
+                  }
+                >
                   {report.status}
                 </Badge>
               ) : undefined
@@ -227,7 +269,10 @@ export function LotPassportScreen({ source }: { source: "farmer" | "fpo" }) {
                   { label: "Grade", value: `Grade ${report.grade}` },
                   { label: "Moisture", value: `${report.moisturePct}%` },
                   { label: "Foreign matter", value: `${report.foreignMatterPct}%` },
-                  { label: "Protein", value: report.proteinPct ? `${report.proteinPct}%` : "Not tested" },
+                  {
+                    label: "Protein",
+                    value: report.proteinPct ? `${report.proteinPct}%` : "Not tested",
+                  },
                   { label: "Lab", value: report.lab },
                   { label: "Tested on", value: formatDate(report.testDate) },
                   { label: "Inspector", value: report.inspector },

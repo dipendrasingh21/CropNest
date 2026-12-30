@@ -23,7 +23,10 @@ import {
   farmerTransportRouter,
   transporterRouter,
 } from "./modules/transport/transport.routes";
-import { buyerLocationRouter, transporterLocationRouter } from "./modules/transport/location.routes";
+import {
+  buyerLocationRouter,
+  transporterLocationRouter,
+} from "./modules/transport/location.routes";
 import { notificationRouter } from "./modules/notifications/notification.routes";
 import { deviceTokenRouter } from "./modules/notifications/device-token.routes";
 import { disputeRouter } from "./modules/disputes/dispute.routes";
@@ -115,10 +118,7 @@ const authRateLimiter = rateLimit({
 if (env.nodeEnv !== "development") {
   app.use(generalRateLimiter);
 }
-app.use(
-  "/api/v1/webhooks/payments",
-  express.raw({ type: "application/json", limit: "1mb" }),
-);
+app.use("/api/v1/webhooks/payments", express.raw({ type: "application/json", limit: "1mb" }));
 app.use(express.json());
 app.use(mandatoryReconsentMiddleware);
 

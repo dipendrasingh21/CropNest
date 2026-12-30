@@ -11,7 +11,18 @@ import {
 import { useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { TrendArea, TrendBars } from "../../components/charts";
-import { Badge, Button, Card, EmptyState, Field, Progress, SelectInput, Sheet, StatTile, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Progress,
+  SelectInput,
+  Sheet,
+  StatTile,
+  TextInput,
+} from "../../components/ui";
 import { crops, TODAY } from "../../data/mock";
 import { addDays, formatDate, formatINR, formatQty, shortDate } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -28,9 +39,13 @@ export function ActiveStorageBookingsScreen() {
   const navigate = useNavigate();
   const { bookings, facilities } = useStore();
   const facilityIds = facilities.filter((facility) => facility.mine).map((facility) => facility.id);
-  const active = bookings.filter((booking) => facilityIds.includes(booking.facilityId) && booking.status === "active");
+  const active = bookings.filter(
+    (booking) => facilityIds.includes(booking.facilityId) && booking.status === "active",
+  );
   const endingSoon = active.filter((booking) => {
-    const days = Math.round((new Date(booking.toDate).getTime() - new Date(TODAY).getTime()) / 86400000);
+    const days = Math.round(
+      (new Date(booking.toDate).getTime() - new Date(TODAY).getTime()) / 86400000,
+    );
     return days <= 10;
   });
 
@@ -45,10 +60,30 @@ export function ActiveStorageBookingsScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Active bookings" value={String(active.length)} hint="Produce in chambers" icon={<CalendarDays className="h-4 w-4" />} />
-        <StatTile label="Quantity stored" value={formatQty(active.reduce((sum, item) => sum + item.qtyQuintal, 0))} hint="Across active bookings" tone="info" />
-        <StatTile label="Rent run-rate" value={formatINR(active.reduce((sum, item) => sum + item.amount, 0))} hint="Booked value" tone="success" />
-        <StatTile label="Ending soon" value={String(endingSoon.length)} hint="Within 10 days" tone="accent" />
+        <StatTile
+          label="Active bookings"
+          value={String(active.length)}
+          hint="Produce in chambers"
+          icon={<CalendarDays className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Quantity stored"
+          value={formatQty(active.reduce((sum, item) => sum + item.qtyQuintal, 0))}
+          hint="Across active bookings"
+          tone="info"
+        />
+        <StatTile
+          label="Rent run-rate"
+          value={formatINR(active.reduce((sum, item) => sum + item.amount, 0))}
+          hint="Booked value"
+          tone="success"
+        />
+        <StatTile
+          label="Ending soon"
+          value={String(endingSoon.length)}
+          hint="Within 10 days"
+          tone="accent"
+        />
       </div>
 
       {active.length === 0 ? (
@@ -68,7 +103,10 @@ export function ActiveStorageBookingsScreen() {
             const start = new Date(booking.fromDate).getTime();
             const end = new Date(booking.toDate).getTime();
             const now = new Date(TODAY).getTime();
-            const pct = Math.min(100, Math.max(0, Math.round(((now - start) / (end - start)) * 100)));
+            const pct = Math.min(
+              100,
+              Math.max(0, Math.round(((now - start) / (end - start)) * 100)),
+            );
             const daysLeft = Math.max(0, Math.round((end - now) / 86400000));
             return (
               <Card key={booking.id} className="flex flex-col gap-3 p-4">
@@ -89,7 +127,9 @@ export function ActiveStorageBookingsScreen() {
                     <span className="tnum">
                       {formatDate(booking.fromDate)} → {formatDate(booking.toDate)}
                     </span>
-                    <span className={`tnum font-semibold ${daysLeft <= 10 ? "text-danger" : "text-ink"}`}>
+                    <span
+                      className={`tnum font-semibold ${daysLeft <= 10 ? "text-danger" : "text-ink"}`}
+                    >
                       {daysLeft} days left
                     </span>
                   </div>
@@ -98,9 +138,14 @@ export function ActiveStorageBookingsScreen() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
                   <span className="text-[12px] text-muted">
-                    {booking.requestedBy} · <span className="tnum font-semibold text-ink">{formatINR(booking.amount)}</span>
+                    {booking.requestedBy} ·{" "}
+                    <span className="tnum font-semibold text-ink">{formatINR(booking.amount)}</span>
                   </span>
-                  <Button size="sm" variant="secondary" onClick={() => navigate(`/storage/bookings/${booking.id}`)}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => navigate(`/storage/bookings/${booking.id}`)}
+                  >
                     Booking details
                   </Button>
                 </div>
@@ -123,7 +168,10 @@ export function InventoryDetailScreen() {
 
   if (!item) {
     return (
-      <Page title="Inventory record not found" extraCrumbs={[{ label: "Inventory", to: "/storage/inventory" }]}>
+      <Page
+        title="Inventory record not found"
+        extraCrumbs={[{ label: "Inventory", to: "/storage/inventory" }]}
+      >
         <EmptyState
           icon={<PackageCheck className="h-5 w-5" />}
           title="We couldn't find that inventory record"
@@ -152,8 +200,20 @@ export function InventoryDetailScreen() {
       subtitle={`${item.id} · lot ${item.lotId} · ${item.owner}`}
       extraCrumbs={[{ label: "Inventory", to: "/storage/inventory" }, { label: item.id }]}
       action={
-        <Badge tone={item.status === "stored" ? "success" : item.status === "checked_out" ? "neutral" : "info"}>
-          {item.status === "stored" ? "In storage" : item.status === "checked_out" ? "Checked out" : "Released"}
+        <Badge
+          tone={
+            item.status === "stored"
+              ? "success"
+              : item.status === "checked_out"
+                ? "neutral"
+                : "info"
+          }
+        >
+          {item.status === "stored"
+            ? "In storage"
+            : item.status === "checked_out"
+              ? "Checked out"
+              : "Released"}
         </Badge>
       }
     >
@@ -172,7 +232,10 @@ export function InventoryDetailScreen() {
                 { label: "Stored since", value: formatDate(item.sinceDate) },
                 { label: "Chamber temperature", value: `${item.tempC}°C` },
                 { label: "Chamber humidity", value: `${item.humidity}%` },
-                { label: "Storage booked until", value: item.daysLeft > 0 ? `${days} days remaining` : "Tenure ended" },
+                {
+                  label: "Storage booked until",
+                  value: item.daysLeft > 0 ? `${days} days remaining` : "Tenure ended",
+                },
                 { label: "Status", value: item.status === "stored" ? "In storage" : "Checked out" },
               ]}
             />
@@ -221,7 +284,10 @@ export function InventoryDetailScreen() {
             {readings.length > 0 ? (
               <div className="mt-3 flex flex-col gap-2">
                 {readings.map((reading) => (
-                  <div key={reading.id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface2/70 px-3.5 py-2.5">
+                  <div
+                    key={reading.id}
+                    className="flex items-center justify-between gap-2 rounded-2xl bg-surface2/70 px-3.5 py-2.5"
+                  >
                     <span className="text-[12px] text-muted">
                       {formatDate(reading.recordedAt.slice(0, 10))} · {reading.recordedAt.slice(11)}
                     </span>
@@ -237,7 +303,12 @@ export function InventoryDetailScreen() {
                 No sensor readings recorded for this chamber yet.
               </p>
             )}
-            <Button size="sm" variant="outline" className="mt-3" onClick={() => navigate("/storage/temperature")}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-3"
+              onClick={() => navigate("/storage/temperature")}
+            >
               Temperature records
             </Button>
           </DetailSection>
@@ -248,10 +319,18 @@ export function InventoryDetailScreen() {
                 items={[
                   { label: "Name", value: facility.name },
                   { label: "Address", value: `${facility.address}, ${facility.district}` },
-                  { label: "Rate", value: `${formatINR(facility.ratePerQuintalMonth)} / qtl / month` },
+                  {
+                    label: "Rate",
+                    value: `${formatINR(facility.ratePerQuintalMonth)} / qtl / month`,
+                  },
                 ]}
               />
-              <Button size="sm" variant="outline" className="mt-3" onClick={() => navigate(`/storage/facilities/${facility.id}`)}>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-3"
+                onClick={() => navigate(`/storage/facilities/${facility.id}`)}
+              >
                 View facility
               </Button>
             </DetailSection>
@@ -267,9 +346,13 @@ export function InventoryDetailScreen() {
 export function CheckInProduceScreen() {
   const navigate = useNavigate();
   const { bookings, facilities, inventory, create, update, patch, makeId, toast } = useStore();
-  const myFacilityIds = facilities.filter((facility) => facility.mine).map((facility) => facility.id);
+  const myFacilityIds = facilities
+    .filter((facility) => facility.mine)
+    .map((facility) => facility.id);
   const eligibleBookings = bookings.filter(
-    (booking) => myFacilityIds.includes(booking.facilityId) && (booking.status === "active" || booking.status === "pending"),
+    (booking) =>
+      myFacilityIds.includes(booking.facilityId) &&
+      (booking.status === "active" || booking.status === "pending"),
   );
 
   const [bookingId, setBookingId] = useState("");
@@ -298,14 +381,19 @@ export function CheckInProduceScreen() {
     if (!booking) next.booking = "Select a booking to check in against";
     if (!chamber) next.chamber = "Select a chamber";
     if (!Number.isFinite(qtyValue) || qtyValue <= 0) next.qty = "Enter quantity above 0 qtl";
-    else if (booking && qtyValue > booking.qtyQuintal) next.qty = `Booking is for ${formatQty(booking.qtyQuintal)} only`;
-    if (!Number.isFinite(moistureValue) || moistureValue <= 0 || moistureValue > 40) next.moisture = "Enter moisture between 1 and 40%";
+    else if (booking && qtyValue > booking.qtyQuintal)
+      next.qty = `Booking is for ${formatQty(booking.qtyQuintal)} only`;
+    if (!Number.isFinite(moistureValue) || moistureValue <= 0 || moistureValue > 40)
+      next.moisture = "Enter moisture between 1 and 40%";
     setErrors(next);
     if (Object.keys(next).length > 0 || !booking || !facility) return;
 
     const chamberObj = facility.chambers.find((item) => item.name === chamber);
     const item = {
-      id: makeId("INV", inventory.map((entry) => entry.id)),
+      id: makeId(
+        "INV",
+        inventory.map((entry) => entry.id),
+      ),
       lotId: booking.lotId ?? `LOT-${booking.id.slice(-4)}`,
       facilityId: facility.id,
       facilityName: facility.name,
@@ -349,11 +437,15 @@ export function CheckInProduceScreen() {
           ) : (
             <div className="flex flex-col gap-3.5">
               <Field label="Booking" error={errors.booking}>
-                <SelectInput value={bookingId} onChange={(event) => selectBooking(event.target.value)}>
+                <SelectInput
+                  value={bookingId}
+                  onChange={(event) => selectBooking(event.target.value)}
+                >
                   <option value="">Select booking</option>
                   {eligibleBookings.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.id} · {crops[item.crop].label} {formatQty(item.qtyQuintal)} · {item.requestedBy} · {item.status}
+                      {item.id} · {crops[item.crop].label} {formatQty(item.qtyQuintal)} ·{" "}
+                      {item.requestedBy} · {item.status}
                     </option>
                   ))}
                 </SelectInput>
@@ -362,30 +454,43 @@ export function CheckInProduceScreen() {
               {booking ? (
                 <div className="grid grid-cols-2 gap-2.5 rounded-2xl bg-surface2/70 p-3.5 text-[12px] sm:grid-cols-4">
                   <div>
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Produce</p>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Produce
+                    </p>
                     <p className="mt-0.5 font-semibold">{crops[booking.crop].label}</p>
                   </div>
                   <div>
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Lot</p>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Lot
+                    </p>
                     <p className="mt-0.5 font-semibold">{booking.lotId ?? "Not linked"}</p>
                   </div>
                   <div>
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Owner</p>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Owner
+                    </p>
                     <p className="mt-0.5 truncate font-semibold">{booking.requestedBy}</p>
                   </div>
                   <div>
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Booked</p>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Booked
+                    </p>
                     <p className="tnum mt-0.5 font-semibold">{formatQty(booking.qtyQuintal)}</p>
                   </div>
                 </div>
               ) : null}
 
               <Field label="Chamber" error={errors.chamber}>
-                <SelectInput value={chamber} onChange={(event) => setChamber(event.target.value)} disabled={!facility}>
+                <SelectInput
+                  value={chamber}
+                  onChange={(event) => setChamber(event.target.value)}
+                  disabled={!facility}
+                >
                   <option value="">Select chamber</option>
                   {facility?.chambers.map((item) => (
                     <option key={item.id} value={item.name}>
-                      {item.name} · {item.capacityQuintal - item.occupiedQuintal} qtl free · {item.tempC}°C
+                      {item.name} · {item.capacityQuintal - item.occupiedQuintal} qtl free ·{" "}
+                      {item.tempC}°C
                     </option>
                   ))}
                 </SelectInput>
@@ -393,10 +498,19 @@ export function CheckInProduceScreen() {
 
               <div className="grid grid-cols-2 gap-3.5">
                 <Field label="Quantity received (qtl)" error={errors.qty}>
-                  <TextInput inputMode="decimal" value={qty} onChange={(event) => setQty(event.target.value)} placeholder="e.g. 300" />
+                  <TextInput
+                    inputMode="decimal"
+                    value={qty}
+                    onChange={(event) => setQty(event.target.value)}
+                    placeholder="e.g. 300"
+                  />
                 </Field>
                 <Field label="Intake moisture (%)" error={errors.moisture}>
-                  <TextInput inputMode="decimal" value={moisture} onChange={(event) => setMoisture(event.target.value)} />
+                  <TextInput
+                    inputMode="decimal"
+                    value={moisture}
+                    onChange={(event) => setMoisture(event.target.value)}
+                  />
                 </Field>
               </div>
 
@@ -420,13 +534,18 @@ export function CheckInProduceScreen() {
           <DetailSection
             title="Recently checked in"
             action={
-              <Link to="/storage/inventory" className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+              <Link
+                to="/storage/inventory"
+                className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+              >
                 Inventory
               </Link>
             }
           >
             {recent.length === 0 ? (
-              <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">No produce in storage yet.</p>
+              <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
+                No produce in storage yet.
+              </p>
             ) : (
               <div className="flex flex-col gap-2">
                 {recent.map((item) => (
@@ -465,7 +584,10 @@ export function TemperatureRecordsScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = sensorReadings.find((item) => item.id === selectedId) ?? null;
 
-  const chambers = useMemo(() => Array.from(new Set(sensorReadings.map((item) => item.chamber))), [sensorReadings]);
+  const chambers = useMemo(
+    () => Array.from(new Set(sensorReadings.map((item) => item.chamber))),
+    [sensorReadings],
+  );
   const filtered = sensorReadings.filter((item) => chamber === "all" || item.chamber === chamber);
 
   const trend = useMemo(() => {
@@ -519,7 +641,11 @@ export function TemperatureRecordsScreen() {
       key: "tempC",
       header: "Temperature",
       render: (row) => (
-        <span className={`tnum font-semibold ${row.status === "alert" ? "text-danger" : "text-ink"}`}>{row.tempC}°C</span>
+        <span
+          className={`tnum font-semibold ${row.status === "alert" ? "text-danger" : "text-ink"}`}
+        >
+          {row.tempC}°C
+        </span>
       ),
       sortValue: (row) => row.tempC,
     },
@@ -527,7 +653,9 @@ export function TemperatureRecordsScreen() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "alert" ? "danger" : "success"}>{row.status === "alert" ? "Out of range" : "Normal"}</Badge>
+        <Badge tone={row.status === "alert" ? "danger" : "success"}>
+          {row.status === "alert" ? "Out of range" : "Normal"}
+        </Badge>
       ),
       sortValue: (row) => row.status,
     },
@@ -544,10 +672,26 @@ export function TemperatureRecordsScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Average temperature" value={`${avg.toFixed(1)}°C`} hint={`${filtered.length} readings`} icon={<Thermometer className="h-4 w-4" />} />
+        <StatTile
+          label="Average temperature"
+          value={`${avg.toFixed(1)}°C`}
+          hint={`${filtered.length} readings`}
+          icon={<Thermometer className="h-4 w-4" />}
+        />
         <StatTile label="Lowest" value={`${min.toFixed(1)}°C`} hint="Coldest reading" tone="info" />
-        <StatTile label="Highest" value={`${max.toFixed(1)}°C`} hint="Warmest reading" tone="accent" />
-        <StatTile label="Out of range" value={String(alerts)} hint="Alerts triggered" tone="success" icon={<BellRing className="h-4 w-4" />} />
+        <StatTile
+          label="Highest"
+          value={`${max.toFixed(1)}°C`}
+          hint="Warmest reading"
+          tone="accent"
+        />
+        <StatTile
+          label="Out of range"
+          value={String(alerts)}
+          hint="Alerts triggered"
+          tone="success"
+          icon={<BellRing className="h-4 w-4" />}
+        />
       </div>
 
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -555,7 +699,9 @@ export function TemperatureRecordsScreen() {
           type="button"
           onClick={() => setChamber("all")}
           className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${
-            chamber === "all" ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted"
+            chamber === "all"
+              ? "border-brand bg-brand text-brandInk"
+              : "border-line bg-surface text-muted"
           }`}
         >
           All chambers
@@ -566,7 +712,9 @@ export function TemperatureRecordsScreen() {
             type="button"
             onClick={() => setChamber(item)}
             className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${
-              chamber === item ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted"
+              chamber === item
+                ? "border-brand bg-brand text-brandInk"
+                : "border-line bg-surface text-muted"
             }`}
           >
             {item}
@@ -576,7 +724,9 @@ export function TemperatureRecordsScreen() {
 
       <Card>
         <p className="text-[13px] font-bold">Average temperature trend</p>
-        <p className="text-[11.5px] text-muted">Daily average across selected chambers · mock sensor data</p>
+        <p className="text-[11.5px] text-muted">
+          Daily average across selected chambers · mock sensor data
+        </p>
         {trend.length > 0 ? (
           <TrendArea data={trend} gradientId="storage-temp" formatter={(value) => `${value}°C`} />
         ) : (
@@ -604,17 +754,27 @@ export function TemperatureRecordsScreen() {
         ]}
         pageSize={8}
         exportName="storage-temperature-records"
-        empty={{ title: "No temperature readings", body: "Sensor readings appear here once chambers are monitored." }}
+        empty={{
+          title: "No temperature readings",
+          body: "Sensor readings appear here once chambers are monitored.",
+        }}
       />
 
-      <Sheet open={Boolean(selected)} onClose={() => setSelectedId(null)} title={selected ? `Reading ${selected.id}` : "Reading"}>
+      <Sheet
+        open={Boolean(selected)}
+        onClose={() => setSelectedId(null)}
+        title={selected ? `Reading ${selected.id}` : "Reading"}
+      >
         {selected ? (
           <InfoGrid
             items={[
               { label: "Chamber", value: selected.chamber },
               { label: "Temperature", value: `${selected.tempC}°C` },
               { label: "Humidity", value: `${selected.humidity}%` },
-              { label: "Recorded at", value: `${formatDate(selected.recordedAt.slice(0, 10))} · ${selected.recordedAt.slice(11, 16)}` },
+              {
+                label: "Recorded at",
+                value: `${formatDate(selected.recordedAt.slice(0, 10))} · ${selected.recordedAt.slice(11, 16)}`,
+              },
               { label: "Status", value: selected.status === "alert" ? "Out of range" : "Normal" },
               { label: "Facility", value: selected.facilityId },
             ]}
@@ -630,7 +790,10 @@ export function TemperatureRecordsScreen() {
 export function HumidityRecordsScreen() {
   const { sensorReadings } = useStore();
   const [chamber, setChamber] = useState("all");
-  const chambers = useMemo(() => Array.from(new Set(sensorReadings.map((item) => item.chamber))), [sensorReadings]);
+  const chambers = useMemo(
+    () => Array.from(new Set(sensorReadings.map((item) => item.chamber))),
+    [sensorReadings],
+  );
   const filtered = sensorReadings.filter((item) => chamber === "all" || item.chamber === chamber);
 
   const trend = useMemo(() => {
@@ -684,7 +847,9 @@ export function HumidityRecordsScreen() {
       key: "humidity",
       header: "Humidity",
       render: (row) => (
-        <span className={`tnum font-semibold ${row.humidity < 70 ? "text-danger" : "text-ink"}`}>{row.humidity}%</span>
+        <span className={`tnum font-semibold ${row.humidity < 70 ? "text-danger" : "text-ink"}`}>
+          {row.humidity}%
+        </span>
       ),
       sortValue: (row) => row.humidity,
     },
@@ -698,7 +863,9 @@ export function HumidityRecordsScreen() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.humidity < 70 ? "warning" : "success"}>{row.humidity < 70 ? "Dry air" : "Optimal"}</Badge>
+        <Badge tone={row.humidity < 70 ? "warning" : "success"}>
+          {row.humidity < 70 ? "Dry air" : "Optimal"}
+        </Badge>
       ),
       sortValue: (row) => (row.humidity < 70 ? "dry" : "optimal"),
     },
@@ -710,10 +877,20 @@ export function HumidityRecordsScreen() {
       subtitle="Relative humidity history per chamber so stored produce stays in its ideal moisture band."
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Average humidity" value={`${avg.toFixed(0)}%`} hint={`${filtered.length} readings`} icon={<Droplets className="h-4 w-4" />} />
+        <StatTile
+          label="Average humidity"
+          value={`${avg.toFixed(0)}%`}
+          hint={`${filtered.length} readings`}
+          icon={<Droplets className="h-4 w-4" />}
+        />
         <StatTile label="Lowest" value={`${min}%`} hint="Driest reading" tone="accent" />
         <StatTile label="Highest" value={`${max}%`} hint="Most humid reading" tone="info" />
-        <StatTile label="Dry air readings" value={String(dry)} hint="Below 70% humidity" tone="success" />
+        <StatTile
+          label="Dry air readings"
+          value={String(dry)}
+          hint="Below 70% humidity"
+          tone="success"
+        />
       </div>
 
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -721,7 +898,9 @@ export function HumidityRecordsScreen() {
           type="button"
           onClick={() => setChamber("all")}
           className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${
-            chamber === "all" ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted"
+            chamber === "all"
+              ? "border-brand bg-brand text-brandInk"
+              : "border-line bg-surface text-muted"
           }`}
         >
           All chambers
@@ -732,7 +911,9 @@ export function HumidityRecordsScreen() {
             type="button"
             onClick={() => setChamber(item)}
             className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${
-              chamber === item ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted"
+              chamber === item
+                ? "border-brand bg-brand text-brandInk"
+                : "border-line bg-surface text-muted"
             }`}
           >
             {item}
@@ -742,7 +923,9 @@ export function HumidityRecordsScreen() {
 
       <Card>
         <p className="text-[13px] font-bold">Average humidity trend</p>
-        <p className="text-[11.5px] text-muted">Daily average relative humidity · mock sensor data</p>
+        <p className="text-[11.5px] text-muted">
+          Daily average relative humidity · mock sensor data
+        </p>
         {trend.length > 0 ? (
           <TrendBars data={trend} formatter={(value) => `${value}%`} />
         ) : (
@@ -762,7 +945,10 @@ export function HumidityRecordsScreen() {
         searchPlaceholder="Search chamber or humidity"
         pageSize={8}
         exportName="storage-humidity-records"
-        empty={{ title: "No humidity readings", body: "Humidity readings appear here once chambers are monitored." }}
+        empty={{
+          title: "No humidity readings",
+          body: "Humidity readings appear here once chambers are monitored.",
+        }}
       />
     </Page>
   );
@@ -789,7 +975,8 @@ const taskStatusLabel: Record<MaintenanceTask["status"], string> = {
 export function MaintenanceScreen() {
   const navigate = useNavigate();
   const { maintenanceTasks, facilities } = useStore();
-  const facilityName = (facilityId: string) => facilities.find((item) => item.id === facilityId)?.name ?? facilityId;
+  const facilityName = (facilityId: string) =>
+    facilities.find((item) => item.id === facilityId)?.name ?? facilityId;
 
   const columns: DataColumn<MaintenanceTask>[] = [
     {
@@ -821,7 +1008,9 @@ export function MaintenanceScreen() {
       key: "priority",
       header: "Priority",
       render: (row) => (
-        <Badge tone={priorityTone[row.priority]}>{row.priority.charAt(0).toUpperCase() + row.priority.slice(1)}</Badge>
+        <Badge tone={priorityTone[row.priority]}>
+          {row.priority.charAt(0).toUpperCase() + row.priority.slice(1)}
+        </Badge>
       ),
       sortValue: (row) => row.priority,
     },
@@ -840,7 +1029,9 @@ export function MaintenanceScreen() {
     {
       key: "status",
       header: "Status",
-      render: (row) => <Badge tone={taskStatusTone[row.status]}>{taskStatusLabel[row.status]}</Badge>,
+      render: (row) => (
+        <Badge tone={taskStatusTone[row.status]}>{taskStatusLabel[row.status]}</Badge>
+      ),
       sortValue: (row) => row.status,
     },
   ];
@@ -856,10 +1047,33 @@ export function MaintenanceScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Open tasks" value={String(maintenanceTasks.filter((task) => task.status === "open").length)} hint="To be scheduled" tone="accent" />
-        <StatTile label="In progress" value={String(maintenanceTasks.filter((task) => task.status === "in_progress").length)} hint="With technicians" tone="info" icon={<Wrench className="h-4 w-4" />} />
-        <StatTile label="High priority" value={String(maintenanceTasks.filter((task) => task.priority === "high" && task.status !== "done").length)} hint="Needs immediate attention" tone="success" />
-        <StatTile label="Completed" value={String(maintenanceTasks.filter((task) => task.status === "done").length)} hint="Signed off" />
+        <StatTile
+          label="Open tasks"
+          value={String(maintenanceTasks.filter((task) => task.status === "open").length)}
+          hint="To be scheduled"
+          tone="accent"
+        />
+        <StatTile
+          label="In progress"
+          value={String(maintenanceTasks.filter((task) => task.status === "in_progress").length)}
+          hint="With technicians"
+          tone="info"
+          icon={<Wrench className="h-4 w-4" />}
+        />
+        <StatTile
+          label="High priority"
+          value={String(
+            maintenanceTasks.filter((task) => task.priority === "high" && task.status !== "done")
+              .length,
+          )}
+          hint="Needs immediate attention"
+          tone="success"
+        />
+        <StatTile
+          label="Completed"
+          value={String(maintenanceTasks.filter((task) => task.status === "done").length)}
+          hint="Signed off"
+        />
       </div>
 
       <DataTable
@@ -867,7 +1081,9 @@ export function MaintenanceScreen() {
         columns={columns}
         rowKey={(row) => row.id}
         onRowClick={(row) => navigate(`/storage/maintenance/${row.id}`)}
-        searchText={(row) => `${row.id} ${row.title} ${row.assignee} ${row.chamber} ${facilityName(row.facilityId)}`}
+        searchText={(row) =>
+          `${row.id} ${row.title} ${row.assignee} ${row.chamber} ${facilityName(row.facilityId)}`
+        }
         searchPlaceholder="Search task, chamber or assignee"
         filters={[
           {
@@ -912,7 +1128,13 @@ export function MaintenanceNewScreen() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "title", label: "Task title", required: true, span: 2, placeholder: "e.g. Compressor belt replacement" },
+      {
+        name: "title",
+        label: "Task title",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Compressor belt replacement",
+      },
       {
         name: "facilityId",
         label: "Facility",
@@ -920,13 +1142,21 @@ export function MaintenanceNewScreen() {
         required: true,
         options: facilities.map((facility) => ({ value: facility.id, label: facility.name })),
       },
-      { name: "chamber", label: "Chamber / area", required: true, placeholder: "e.g. Chamber 4 · Cold" },
+      {
+        name: "chamber",
+        label: "Chamber / area",
+        required: true,
+        placeholder: "e.g. Chamber 4 · Cold",
+      },
       {
         name: "category",
         label: "Category",
         type: "select",
         required: true,
-        options: ["Repair", "Inspection", "Cleaning", "Calibration"].map((item) => ({ value: item, label: item })),
+        options: ["Repair", "Inspection", "Cleaning", "Calibration"].map((item) => ({
+          value: item,
+          label: item,
+        })),
       },
       {
         name: "priority",
@@ -940,8 +1170,19 @@ export function MaintenanceNewScreen() {
         ],
       },
       { name: "dueDate", label: "Due date", type: "date", required: true },
-      { name: "assignee", label: "Assign to", required: true, placeholder: "e.g. ColdTech Services" },
-      { name: "notes", label: "Notes", type: "textarea", span: 2, placeholder: "Issue details, spare parts, access needs…" },
+      {
+        name: "assignee",
+        label: "Assign to",
+        required: true,
+        placeholder: "e.g. ColdTech Services",
+      },
+      {
+        name: "notes",
+        label: "Notes",
+        type: "textarea",
+        span: 2,
+        placeholder: "Issue details, spare parts, access needs…",
+      },
     ],
     [facilities],
   );
@@ -963,7 +1204,10 @@ export function MaintenanceNewScreen() {
   const submit = () => {
     if (!form.validate()) return;
     const task: MaintenanceTask = {
-      id: makeId("MNT", maintenanceTasks.map((item) => item.id)),
+      id: makeId(
+        "MNT",
+        maintenanceTasks.map((item) => item.id),
+      ),
       facilityId: form.values.facilityId,
       chamber: form.values.chamber.trim(),
       title: form.values.title.trim(),
@@ -993,12 +1237,22 @@ export function MaintenanceNewScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               <Wrench className="h-4 w-4" /> Schedule task
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate("/storage/maintenance")}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/storage/maintenance")}
+            >
               Cancel
             </Button>
           </div>
@@ -1016,7 +1270,10 @@ export function MaintenanceDetailScreen() {
 
   if (!task) {
     return (
-      <Page title="Task not found" extraCrumbs={[{ label: "Maintenance", to: "/storage/maintenance" }]}>
+      <Page
+        title="Task not found"
+        extraCrumbs={[{ label: "Maintenance", to: "/storage/maintenance" }]}
+      >
         <EmptyState
           icon={<Wrench className="h-5 w-5" />}
           title="We couldn't find that maintenance task"
@@ -1045,7 +1302,10 @@ export function MaintenanceDetailScreen() {
           <InfoGrid
             items={[
               { label: "Category", value: task.category },
-              { label: "Priority", value: <Badge tone={priorityTone[task.priority]}>{task.priority}</Badge> },
+              {
+                label: "Priority",
+                value: <Badge tone={priorityTone[task.priority]}>{task.priority}</Badge>,
+              },
               { label: "Due date", value: formatDate(task.dueDate) },
               { label: "Assigned to", value: task.assignee },
               { label: "Facility", value: facility?.name ?? task.facilityId },
@@ -1053,7 +1313,9 @@ export function MaintenanceDetailScreen() {
             ]}
           />
           {task.notes ? (
-            <p className="mt-4 rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">{task.notes}</p>
+            <p className="mt-4 rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">
+              {task.notes}
+            </p>
           ) : null}
 
           <div className="mt-4 flex flex-wrap gap-2 border-t border-line/60 pt-4">
@@ -1107,7 +1369,12 @@ export function MaintenanceDetailScreen() {
                     { label: "Chambers", value: String(facility.chambers.length) },
                   ]}
                 />
-                <Button size="sm" variant="outline" className="mt-3" onClick={() => navigate(`/storage/facilities/${facility.id}`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-3"
+                  onClick={() => navigate(`/storage/facilities/${facility.id}`)}
+                >
                   View facility
                 </Button>
               </>
@@ -1118,8 +1385,8 @@ export function MaintenanceDetailScreen() {
           <Card className="p-4">
             <p className="text-[13px] font-bold">Maintenance tip</p>
             <p className="mt-1 text-[12px] leading-relaxed text-muted">
-              Cold chambers should be calibrated quarterly and inspected for door seals and defrost cycles before peak
-              storage season.
+              Cold chambers should be calibrated quarterly and inspected for door seals and defrost
+              cycles before peak storage season.
             </p>
           </Card>
         </div>
@@ -1176,7 +1443,9 @@ export function SensorAlertsScreen() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "alert" ? "danger" : "success"}>{row.status === "alert" ? "Needs attention" : "Resolved"}</Badge>
+        <Badge tone={row.status === "alert" ? "danger" : "success"}>
+          {row.status === "alert" ? "Needs attention" : "Resolved"}
+        </Badge>
       ),
       sortValue: (row) => row.status,
     },
@@ -1205,9 +1474,24 @@ export function SensorAlertsScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Open alerts" value={String(alerts.length)} hint="Out-of-range readings" tone="accent" icon={<BellRing className="h-4 w-4" />} />
-        <StatTile label="Chambers monitored" value={String(chambersMonitored)} hint="With live sensors" tone="info" />
-        <StatTile label="Total readings" value={String(sensorReadings.length)} hint="Last 14 days" />
+        <StatTile
+          label="Open alerts"
+          value={String(alerts.length)}
+          hint="Out-of-range readings"
+          tone="accent"
+          icon={<BellRing className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Chambers monitored"
+          value={String(chambersMonitored)}
+          hint="With live sensors"
+          tone="info"
+        />
+        <StatTile
+          label="Total readings"
+          value={String(sensorReadings.length)}
+          hint="Last 14 days"
+        />
         <StatTile
           label="Latest reading"
           value={latest ? `${latest.tempC}°C` : "—"}
@@ -1227,7 +1511,9 @@ export function SensorAlertsScreen() {
               view === option ? "bg-surface text-ink shadow-card" : "text-muted"
             }`}
           >
-            {option === "alerts" ? `Alerts (${alerts.length})` : `All readings (${sensorReadings.length})`}
+            {option === "alerts"
+              ? `Alerts (${alerts.length})`
+              : `All readings (${sensorReadings.length})`}
           </button>
         ))}
       </div>

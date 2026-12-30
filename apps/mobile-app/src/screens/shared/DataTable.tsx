@@ -172,7 +172,12 @@ export function DataTable<T>({
             </SelectInput>
           ))}
           {exportName ? (
-            <Button variant="outline" size="sm" onClick={handleExport} disabled={sorted.length === 0}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExport}
+              disabled={sorted.length === 0}
+            >
               <Download className="h-4 w-4" /> Export CSV
             </Button>
           ) : null}
@@ -211,7 +216,11 @@ export function DataTable<T>({
                   <tr className="border-b border-line/70 bg-surface2/60">
                     {columns.map((column) => {
                       const active = sort?.key === column.key;
-                      const SortIcon = !active ? ArrowUpDown : sort?.dir === "asc" ? ArrowUp : ArrowDown;
+                      const SortIcon = !active
+                        ? ArrowUpDown
+                        : sort?.dir === "asc"
+                          ? ArrowUp
+                          : ArrowDown;
                       return (
                         <th
                           key={column.key}
@@ -237,7 +246,11 @@ export function DataTable<T>({
                         </th>
                       );
                     })}
-                    {onRowClick ? <th className="w-10 px-4 py-3"><span className="sr-only">Open</span></th> : null}
+                    {onRowClick ? (
+                      <th className="w-10 px-4 py-3">
+                        <span className="sr-only">Open</span>
+                      </th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -266,7 +279,10 @@ export function DataTable<T>({
                       {columns.map((column) => (
                         <td
                           key={column.key}
-                          className={cn("px-4 py-3 align-middle text-[13px] text-ink", column.className)}
+                          className={cn(
+                            "px-4 py-3 align-middle text-[13px] text-ink",
+                            column.className,
+                          )}
                         >
                           {column.render(row)}
                         </td>
@@ -316,8 +332,8 @@ export function DataTable<T>({
           {totalPages > 1 ? (
             <div className="flex items-center justify-between gap-3 text-[12px] font-medium text-muted">
               <span className="tnum">
-                Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, sorted.length)} of{" "}
-                {sorted.length}
+                Showing {(safePage - 1) * pageSize + 1}–
+                {Math.min(safePage * pageSize, sorted.length)} of {sorted.length}
               </span>
               <div className="flex items-center gap-1.5">
                 <Button

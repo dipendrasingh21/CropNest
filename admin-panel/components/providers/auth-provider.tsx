@@ -1,42 +1,42 @@
-'use client'
+"use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react'
-import { useAuth as useAuthHook, type AdminPermission, type DemoUser } from '@/lib/auth'
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { useAuth as useAuthHook, type AdminPermission, type DemoUser } from "@/lib/auth";
 
-export type AuthState = 'loading' | 'logged-in' | 'logged-out'
+export type AuthState = "loading" | "logged-in" | "logged-out";
 
 interface AuthContextType {
-  state: AuthState
-  user: DemoUser | null
-  error: string | null
-  login: (identifier: string, password: string, captchaToken?: string) => Promise<boolean>
-  logout: () => Promise<void>
-  hasPermission: (permission: AdminPermission) => boolean
+  state: AuthState;
+  user: DemoUser | null;
+  error: string | null;
+  login: (identifier: string, password: string, captchaToken?: string) => Promise<boolean>;
+  logout: () => Promise<void>;
+  hasPermission: (permission: AdminPermission) => boolean;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null)
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const auth = useAuthHook()
-  const [mounted, setMounted] = useState(false)
+  const auth = useAuthHook();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    auth.restoreSession()
-    setMounted(true)
-  }, [auth.restoreSession])
+    auth.restoreSession();
+    setMounted(true);
+  }, [auth.restoreSession]);
 
-  const state: AuthState = !mounted ? 'loading' : auth.isAuthenticated ? 'logged-in' : 'logged-out'
+  const state: AuthState = !mounted ? "loading" : auth.isAuthenticated ? "logged-in" : "logged-out";
 
   const contextLogout = useCallback(async () => {
-    auth.logout()
-  }, [auth.logout])
+    auth.logout();
+  }, [auth.logout]);
 
   const contextLogin = useCallback(
     async (identifier: string, password: string, captchaToken?: string) => {
-      return auth.login(identifier, password, captchaToken)
+      return auth.login(identifier, password, captchaToken);
     },
     [auth.login],
-  )
+  );
 
   const value: AuthContextType = {
     state,
@@ -45,16 +45,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: contextLogin,
     logout: contextLogout,
     hasPermission: auth.hasPermission,
-  }
+  };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuthContext() {
-  const context = useContext(AuthContext)
+  const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuthContext must be used inside AuthProvider')
+    throw new Error("useAuthContext must be used inside AuthProvider");
   }
-  return context
+  return context;
 }
-

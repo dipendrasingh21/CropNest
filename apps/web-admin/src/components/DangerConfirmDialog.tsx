@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ConfirmDialog } from './ConfirmDialog';
+import React, { useState, useEffect } from "react";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export interface DangerConfirmDialogProps {
   open: boolean;
@@ -20,15 +20,15 @@ export const DangerConfirmDialog: React.FC<DangerConfirmDialogProps> = ({
   open,
   title,
   description,
-  confirmLabel = 'Confirm Action',
-  cancelLabel = 'Cancel',
+  confirmLabel = "Confirm Action",
+  cancelLabel = "Cancel",
   onConfirm,
   onCancel,
   confirmDisabled = false,
   children,
-  className = '',
+  className = "",
   requireConfirmationCheckbox = true,
-  checkboxLabel = 'I understand this action cannot be undone',
+  checkboxLabel = "I understand this action cannot be undone",
 }) => {
   const [checked, setChecked] = useState(false);
 
@@ -52,31 +52,29 @@ export const DangerConfirmDialog: React.FC<DangerConfirmDialogProps> = ({
       confirmDisabled={isConfirmDisabled}
       className={className}
     >
-      {description && (
-        <div style={{ color: 'var(--muted)', marginBottom: 16 }}>{description}</div>
-      )}
+      {description && <div style={{ color: "var(--muted)", marginBottom: 16 }}>{description}</div>}
       {children}
       {requireConfirmationCheckbox && (
         <label
           style={{
-            display: 'flex',
-            alignItems: 'flex-start',
+            display: "flex",
+            alignItems: "flex-start",
             gap: 10,
             padding: 12,
             borderRadius: 12,
-            background: 'var(--danger-soft)',
-            border: '1px solid rgba(220, 38, 38, 0.2)',
-            cursor: 'pointer',
-            userSelect: 'none',
+            background: "var(--danger-soft)",
+            border: "1px solid rgba(220, 38, 38, 0.2)",
+            cursor: "pointer",
+            userSelect: "none",
           }}
         >
           <input
             type="checkbox"
             checked={checked}
             onChange={(e) => setChecked(e.target.checked)}
-            style={{ marginTop: 3, cursor: 'pointer' }}
+            style={{ marginTop: 3, cursor: "pointer" }}
           />
-          <span style={{ fontSize: '0.9rem', color: 'var(--danger)', fontWeight: 500 }}>
+          <span style={{ fontSize: "0.9rem", color: "var(--danger)", fontWeight: 500 }}>
             {checkboxLabel}
           </span>
         </label>

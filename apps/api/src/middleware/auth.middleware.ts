@@ -36,7 +36,6 @@ export async function authMiddleware(
         statusCode: 401,
       });
     }
-
   } catch (error) {
     if (error instanceof AppError) {
       next(error);

@@ -76,9 +76,7 @@ export function FarmerHome() {
             <p className="text-[10.5px] font-semibold uppercase tracking-wide text-brandInk/70">
               Available to sell
             </p>
-            <p className="tnum mt-1 text-[15px] font-bold">
-              {formatQty(totalQty - storedQty)}
-            </p>
+            <p className="tnum mt-1 text-[15px] font-bold">{formatQty(totalQty - storedQty)}</p>
           </div>
         </div>
       </section>
@@ -223,7 +221,8 @@ export function FarmerHome() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-bold">{nearest.name}</p>
             <p className="tnum mt-0.5 truncate text-[11.5px] text-muted">
-              {nearest.distanceKm} km · {nearest.tempRange} · {formatINR(nearest.ratePerQuintalMonth)}/qtl/mo
+              {nearest.distanceKm} km · {nearest.tempRange} ·{" "}
+              {formatINR(nearest.ratePerQuintalMonth)}/qtl/mo
             </p>
           </div>
           <Button size="sm" variant="secondary" onClick={() => navigate("/farmer/storage")}>

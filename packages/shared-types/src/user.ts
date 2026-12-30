@@ -23,12 +23,7 @@ export type UserStatus =
   | "FEATURE_RESTRICTED";
 
 export type VerificationStatus =
-  | "PENDING"
-  | "IN_REVIEW"
-  | "NEEDS_RESUBMISSION"
-  | "VERIFIED"
-  | "REJECTED"
-  | "EXPIRED";
+  "PENDING" | "IN_REVIEW" | "NEEDS_RESUBMISSION" | "VERIFIED" | "REJECTED" | "EXPIRED";
 
 export interface PublicUserDto {
   id: string;

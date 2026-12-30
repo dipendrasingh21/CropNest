@@ -58,13 +58,21 @@ export function PaymentsOverviewScreen() {
   const outflow = scoped.filter((item) => item.direction === "outgoing");
   const received = sum(inflow.filter((item) => item.status === "paid").map((item) => item.amount));
   const receivable = sum(
-    inflow.filter((item) => item.status === "pending" || item.status === "processing").map((item) => item.amount),
+    inflow
+      .filter((item) => item.status === "pending" || item.status === "processing")
+      .map((item) => item.amount),
   );
   const paidOut = sum(outflow.filter((item) => item.status === "paid").map((item) => item.amount));
-  const pendingCount = scoped.filter((item) => item.status === "pending" || item.status === "processing").length;
+  const pendingCount = scoped.filter(
+    (item) => item.status === "pending" || item.status === "processing",
+  ).length;
 
   const volumeSeries =
-    role === "buyer" ? buyerSpendTrend : role === "transporter" ? transporterEarnings : revenueTrend;
+    role === "buyer"
+      ? buyerSpendTrend
+      : role === "transporter"
+        ? transporterEarnings
+        : revenueTrend;
 
   const markPaid = (payment: Payment) => {
     update("payments", payment.id, { status: "paid", paidOn: TODAY });
@@ -72,7 +80,10 @@ export function PaymentsOverviewScreen() {
     const latestBalance = roleTxns[0]?.balance ?? 0;
     const isIncoming = payment.direction === "incoming";
     create("transactions", {
-      id: makeId("TXN", transactions.map((item) => item.id)),
+      id: makeId(
+        "TXN",
+        transactions.map((item) => item.id),
+      ),
       role,
       date: TODAY,
       description: `${isIncoming ? "Received from" : "Paid to"} ${payment.party}`,
@@ -117,7 +128,9 @@ export function PaymentsOverviewScreen() {
       key: "amount",
       header: "Amount",
       render: (row) => (
-        <span className={`tnum font-bold ${row.direction === "incoming" ? "text-success" : "text-ink"}`}>
+        <span
+          className={`tnum font-bold ${row.direction === "incoming" ? "text-success" : "text-ink"}`}
+        >
           {row.direction === "incoming" ? "+" : "−"}
           {formatINR(row.amount)}
         </span>
@@ -134,7 +147,9 @@ export function PaymentsOverviewScreen() {
     {
       key: "status",
       header: "Status",
-      render: (row) => <Badge tone={paymentStatusTone[row.status]}>{paymentLabel[row.status]}</Badge>,
+      render: (row) => (
+        <Badge tone={paymentStatusTone[row.status]}>{paymentLabel[row.status]}</Badge>
+      ),
       sortValue: (row) => row.status,
     },
     {
@@ -157,16 +172,40 @@ export function PaymentsOverviewScreen() {
       subtitle="Escrow-style milestones, receivables and payouts — simulated for this demo."
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Received" value={compactINR(received)} hint={`${inflow.length} incoming payments`} tone="success" icon={<ArrowDownLeft className="h-4 w-4" />} />
-        <StatTile label="Receivable" value={compactINR(receivable)} hint={`${pendingCount} awaiting settlement`} tone="accent" icon={<Wallet className="h-4 w-4" />} />
-        <StatTile label="Paid out" value={compactINR(paidOut)} hint={`${outflow.length} outgoing payments`} tone="info" icon={<ArrowUpRight className="h-4 w-4" />} />
-        <StatTile label="Records" value={String(scoped.length)} hint="All payments in your workspace" />
+        <StatTile
+          label="Received"
+          value={compactINR(received)}
+          hint={`${inflow.length} incoming payments`}
+          tone="success"
+          icon={<ArrowDownLeft className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Receivable"
+          value={compactINR(receivable)}
+          hint={`${pendingCount} awaiting settlement`}
+          tone="accent"
+          icon={<Wallet className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Paid out"
+          value={compactINR(paidOut)}
+          hint={`${outflow.length} outgoing payments`}
+          tone="info"
+          icon={<ArrowUpRight className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Records"
+          value={String(scoped.length)}
+          hint="All payments in your workspace"
+        />
       </div>
 
       <Card>
         <div className="flex items-baseline justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Payment volume</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Payment volume
+            </p>
             <p className="tnum mt-1 text-[20px] font-bold leading-none">
               {formatINR(sum(volumeSeries.map((point) => point.value)))}
             </p>
@@ -224,12 +263,25 @@ export function PaymentsOverviewScreen() {
               items={[
                 { label: "Party", value: selected.party },
                 { label: "Amount", value: formatINR(selected.amount) },
-                { label: "Direction", value: selected.direction === "incoming" ? "Incoming" : "Outgoing" },
-                { label: "Status", value: <Badge tone={paymentStatusTone[selected.status]}>{paymentLabel[selected.status]}</Badge> },
+                {
+                  label: "Direction",
+                  value: selected.direction === "incoming" ? "Incoming" : "Outgoing",
+                },
+                {
+                  label: "Status",
+                  value: (
+                    <Badge tone={paymentStatusTone[selected.status]}>
+                      {paymentLabel[selected.status]}
+                    </Badge>
+                  ),
+                },
                 { label: "Method", value: selected.method },
                 { label: "Reference", value: selected.reference },
                 { label: "Due date", value: formatDate(selected.dueDate) },
-                { label: "Settled on", value: selected.paidOn ? formatDate(selected.paidOn) : "Not settled yet" },
+                {
+                  label: "Settled on",
+                  value: selected.paidOn ? formatDate(selected.paidOn) : "Not settled yet",
+                },
               ]}
             />
             <div className="flex flex-wrap gap-2">
@@ -298,13 +350,20 @@ export function PaymentsOverviewScreen() {
 export function TransactionsScreen() {
   const { role, transactions } = useStore();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const scoped = useMemo(() => transactions.filter((item) => item.role === role), [transactions, role]);
+  const scoped = useMemo(
+    () => transactions.filter((item) => item.role === role),
+    [transactions, role],
+  );
   const selected = transactions.find((item) => item.id === selectedId) ?? null;
 
   if (!role) return null;
 
-  const credited = sum(scoped.filter((item) => item.direction === "credit").map((item) => item.amount));
-  const debited = sum(scoped.filter((item) => item.direction === "debit").map((item) => item.amount));
+  const credited = sum(
+    scoped.filter((item) => item.direction === "credit").map((item) => item.amount),
+  );
+  const debited = sum(
+    scoped.filter((item) => item.direction === "debit").map((item) => item.amount),
+  );
   const latest = [...scoped].sort((a, b) => b.date.localeCompare(a.date))[0];
 
   const columns: DataColumn<Transaction>[] = [
@@ -337,7 +396,9 @@ export function TransactionsScreen() {
       key: "amount",
       header: "Amount",
       render: (row) => (
-        <span className={`tnum font-bold ${row.direction === "credit" ? "text-success" : "text-ink"}`}>
+        <span
+          className={`tnum font-bold ${row.direction === "credit" ? "text-success" : "text-ink"}`}
+        >
           {row.direction === "credit" ? "+" : "−"}
           {formatINR(row.amount)}
         </span>
@@ -370,12 +431,35 @@ export function TransactionsScreen() {
   ];
 
   return (
-    <Page title="Transaction history" subtitle="Every credit and debit on your CropNest wallet — simulated in this demo.">
+    <Page
+      title="Transaction history"
+      subtitle="Every credit and debit on your CropNest wallet — simulated in this demo."
+    >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total credited" value={compactINR(credited)} tone="success" icon={<ArrowDownLeft className="h-4 w-4" />} />
-        <StatTile label="Total debited" value={compactINR(debited)} tone="info" icon={<ArrowUpRight className="h-4 w-4" />} />
-        <StatTile label="Latest balance" value={formatINR(latest?.balance ?? 0)} hint="Running wallet balance" />
-        <StatTile label="Entries" value={String(scoped.length)} hint="Ledger records" tone="accent" icon={<ArrowLeftRight className="h-4 w-4" />} />
+        <StatTile
+          label="Total credited"
+          value={compactINR(credited)}
+          tone="success"
+          icon={<ArrowDownLeft className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Total debited"
+          value={compactINR(debited)}
+          tone="info"
+          icon={<ArrowUpRight className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Latest balance"
+          value={formatINR(latest?.balance ?? 0)}
+          hint="Running wallet balance"
+        />
+        <StatTile
+          label="Entries"
+          value={String(scoped.length)}
+          hint="Ledger records"
+          tone="accent"
+          icon={<ArrowLeftRight className="h-4 w-4" />}
+        />
       </div>
 
       <DataTable
@@ -406,10 +490,17 @@ export function TransactionsScreen() {
           },
         ]}
         exportName={`${role}-transactions`}
-        empty={{ title: "No transactions yet", body: "Credits and debits will appear once a payment settles." }}
+        empty={{
+          title: "No transactions yet",
+          body: "Credits and debits will appear once a payment settles.",
+        }}
       />
 
-      <Sheet open={Boolean(selected)} onClose={() => setSelectedId(null)} title={selected ? `Transaction ${selected.id}` : "Transaction"}>
+      <Sheet
+        open={Boolean(selected)}
+        onClose={() => setSelectedId(null)}
+        title={selected ? `Transaction ${selected.id}` : "Transaction"}
+      >
         {selected ? (
           <InfoGrid
             items={[
@@ -439,7 +530,9 @@ export function InvoicesScreen() {
 
   const billed = sum(scoped.map((item) => invoiceTotal(item)));
   const outstanding = sum(
-    scoped.filter((item) => item.status === "pending" || item.status === "overdue").map((item) => invoiceTotal(item)),
+    scoped
+      .filter((item) => item.status === "pending" || item.status === "overdue")
+      .map((item) => invoiceTotal(item)),
   );
   const paidCount = scoped.filter((item) => item.status === "paid").length;
   const overdueCount = scoped.filter((item) => item.status === "overdue").length;
@@ -452,7 +545,9 @@ export function InvoicesScreen() {
       render: (row) => (
         <div>
           <p className="tnum text-[13px] font-bold">{row.number}</p>
-          <p className="text-[11px] text-muted">{row.lines.length} line item{row.lines.length > 1 ? "s" : ""}</p>
+          <p className="text-[11px] text-muted">
+            {row.lines.length} line item{row.lines.length > 1 ? "s" : ""}
+          </p>
         </div>
       ),
       sortValue: (row) => row.number,
@@ -486,7 +581,9 @@ export function InvoicesScreen() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={invoiceStatusTone[row.status]}>{row.status.charAt(0).toUpperCase() + row.status.slice(1)}</Badge>
+        <Badge tone={invoiceStatusTone[row.status]}>
+          {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+        </Badge>
       ),
       sortValue: (row) => row.status,
     },
@@ -498,8 +595,18 @@ export function InvoicesScreen() {
       subtitle="GST-ready invoices for your orders, storage rent and freight — generated from demo data."
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total billed" value={compactINR(billed)} hint={`${scoped.length} invoices`} />
-        <StatTile label="Outstanding" value={compactINR(outstanding)} hint={`${overdueCount} overdue`} tone="accent" icon={<ReceiptText className="h-4 w-4" />} />
+        <StatTile
+          label="Total billed"
+          value={compactINR(billed)}
+          hint={`${scoped.length} invoices`}
+        />
+        <StatTile
+          label="Outstanding"
+          value={compactINR(outstanding)}
+          hint={`${overdueCount} overdue`}
+          tone="accent"
+          icon={<ReceiptText className="h-4 w-4" />}
+        />
         <StatTile label="Paid" value={String(paidCount)} hint="Settled invoices" tone="success" />
         <StatTile label="Overdue" value={String(overdueCount)} hint="Needs follow-up" tone="info" />
       </div>
@@ -525,7 +632,10 @@ export function InvoicesScreen() {
           },
         ]}
         exportName={`${role}-invoices`}
-        empty={{ title: "No invoices yet", body: "Invoices appear here after an order, booking or trip is confirmed." }}
+        empty={{
+          title: "No invoices yet",
+          body: "Invoices appear here after an order, booking or trip is confirmed.",
+        }}
       />
     </Page>
   );
@@ -541,7 +651,10 @@ export function InvoiceDetailsScreen() {
 
   if (!invoice) {
     return (
-      <Page title="Invoice not found" subtitle={`No invoice matches ${id ?? "this link"} in your workspace.`}>
+      <Page
+        title="Invoice not found"
+        subtitle={`No invoice matches ${id ?? "this link"} in your workspace.`}
+      >
         <EmptyState
           icon={<ReceiptText className="h-5 w-5" />}
           title="We couldn't find that invoice"
@@ -605,7 +718,9 @@ export function InvoiceDetailsScreen() {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">From</p>
             <p className="mt-1 text-[15px] font-bold">{profile.org}</p>
             <p className="text-[12.5px] text-muted">{profile.place}</p>
-            <p className="text-[12.5px] text-muted">GSTIN: {invoice.partyGstin ? "see buyer" : "Not registered (demo)"}</p>
+            <p className="text-[12.5px] text-muted">
+              GSTIN: {invoice.partyGstin ? "see buyer" : "Not registered (demo)"}
+            </p>
           </div>
           <div className="text-right">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Invoice</p>
@@ -622,7 +737,9 @@ export function InvoiceDetailsScreen() {
               {role === "buyer" ? "Billed by" : "Billed to"}
             </p>
             <p className="mt-1 text-[14px] font-bold">{invoice.party}</p>
-            {invoice.partyGstin ? <p className="text-[12.5px] text-muted">GSTIN: {invoice.partyGstin}</p> : null}
+            {invoice.partyGstin ? (
+              <p className="text-[12.5px] text-muted">GSTIN: {invoice.partyGstin}</p>
+            ) : null}
           </div>
           <div className="sm:text-right">
             <InfoGrid
@@ -630,7 +747,9 @@ export function InvoiceDetailsScreen() {
               items={[
                 { label: "Issued on", value: formatDate(invoice.issuedOn) },
                 { label: "Due date", value: formatDate(invoice.dueDate) },
-                invoice.orderId ? { label: "Linked order", value: invoice.orderId } : { label: "Payment terms", value: "Escrow · simulated" },
+                invoice.orderId
+                  ? { label: "Linked order", value: invoice.orderId }
+                  : { label: "Payment terms", value: "Escrow · simulated" },
               ]}
             />
           </div>
@@ -648,13 +767,18 @@ export function InvoiceDetailsScreen() {
             </thead>
             <tbody>
               {invoice.lines.map((line, index) => (
-                <tr key={`${line.description}-${index}`} className="border-b border-line/40 text-[13px]">
+                <tr
+                  key={`${line.description}-${index}`}
+                  className="border-b border-line/40 text-[13px]"
+                >
                   <td className="py-3 pr-3 font-medium">{line.description}</td>
                   <td className="tnum py-3 pr-3 text-right whitespace-nowrap">
                     {line.qty} {line.unit}
                   </td>
                   <td className="tnum py-3 pr-3 text-right">{formatINR(line.rate)}</td>
-                  <td className="tnum py-3 text-right font-semibold">{formatINR(line.qty * line.rate)}</td>
+                  <td className="tnum py-3 text-right font-semibold">
+                    {formatINR(line.qty * line.rate)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -677,7 +801,8 @@ export function InvoiceDetailsScreen() {
         </div>
 
         <p className="mt-5 rounded-2xl bg-surface2/70 px-4 py-3 text-[12px] leading-relaxed text-muted">
-          {invoice.notes ?? "Payments are simulated in this frontend demo. No real money is transferred."}
+          {invoice.notes ??
+            "Payments are simulated in this frontend demo. No real money is transferred."}
         </p>
       </Card>
     </Page>

@@ -45,7 +45,9 @@ export function InfoGrid({
     >
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
-          <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">{item.label}</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            {item.label}
+          </dt>
           <dd className="mt-1 break-words text-[13.5px] font-semibold text-ink">{item.value}</dd>
         </div>
       ))}
@@ -68,13 +70,17 @@ export function Timeline({
             <span
               className={cn(
                 "grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] font-bold",
-                step.done ? "border-brand bg-brand text-brandInk" : "border-line bg-surface text-muted",
+                step.done
+                  ? "border-brand bg-brand text-brandInk"
+                  : "border-line bg-surface text-muted",
               )}
               aria-hidden="true"
             >
               {step.done ? <Check className="h-3.5 w-3.5" strokeWidth={2.6} /> : index + 1}
             </span>
-            {index < steps.length - 1 ? <span className="mt-1 w-px flex-1 bg-line" aria-hidden="true" /> : null}
+            {index < steps.length - 1 ? (
+              <span className="mt-1 w-px flex-1 bg-line" aria-hidden="true" />
+            ) : null}
           </span>
           <div className={cn("min-w-0 flex-1", compact ? "pb-1" : "pb-1.5")}>
             <p className={cn("text-[13.5px] font-semibold", step.done ? "text-ink" : "text-muted")}>
@@ -98,12 +104,6 @@ export function DetailLoading() {
   return <PageSkeleton tiles={2} rows={4} />;
 }
 
-export function SectionGrid({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function SectionGrid({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("grid gap-4 lg:grid-cols-2", className)}>{children}</div>;
 }

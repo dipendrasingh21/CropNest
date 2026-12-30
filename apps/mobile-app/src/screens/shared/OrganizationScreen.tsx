@@ -31,8 +31,18 @@ function BuyerOrganization() {
       { name: "city", label: "City", required: true },
       { name: "state", label: "State", required: true },
       { name: "gstin", label: "GSTIN", hint: "Optional", placeholder: "15-character GSTIN" },
-      { name: "monthlyNeedQuintal", label: "Monthly requirement (qtl)", type: "number", required: true, min: 1 },
-      { name: "paymentTerms", label: "Payment terms", placeholder: "e.g. Escrow · 2 days after delivery" },
+      {
+        name: "monthlyNeedQuintal",
+        label: "Monthly requirement (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+      },
+      {
+        name: "paymentTerms",
+        label: "Payment terms",
+        placeholder: "e.g. Escrow · 2 days after delivery",
+      },
       { name: "about", label: "About the organization", type: "textarea", span: 2 },
     ],
     [],
@@ -85,7 +95,11 @@ function BuyerOrganization() {
     <Page
       title="Organization management"
       subtitle="Keep your buyer organization profile, GST details and procurement preferences up to date."
-      action={<Badge tone={org.gstVerified ? "success" : "warning"}>{org.gstVerified ? "GST verified" : "GST pending"}</Badge>}
+      action={
+        <Badge tone={org.gstVerified ? "success" : "warning"}>
+          {org.gstVerified ? "GST verified" : "GST pending"}
+        </Badge>
+      }
     >
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-4">
@@ -110,10 +124,14 @@ function BuyerOrganization() {
               variant={org.gstVerified ? "outline" : "secondary"}
               onClick={() => {
                 update("buyerOrgs", org.id, { gstVerified: !org.gstVerified });
-                toast(org.gstVerified ? "GST verification revoked" : "GST verified (simulated)", "info");
+                toast(
+                  org.gstVerified ? "GST verification revoked" : "GST verified (simulated)",
+                  "info",
+                );
               }}
             >
-              <ShieldCheck className="h-4 w-4" /> {org.gstVerified ? "Revoke GST verification" : "Verify GST"}
+              <ShieldCheck className="h-4 w-4" />{" "}
+              {org.gstVerified ? "Revoke GST verification" : "Verify GST"}
             </Button>
           </div>
         </div>
@@ -135,7 +153,12 @@ function BuyerOrganization() {
               save();
             }}
           >
-            <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+            <FormFields
+              fields={fields}
+              values={form.values}
+              errors={form.errors}
+              onChange={form.setValue}
+            />
             <div className="flex flex-wrap gap-2">
               <Button type="submit">Save organization</Button>
               <Button
@@ -165,7 +188,13 @@ function BuyerOrganization() {
 
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
-            <StatTile label="GST status" value={org.gstVerified ? "Verified" : "Pending"} hint={org.gstin || "Not added"} tone={org.gstVerified ? "success" : "accent"} icon={<BadgeCheck className="h-4 w-4" />} />
+            <StatTile
+              label="GST status"
+              value={org.gstVerified ? "Verified" : "Pending"}
+              hint={org.gstin || "Not added"}
+              tone={org.gstVerified ? "success" : "accent"}
+              icon={<BadgeCheck className="h-4 w-4" />}
+            />
             <StatTile label="Rating" value={org.rating.toFixed(1)} hint="From sellers & FPOs" />
           </div>
           <DetailSection title="Compliance snapshot">
@@ -183,8 +212,8 @@ function BuyerOrganization() {
           <Card className="p-4">
             <p className="text-[12.5px] font-bold">Profile changes propagate</p>
             <p className="mt-1 text-[12px] leading-relaxed text-muted">
-              Your organization name is used on requirements, bids, invoices and negotiations. Updates apply
-              instantly across your buyer workspace.
+              Your organization name is used on requirements, bids, invoices and negotiations.
+              Updates apply instantly across your buyer workspace.
             </p>
           </Card>
         </div>
@@ -208,11 +237,27 @@ function FpoOrganization() {
       { name: "district", label: "District", required: true },
       { name: "state", label: "State", required: true },
       { name: "address", label: "Registered address", span: 2, required: true },
-      { name: "godownCapacityQuintal", label: "Godown capacity (qtl)", type: "number", required: true, min: 1 },
-      { name: "bankName", label: "Bank & branch", placeholder: "e.g. State Bank of India · Mathura" },
+      {
+        name: "godownCapacityQuintal",
+        label: "Godown capacity (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+      },
+      {
+        name: "bankName",
+        label: "Bank & branch",
+        placeholder: "e.g. State Bank of India · Mathura",
+      },
       { name: "accountLast4", label: "Account last 4 digits", placeholder: "7741" },
       { name: "ifsc", label: "IFSC code", placeholder: "SBIN0001234" },
-      { name: "villages", label: "Member villages", type: "textarea", span: 2, hint: "Comma separated" },
+      {
+        name: "villages",
+        label: "Member villages",
+        type: "textarea",
+        span: 2,
+        hint: "Comma separated",
+      },
       { name: "about", label: "About the FPO", type: "textarea", span: 2 },
     ],
     [],
@@ -290,7 +335,12 @@ function FpoOrganization() {
               save();
             }}
           >
-            <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+            <FormFields
+              fields={fields}
+              values={form.values}
+              errors={form.errors}
+              onChange={form.setValue}
+            />
             <div className="flex flex-wrap gap-2">
               <Button type="submit">Save organization</Button>
               <Button
@@ -325,10 +375,30 @@ function FpoOrganization() {
 
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
-            <StatTile label="Members" value={String(fpoProfile.memberCount)} hint="Farmer shareholders" icon={<Users className="h-4 w-4" />} />
-            <StatTile label="Villages" value={String(fpoProfile.villages.length)} hint="Coverage area" tone="info" />
-            <StatTile label="Godown capacity" value={formatQty(fpoProfile.godownCapacityQuintal)} hint="Aggregation storage" tone="accent" />
-            <StatTile label="Crops aggregated" value={String(fpoProfile.crops.length)} hint="Across pools" tone="success" />
+            <StatTile
+              label="Members"
+              value={String(fpoProfile.memberCount)}
+              hint="Farmer shareholders"
+              icon={<Users className="h-4 w-4" />}
+            />
+            <StatTile
+              label="Villages"
+              value={String(fpoProfile.villages.length)}
+              hint="Coverage area"
+              tone="info"
+            />
+            <StatTile
+              label="Godown capacity"
+              value={formatQty(fpoProfile.godownCapacityQuintal)}
+              hint="Aggregation storage"
+              tone="accent"
+            />
+            <StatTile
+              label="Crops aggregated"
+              value={String(fpoProfile.crops.length)}
+              hint="Across pools"
+              tone="success"
+            />
           </div>
           <DetailSection title="Registration snapshot">
             <InfoGrid

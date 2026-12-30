@@ -27,9 +27,7 @@ import { marketPriceSyncService } from "../src/modules/market-prices/market-pric
 import { marketPriceSyncJobsService } from "../src/modules/market-prices/market-price-sync-jobs.service";
 
 const mockedPrisma = prisma as jest.Mocked<typeof prisma>;
-const mockedSettings = platformSettingRepository as jest.Mocked<
-  typeof platformSettingRepository
->;
+const mockedSettings = platformSettingRepository as jest.Mocked<typeof platformSettingRepository>;
 const mockedSync = marketPriceSyncService as jest.Mocked<typeof marketPriceSyncService>;
 
 function makeJob(overrides: Partial<MarketPriceSyncJob> = {}): MarketPriceSyncJob {

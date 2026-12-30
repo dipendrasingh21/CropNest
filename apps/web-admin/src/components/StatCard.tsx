@@ -1,6 +1,6 @@
-import React from 'react';
+import React from "react";
 
-export type StatCardAccent = 'blue' | 'green' | 'amber' | 'red';
+export type StatCardAccent = "blue" | "green" | "amber" | "red";
 
 export interface StatCardTrend {
   value: string;
@@ -23,22 +23,25 @@ export const StatCard: React.FC<StatCardProps> = ({
   value,
   footnote,
   trend,
-  accent = 'blue',
+  accent = "blue",
   icon,
-  className = '',
+  className = "",
 }) => {
   const accentClass = `stat-card--${accent}`;
 
-  const trendColor = trend?.positive
-    ? 'var(--brand-green-700)'
-    : 'var(--danger)';
-  const trendBg = trend?.positive
-    ? 'var(--brand-green-100)'
-    : 'var(--danger-soft)';
+  const trendColor = trend?.positive ? "var(--brand-green-700)" : "var(--danger)";
+  const trendBg = trend?.positive ? "var(--brand-green-100)" : "var(--danger-soft)";
 
   return (
     <div className={`stat-card ${accentClass} ${className}`.trim()}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 12,
+        }}
+      >
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="stat-label">{label}</p>
           <p className="stat-value">{value}</p>
@@ -47,7 +50,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               className="stat-trend"
               style={{ color: trendColor, background: trendBg, marginTop: 8 }}
             >
-              <span>{trend.positive ? '▲' : '▼'}</span>
+              <span>{trend.positive ? "▲" : "▼"}</span>
               {trend.label ? <span>{trend.label}</span> : null}
               <span>{trend.value}</span>
             </span>
@@ -60,10 +63,10 @@ export const StatCard: React.FC<StatCardProps> = ({
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: 'var(--primary-soft)',
-              color: 'var(--primary)',
-              display: 'grid',
-              placeItems: 'center',
+              background: "var(--primary-soft)",
+              color: "var(--primary)",
+              display: "grid",
+              placeItems: "center",
               flexShrink: 0,
             }}
           >

@@ -29,7 +29,9 @@ export function Login() {
   const [rememberSession, setRememberSession] = useState(storedRememberSession);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [captchaValue, setCaptchaValue] = useState("");
-  const [errors, setErrors] = useState<{ identifier?: string; password?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ identifier?: string; password?: string; form?: string }>(
+    {},
+  );
 
   const submit = () => {
     const next: typeof errors = {};
@@ -62,7 +64,10 @@ export function Login() {
 
   if (import.meta.env.PROD) {
     return (
-      <AuthLayout title="Demo sign in unavailable" subtitle="DEMO ONLY authentication is disabled in production builds.">
+      <AuthLayout
+        title="Demo sign in unavailable"
+        subtitle="DEMO ONLY authentication is disabled in production builds."
+      >
         <Card className="border border-warning/30 bg-warning/5 p-5 text-[13px] leading-relaxed text-muted">
           This frontend demo does not connect to a production authentication service.
         </Card>

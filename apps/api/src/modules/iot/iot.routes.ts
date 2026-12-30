@@ -30,22 +30,14 @@ export const iotRouter = Router();
 iotRouter.use(authMiddleware, adminPermissionForAdminActorMiddleware);
 
 // Devices
-iotRouter.post(
-  "/devices",
-  validateBody(registerDeviceSchema),
-  registerDeviceController,
-);
+iotRouter.post("/devices", validateBody(registerDeviceSchema), registerDeviceController);
 
 iotRouter.get("/devices", listDevicesController);
 
 iotRouter.get("/devices/:id", getDeviceController);
 
 // Telemetry Ingestion
-iotRouter.post(
-  "/telemetry",
-  validateBody(ingestTelemetrySchema),
-  ingestTelemetryController,
-);
+iotRouter.post("/telemetry", validateBody(ingestTelemetrySchema), ingestTelemetryController);
 
 // Telemetry Retrieval
 iotRouter.get(
@@ -54,11 +46,7 @@ iotRouter.get(
   getLatestTelemetryGlobalController,
 );
 
-iotRouter.get(
-  "/telemetry",
-  validateQuery(globalTelemetryQuerySchema),
-  getTelemetryController,
-);
+iotRouter.get("/telemetry", validateQuery(globalTelemetryQuerySchema), getTelemetryController);
 
 iotRouter.get("/devices/:id/latest", getLatestTelemetryController);
 

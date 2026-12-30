@@ -8,7 +8,11 @@ import {
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
 import { adminPermissionMiddleware } from "../../middleware/admin-permission.middleware";
-import { validateBody, validateParams, validateQuery } from "../../middleware/validation.middleware";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../../middleware/validation.middleware";
 import {
   createTransportRateCardController,
   listTransportRateCardsController,

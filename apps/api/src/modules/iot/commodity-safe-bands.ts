@@ -8,7 +8,10 @@ type CommodityBand = {
 };
 
 export function normalizeCommodityKey(name: string): string | null {
-  const normalized = name.trim().toLowerCase().replace(/[^a-z]/g, "");
+  const normalized = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
   const aliases: Record<string, string> = {
     potatoes: "potato",
     onions: "onion",

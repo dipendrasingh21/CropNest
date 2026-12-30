@@ -59,7 +59,9 @@ export function NotificationsSheet({ open, onClose }: { open: boolean; onClose: 
                   item.read ? "border-line bg-surface" : "border-mintStrong/70 bg-mint/60",
                 )}
               >
-                <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", tone.wrap)}>
+                <span
+                  className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", tone.wrap)}
+                >
                   <Icon className="h-4 w-4" strokeWidth={2.2} />
                 </span>
                 <span className="min-w-0 flex-1">

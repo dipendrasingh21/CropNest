@@ -16,7 +16,14 @@ export function ProfileSetup() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "name", label: "Your name", required: true, span: 2, placeholder: "e.g. Ramesh Yadav", autoComplete: "name" },
+      {
+        name: "name",
+        label: "Your name",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Ramesh Yadav",
+        autoComplete: "name",
+      },
       {
         name: "org",
         label: role === "farmer" ? "Farm name" : role === "fpo" ? "FPO name" : "Business name",
@@ -25,8 +32,20 @@ export function ProfileSetup() {
         placeholder: "Shown on lots, bids and invoices",
         autoComplete: "organization",
       },
-      { name: "place", label: "Village / city", required: true, placeholder: "e.g. Chhata, Mathura" },
-      { name: "phone", label: "Phone number", type: "tel", required: true, placeholder: "+91 98765 43210", autoComplete: "tel" },
+      {
+        name: "place",
+        label: "Village / city",
+        required: true,
+        placeholder: "e.g. Chhata, Mathura",
+      },
+      {
+        name: "phone",
+        label: "Phone number",
+        type: "tel",
+        required: true,
+        placeholder: "+91 98765 43210",
+        autoComplete: "tel",
+      },
     ],
     [role],
   );
@@ -74,7 +93,9 @@ export function ProfileSetup() {
           </span>
           <div className="min-w-0">
             <p className="text-[12.5px] font-bold">Signed in as {sessionAccount.email}</p>
-            <p className="text-[11.5px] text-muted">{roleLabels[role]} account · setup step 2 of 2</p>
+            <p className="text-[11.5px] text-muted">
+              {roleLabels[role]} account · setup step 2 of 2
+            </p>
           </div>
         </div>
 
@@ -85,7 +106,12 @@ export function ProfileSetup() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <Button type="submit" size="lg" full>
             Finish setup &amp; open workspace
           </Button>

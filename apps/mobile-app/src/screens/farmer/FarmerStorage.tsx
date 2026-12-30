@@ -53,8 +53,7 @@ export function FarmerStorage() {
   const rate = selected?.ratePerQuintalMonth ?? 0;
   const monthCount = Number(months);
   const qtyNumber = Number(qty);
-  const estimate =
-    Number.isFinite(qtyNumber) && qtyNumber > 0 ? qtyNumber * rate * monthCount : 0;
+  const estimate = Number.isFinite(qtyNumber) && qtyNumber > 0 ? qtyNumber * rate * monthCount : 0;
 
   const submit = () => {
     if (!selected) return;
@@ -147,7 +146,8 @@ export function FarmerStorage() {
                   <div className="min-w-0">
                     <h3 className="truncate text-[14px] font-bold">{facility.name}</h3>
                     <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-muted">
-                      <MapPin className="h-3 w-3 shrink-0" /> {facility.address}, {facility.district}
+                      <MapPin className="h-3 w-3 shrink-0" /> {facility.address},{" "}
+                      {facility.district}
                     </p>
                   </div>
                   <Badge tone="brand">
@@ -158,9 +158,7 @@ export function FarmerStorage() {
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <Badge tone="info">{facility.tempRange}</Badge>
                   <Badge tone="neutral">{facility.distanceKm} km away</Badge>
-                  <Badge tone="accent">
-                    {formatINR(facility.ratePerQuintalMonth)}/qtl/mo
-                  </Badge>
+                  <Badge tone="accent">{formatINR(facility.ratePerQuintalMonth)}/qtl/mo</Badge>
                 </div>
 
                 <div className="mt-3">
@@ -172,7 +170,8 @@ export function FarmerStorage() {
                     <Progress value={usedPct} />
                   </div>
                   <p className="tnum mt-1.5 text-[11.5px] text-muted">
-                    {formatQty(facility.availableQuintal)} free of {formatQty(facility.totalQuintal)}
+                    {formatQty(facility.availableQuintal)} free of{" "}
+                    {formatQty(facility.totalQuintal)}
                   </p>
                 </div>
 

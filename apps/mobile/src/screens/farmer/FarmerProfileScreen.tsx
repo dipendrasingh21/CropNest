@@ -121,18 +121,10 @@ export function FarmerProfileScreen(): React.ReactElement {
               {["acres", "hectares"].map((unit) => (
                 <Pressable
                   key={unit}
-                  style={[
-                    styles.unitButton,
-                    landUnit === unit && styles.unitButtonActive,
-                  ]}
+                  style={[styles.unitButton, landUnit === unit && styles.unitButtonActive]}
                   onPress={() => setLandUnit(unit)}
                 >
-                  <Text
-                    style={[
-                      styles.unitText,
-                      landUnit === unit && styles.unitTextActive,
-                    ]}
-                  >
+                  <Text style={[styles.unitText, landUnit === unit && styles.unitTextActive]}>
                     {unit.substring(0, 3)}
                   </Text>
                 </Pressable>
@@ -205,9 +197,7 @@ export function FarmerProfileScreen(): React.ReactElement {
       )}
 
       {/* Help Text */}
-      <Text style={styles.helpText}>
-        Farm profile helps tailor crop and storage insights.
-      </Text>
+      <Text style={styles.helpText}>Farm profile helps tailor crop and storage insights.</Text>
 
       {/* Save Button */}
       <View style={styles.buttonContainer}>

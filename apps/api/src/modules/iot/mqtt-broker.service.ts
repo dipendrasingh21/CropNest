@@ -191,10 +191,7 @@ export async function subscribeToDeviceAlerts(deviceId: string): Promise<void> {
 /**
  * Process device alert
  */
-async function processDeviceAlert(
-  deviceId: string,
-  alertData: any,
-): Promise<void> {
+async function processDeviceAlert(deviceId: string, alertData: any): Promise<void> {
   try {
     const device = await iotRepository.findDeviceById(deviceId);
     if (!device) {
@@ -206,7 +203,8 @@ async function processDeviceAlert(
     const severity = ["INFO", "WARNING", "CRITICAL"].includes(alertData.severity)
       ? alertData.severity
       : "WARNING";
-    const message = typeof alertData.message === "string" ? alertData.message.slice(0, 2000) : "Device alert";
+    const message =
+      typeof alertData.message === "string" ? alertData.message.slice(0, 2000) : "Device alert";
     await prisma.storageAlert.create({
       data: {
         deviceId,

@@ -1,46 +1,68 @@
-'use client'
+"use client";
 
-import { BadgeCheck, Ban, Eye, Package, Pencil, PlayCircle, XCircle } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
-import { DirectoryPage } from '@/components/admin/directory'
-import type { FormField } from '@/components/admin/record-form'
-import type { Column, TableFilter } from '@/components/kit/data-table'
-import { ConfirmDialog } from '@/components/kit/overlays'
-import { Avatar, StatusBadge } from '@/components/kit/primitives'
-import { useAdmin } from '@/components/providers/admin-provider'
-import { CROPS, STATES, type Farmer } from '@/lib/data'
-import { formatDate, num } from '@/lib/format'
-import { nextId } from '@/lib/ids'
+import { BadgeCheck, Ban, Eye, Package, Pencil, PlayCircle, XCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { DirectoryPage } from "@/components/admin/directory";
+import type { FormField } from "@/components/admin/record-form";
+import type { Column, TableFilter } from "@/components/kit/data-table";
+import { ConfirmDialog } from "@/components/kit/overlays";
+import { Avatar, StatusBadge } from "@/components/kit/primitives";
+import { useAdmin } from "@/components/providers/admin-provider";
+import { CROPS, STATES, type Farmer } from "@/lib/data";
+import { formatDate, num } from "@/lib/format";
+import { nextId } from "@/lib/ids";
 
 const FARMER_FIELDS: FormField[] = [
-  { name: 'name', label: 'Full name', required: true, placeholder: 'e.g. Ramesh Patil', span: 2 },
-  { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, placeholder: '+91 98765 43210' },
-  { name: 'email', label: 'Email address', type: 'email', required: true, placeholder: 'farmer@example.com' },
-  { name: 'village', label: 'Village', required: true, placeholder: 'e.g. Sinnar' },
-  { name: 'district', label: 'District', required: true, placeholder: 'e.g. Nashik' },
-  { name: 'state', label: 'State', type: 'select', options: STATES },
-  { name: 'landAcres', label: 'Land holding (acres)', type: 'number', required: true, placeholder: '4.5', validate: (v) => (Number(v) <= 0 || Number(v) > 500 ? 'Enter a land holding between 0.1 and 500 acres.' : undefined) },
-  { name: 'primaryCrop', label: 'Primary crop', type: 'select', options: CROPS.map((c) => c.name) },
-]
+  { name: "name", label: "Full name", required: true, placeholder: "e.g. Ramesh Patil", span: 2 },
+  {
+    name: "mobile",
+    label: "Mobile number",
+    type: "tel",
+    required: true,
+    placeholder: "+91 98765 43210",
+  },
+  {
+    name: "email",
+    label: "Email address",
+    type: "email",
+    required: true,
+    placeholder: "farmer@example.com",
+  },
+  { name: "village", label: "Village", required: true, placeholder: "e.g. Sinnar" },
+  { name: "district", label: "District", required: true, placeholder: "e.g. Nashik" },
+  { name: "state", label: "State", type: "select", options: STATES },
+  {
+    name: "landAcres",
+    label: "Land holding (acres)",
+    type: "number",
+    required: true,
+    placeholder: "4.5",
+    validate: (v) =>
+      Number(v) <= 0 || Number(v) > 500
+        ? "Enter a land holding between 0.1 and 500 acres."
+        : undefined,
+  },
+  { name: "primaryCrop", label: "Primary crop", type: "select", options: CROPS.map((c) => c.name) },
+];
 
-type ConfirmState = { type: 'reject' | 'suspend' | 'reactivate'; farmer: Farmer } | null
+type ConfirmState = { type: "reject" | "suspend" | "reactivate"; farmer: Farmer } | null;
 
 export default function FarmersPage() {
-  const router = useRouter()
-  const { data, addRecord, patch, setEntityVerification, setAccountStatus } = useAdmin()
-  const [confirm, setConfirm] = useState<ConfirmState>(null)
+  const router = useRouter();
+  const { data, addRecord, patch, setEntityVerification, setAccountStatus } = useAdmin();
+  const [confirm, setConfirm] = useState<ConfirmState>(null);
 
   const lotCounts = useMemo(() => {
-    const map = new Map<string, number>()
-    for (const lot of data.lots) map.set(lot.farmerId, (map.get(lot.farmerId) ?? 0) + 1)
-    return map
-  }, [data.lots])
+    const map = new Map<string, number>();
+    for (const lot of data.lots) map.set(lot.farmerId, (map.get(lot.farmerId) ?? 0) + 1);
+    return map;
+  }, [data.lots]);
 
   const columns: Column<Farmer>[] = [
     {
-      key: 'name',
-      header: 'Farmer',
+      key: "name",
+      header: "Farmer",
       sortValue: (f) => f.name,
       cell: (f) => (
         <div className="flex items-center gap-3">
@@ -53,8 +75,8 @@ export default function FarmersPage() {
       ),
     },
     {
-      key: 'contact',
-      header: 'Contact',
+      key: "contact",
+      header: "Contact",
       cell: (f) => (
         <div className="leading-tight">
           <p className="num">{f.mobile}</p>
@@ -63,8 +85,8 @@ export default function FarmersPage() {
       ),
     },
     {
-      key: 'location',
-      header: 'Location',
+      key: "location",
+      header: "Location",
       sortValue: (f) => f.state + f.district,
       cell: (f) => (
         <div className="leading-tight">
@@ -75,27 +97,52 @@ export default function FarmersPage() {
         </div>
       ),
     },
-    { key: 'registered', header: 'Registered', sortValue: (f) => f.registeredOn, cell: (f) => <span className="num text-muted-foreground">{formatDate(f.registeredOn)}</span> },
-    { key: 'kyc', header: 'KYC', sortValue: (f) => f.kyc, cell: (f) => <StatusBadge status={f.kyc} /> },
-    { key: 'account', header: 'Account', sortValue: (f) => f.account, cell: (f) => <StatusBadge status={f.account} /> },
     {
-      key: 'lots',
-      header: 'Lots',
-      align: 'right',
+      key: "registered",
+      header: "Registered",
+      sortValue: (f) => f.registeredOn,
+      cell: (f) => <span className="num text-muted-foreground">{formatDate(f.registeredOn)}</span>,
+    },
+    {
+      key: "kyc",
+      header: "KYC",
+      sortValue: (f) => f.kyc,
+      cell: (f) => <StatusBadge status={f.kyc} />,
+    },
+    {
+      key: "account",
+      header: "Account",
+      sortValue: (f) => f.account,
+      cell: (f) => <StatusBadge status={f.account} />,
+    },
+    {
+      key: "lots",
+      header: "Lots",
+      align: "right",
       sortValue: (f) => lotCounts.get(f.id) ?? 0,
       cell: (f) => <span className="num font-medium">{num(lotCounts.get(f.id) ?? 0)}</span>,
     },
-  ]
+  ];
 
   const filters: TableFilter<Farmer>[] = [
-    { id: 'kyc', label: 'KYC status', accessor: (f) => f.kyc, options: ['Verified', 'Pending', 'In Review', 'Rejected'] },
-    { id: 'account', label: 'Account', accessor: (f) => f.account, options: ['Active', 'Pending', 'Suspended'] },
-    { id: 'state', label: 'State', accessor: (f) => f.state, options: STATES },
-  ]
+    {
+      id: "kyc",
+      label: "KYC status",
+      accessor: (f) => f.kyc,
+      options: ["Verified", "Pending", "In Review", "Rejected"],
+    },
+    {
+      id: "account",
+      label: "Account",
+      accessor: (f) => f.account,
+      options: ["Active", "Pending", "Suspended"],
+    },
+    { id: "state", label: "State", accessor: (f) => f.state, options: STATES },
+  ];
 
-  const kycVerified = data.farmers.filter((f) => f.kyc === 'Verified').length
-  const awaiting = data.farmers.filter((f) => f.kyc === 'Pending' || f.kyc === 'In Review').length
-  const suspended = data.farmers.filter((f) => f.account === 'Suspended').length
+  const kycVerified = data.farmers.filter((f) => f.kyc === "Verified").length;
+  const awaiting = data.farmers.filter((f) => f.kyc === "Pending" || f.kyc === "In Review").length;
+  const suspended = data.farmers.filter((f) => f.account === "Suspended").length;
 
   return (
     <>
@@ -103,44 +150,66 @@ export default function FarmersPage() {
         title="Farmer management"
         description="Every registered farmer on CropNest — KYC verification, farm profile, produce activity and account controls."
         summary={[
-          { label: 'Registered farmers', value: num(data.farmers.length), hint: 'Across 16 districts' },
-          { label: 'KYC verified', value: num(kycVerified), tone: 'brand', hint: `${Math.round((kycVerified / data.farmers.length) * 100)}% of the network` },
-          { label: 'Awaiting review', value: num(awaiting), tone: 'warning', hint: 'Submitted documents pending' },
-          { label: 'Suspended accounts', value: num(suspended), tone: 'danger', hint: 'Fraud checks or KYC rejection' },
+          {
+            label: "Registered farmers",
+            value: num(data.farmers.length),
+            hint: "Across 16 districts",
+          },
+          {
+            label: "KYC verified",
+            value: num(kycVerified),
+            tone: "brand",
+            hint: `${Math.round((kycVerified / data.farmers.length) * 100)}% of the network`,
+          },
+          {
+            label: "Awaiting review",
+            value: num(awaiting),
+            tone: "warning",
+            hint: "Submitted documents pending",
+          },
+          {
+            label: "Suspended accounts",
+            value: num(suspended),
+            tone: "danger",
+            hint: "Fraud checks or KYC rejection",
+          },
         ]}
         rows={data.farmers}
         columns={columns}
         getRowId={(f) => f.id}
-        searchText={(f) => `${f.name} ${f.id} ${f.mobile} ${f.email} ${f.village} ${f.district} ${f.state}`}
+        searchText={(f) =>
+          `${f.name} ${f.id} ${f.mobile} ${f.email} ${f.village} ${f.district} ${f.state}`
+        }
         searchPlaceholder="Search name, ID, village…"
         filters={filters}
-        initialSort={{ key: 'registered', dir: 'desc' }}
+        initialSort={{ key: "registered", dir: "desc" }}
         exportFileName="cropnest-farmers.csv"
         exportRow={(f) => ({
-          'Farmer ID': f.id,
+          "Farmer ID": f.id,
           Name: f.name,
           Mobile: f.mobile,
           Email: f.email,
           Village: f.village,
           District: f.district,
           State: f.state,
-          'Registered on': f.registeredOn,
+          "Registered on": f.registeredOn,
           KYC: f.kyc,
           Account: f.account,
-          'Land (acres)': f.landAcres,
-          'Produce lots': lotCounts.get(f.id) ?? 0,
+          "Land (acres)": f.landAcres,
+          "Produce lots": lotCounts.get(f.id) ?? 0,
         })}
         detailHref={(f) => `/farmers/${f.id}`}
         addLabel="Add farmer"
         add={{
-          title: 'Add a new farmer',
-          description: 'Create a farmer record. The account starts in Pending until KYC documents are approved.',
+          title: "Add a new farmer",
+          description:
+            "Create a farmer record. The account starts in Pending until KYC documents are approved.",
           fields: FARMER_FIELDS,
-          submitLabel: 'Create farmer',
+          submitLabel: "Create farmer",
           onSubmit: (v) => {
-            const id = nextId('CN-FR-', data.farmers)
+            const id = nextId("CN-FR-", data.farmers);
             addRecord(
-              'farmers',
+              "farmers",
               {
                 id,
                 name: v.name.trim(),
@@ -150,17 +219,20 @@ export default function FarmersPage() {
                 district: v.district.trim(),
                 state: v.state,
                 registeredOn: new Date().toISOString().slice(0, 10),
-                kyc: 'Pending',
-                account: 'Pending',
+                kyc: "Pending",
+                account: "Pending",
                 landAcres: Number(v.landAcres),
-                irrigation: 'Rain-fed',
+                irrigation: "Rain-fed",
                 crops: [v.primaryCrop],
                 bank: `${v.district.trim()} Gramin Bank`,
-                language: 'Hindi',
+                language: "Hindi",
               },
-              { message: `${v.name.trim()} added to the network`, audit: { action: 'Added farmer', module: 'Farmers' } },
-            )
-            return undefined
+              {
+                message: `${v.name.trim()} added to the network`,
+                audit: { action: "Added farmer", module: "Farmers" },
+              },
+            );
+            return undefined;
           },
         }}
         edit={{
@@ -178,7 +250,7 @@ export default function FarmersPage() {
           }),
           onSubmit: (f, v) => {
             patch(
-              'farmers',
+              "farmers",
               f.id,
               {
                 name: v.name.trim(),
@@ -190,42 +262,56 @@ export default function FarmersPage() {
                 landAcres: Number(v.landAcres),
                 crops: [v.primaryCrop],
               },
-              { message: `${v.name.trim()} updated`, audit: { action: 'Edited farmer', module: 'Farmers' } },
-            )
-            return undefined
+              {
+                message: `${v.name.trim()} updated`,
+                audit: { action: "Edited farmer", module: "Farmers" },
+              },
+            );
+            return undefined;
           },
         }}
         rowActions={(f, { edit, view }) => [
-          { label: 'View profile', icon: <Eye />, onSelect: view },
-          { label: 'Edit details', icon: <Pencil />, onSelect: edit },
+          { label: "View profile", icon: <Eye />, onSelect: view },
+          { label: "Edit details", icon: <Pencil />, onSelect: edit },
           {
-            label: 'Approve KYC',
+            label: "Approve KYC",
             icon: <BadgeCheck />,
-            hidden: f.kyc === 'Verified',
+            hidden: f.kyc === "Verified",
             onSelect: () =>
-              setEntityVerification({ collection: 'farmers', id: f.id, field: 'kyc', decision: 'Approved', label: f.name, module: 'Farmers' }),
+              setEntityVerification({
+                collection: "farmers",
+                id: f.id,
+                field: "kyc",
+                decision: "Approved",
+                label: f.name,
+                module: "Farmers",
+              }),
           },
           {
-            label: 'Reject KYC',
+            label: "Reject KYC",
             icon: <XCircle />,
-            tone: 'danger',
-            hidden: f.kyc === 'Verified' || f.kyc === 'Rejected',
-            onSelect: () => setConfirm({ type: 'reject', farmer: f }),
+            tone: "danger",
+            hidden: f.kyc === "Verified" || f.kyc === "Rejected",
+            onSelect: () => setConfirm({ type: "reject", farmer: f }),
           },
           {
-            label: 'Suspend account',
+            label: "Suspend account",
             icon: <Ban />,
-            tone: 'danger',
-            hidden: f.account !== 'Active',
-            onSelect: () => setConfirm({ type: 'suspend', farmer: f }),
+            tone: "danger",
+            hidden: f.account !== "Active",
+            onSelect: () => setConfirm({ type: "suspend", farmer: f }),
           },
           {
-            label: 'Reactivate account',
+            label: "Reactivate account",
             icon: <PlayCircle />,
-            hidden: f.account === 'Active',
-            onSelect: () => setConfirm({ type: 'reactivate', farmer: f }),
+            hidden: f.account === "Active",
+            onSelect: () => setConfirm({ type: "reactivate", farmer: f }),
           },
-          { label: 'View produce lots', icon: <Package />, onSelect: () => router.push(`/produce-lots?farmer=${f.id}`) },
+          {
+            label: "View produce lots",
+            icon: <Package />,
+            onSelect: () => router.push(`/produce-lots?farmer=${f.id}`),
+          },
         ]}
       />
 
@@ -233,48 +319,54 @@ export default function FarmersPage() {
         open={confirm !== null}
         onClose={() => setConfirm(null)}
         title={
-          confirm?.type === 'reject'
+          confirm?.type === "reject"
             ? `Reject KYC for ${confirm.farmer.name}?`
-            : confirm?.type === 'suspend'
-              ? `Suspend ${confirm?.farmer.name ?? ''}?`
-              : `Reactivate ${confirm?.farmer.name ?? ''}?`
+            : confirm?.type === "suspend"
+              ? `Suspend ${confirm?.farmer.name ?? ""}?`
+              : `Reactivate ${confirm?.farmer.name ?? ""}?`
         }
         description={
-          confirm?.type === 'reject'
-            ? 'The farmer will be notified and must re-submit documents before selling produce.'
-            : confirm?.type === 'suspend'
-              ? 'Suspended farmers cannot list produce, book storage or receive payouts.'
-              : 'The account will regain access to listings, bookings and payouts.'
+          confirm?.type === "reject"
+            ? "The farmer will be notified and must re-submit documents before selling produce."
+            : confirm?.type === "suspend"
+              ? "Suspended farmers cannot list produce, book storage or receive payouts."
+              : "The account will regain access to listings, bookings and payouts."
         }
-        confirmLabel={confirm?.type === 'reject' ? 'Reject KYC' : confirm?.type === 'suspend' ? 'Suspend account' : 'Reactivate account'}
-        tone={confirm?.type === 'reactivate' ? 'default' : 'danger'}
-        requireReason={confirm?.type === 'reject'}
+        confirmLabel={
+          confirm?.type === "reject"
+            ? "Reject KYC"
+            : confirm?.type === "suspend"
+              ? "Suspend account"
+              : "Reactivate account"
+        }
+        tone={confirm?.type === "reactivate" ? "default" : "danger"}
+        requireReason={confirm?.type === "reject"}
         reasonLabel="Rejection reason"
         reasonPlaceholder="e.g. Land record does not match the Aadhaar name."
         onConfirm={(reason) => {
-          if (!confirm) return
-          if (confirm.type === 'reject') {
+          if (!confirm) return;
+          if (confirm.type === "reject") {
             setEntityVerification({
-              collection: 'farmers',
+              collection: "farmers",
               id: confirm.farmer.id,
-              field: 'kyc',
-              decision: 'Rejected',
+              field: "kyc",
+              decision: "Rejected",
               label: confirm.farmer.name,
-              module: 'Farmers',
+              module: "Farmers",
               reason,
-            })
+            });
           } else {
             setAccountStatus({
-              collection: 'farmers',
+              collection: "farmers",
               id: confirm.farmer.id,
-              account: confirm.type === 'suspend' ? 'Suspended' : 'Active',
+              account: confirm.type === "suspend" ? "Suspended" : "Active",
               label: confirm.farmer.name,
-              module: 'Farmers',
-            })
+              module: "Farmers",
+            });
           }
-          setConfirm(null)
+          setConfirm(null);
         }}
       />
     </>
-  )
+  );
 }

@@ -33,15 +33,24 @@ export function FpoDirectoryScreen(_props: Props): React.ReactElement {
 
   return (
     <FarmerScreen>
-      <FarmerTitle title="Join an FPO" subtitle="Request membership in a verified Farmer Producer Organization." />
+      <FarmerTitle
+        title="Join an FPO"
+        subtitle="Request membership in a verified Farmer Producer Organization."
+      />
       {organizations.isLoading ? <FarmerLoading /> : null}
-      {organizations.isError ? <FarmerError message={farmerErrorMessage(organizations.error)} /> : null}
-      {organizations.data?.length === 0 ? <FarmerEmpty message="No verified FPOs are available right now." /> : null}
+      {organizations.isError ? (
+        <FarmerError message={farmerErrorMessage(organizations.error)} />
+      ) : null}
+      {organizations.data?.length === 0 ? (
+        <FarmerEmpty message="No verified FPOs are available right now." />
+      ) : null}
       {organizations.data?.map((organization) => (
         <View key={organization.id} style={styles.card}>
           <Text style={styles.name}>{organization.name}</Text>
           <Text style={styles.location}>
-            {[organization.village, organization.district, organization.state].filter(Boolean).join(", ") || "Location not listed"}
+            {[organization.village, organization.district, organization.state]
+              .filter(Boolean)
+              .join(", ") || "Location not listed"}
           </Text>
           <FarmerButton
             label={requestMembership.isPending ? "Submitting..." : "Request membership"}
@@ -50,7 +59,11 @@ export function FpoDirectoryScreen(_props: Props): React.ReactElement {
           />
         </View>
       ))}
-      {message ? <Text accessibilityRole="alert" style={styles.message}>{message}</Text> : null}
+      {message ? (
+        <Text accessibilityRole="alert" style={styles.message}>
+          {message}
+        </Text>
+      ) : null}
     </FarmerScreen>
   );
 }

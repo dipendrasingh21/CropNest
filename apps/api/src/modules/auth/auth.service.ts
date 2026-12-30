@@ -182,12 +182,7 @@ class AuthService {
   ): Promise<RefreshResponseDto> {
     const now = new Date();
     const session = await refreshSessionRepository.findByTokenHash(sha256(input.refreshToken));
-    if (
-      !session ||
-      session.userId !== userId ||
-      session.revokedAt ||
-      session.expiresAt <= now
-    ) {
+    if (!session || session.userId !== userId || session.revokedAt || session.expiresAt <= now) {
       throw this.invalidRefreshTokenError();
     }
 

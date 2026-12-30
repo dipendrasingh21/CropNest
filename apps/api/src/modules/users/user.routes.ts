@@ -12,9 +12,9 @@ export const userRouter = Router();
 
 userRouter.use(authMiddleware);
 userRouter.post(
-	"/me/appeal",
-	validateBody(z.object({ text: z.string().trim().min(10).max(2000) }).strict()),
-	submitUserAppealController,
+  "/me/appeal",
+  validateBody(z.object({ text: z.string().trim().min(10).max(2000) }).strict()),
+  submitUserAppealController,
 );
 userRouter.use(requireRole("ADMIN"));
 userRouter.use(adminPermissionMiddleware);

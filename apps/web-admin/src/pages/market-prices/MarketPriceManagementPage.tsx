@@ -138,7 +138,9 @@ function StateCoverageMap({
                   d={`M ${x + 20} ${y} L ${x + 40} ${y + 11} L ${x + 40} ${y + 32} L ${x + 20} ${y + 42} L ${x} ${y + 32} L ${x} ${y + 11} Z`}
                   fill={coverageColor(observations, maximum)}
                 />
-                <text x={x + 20} y={y + 24} textAnchor="middle">{state.label}</text>
+                <text x={x + 20} y={y + 24} textAnchor="middle">
+                  {state.label}
+                </text>
               </g>
             );
           })}
@@ -146,11 +148,26 @@ function StateCoverageMap({
       </div>
       <div className="market-coverage-legend" aria-label="Map legend">
         <strong>Relative observation coverage</strong>
-        <span><i style={{ background: "#22c55e" }} />90%+ of highest-volume state</span>
-        <span><i style={{ background: "#3b82f6" }} />50–89%</span>
-        <span><i style={{ background: "#facc15" }} />10–49%</span>
-        <span><i style={{ background: "#ef4444" }} />Under 10%</span>
-        <span><i style={{ background: "#475569" }} />No observations</span>
+        <span>
+          <i style={{ background: "#22c55e" }} />
+          90%+ of highest-volume state
+        </span>
+        <span>
+          <i style={{ background: "#3b82f6" }} />
+          50–89%
+        </span>
+        <span>
+          <i style={{ background: "#facc15" }} />
+          10–49%
+        </span>
+        <span>
+          <i style={{ background: "#ef4444" }} />
+          Under 10%
+        </span>
+        <span>
+          <i style={{ background: "#475569" }} />
+          No observations
+        </span>
         <small>Counts come from verified government observations.</small>
       </div>
     </div>
@@ -159,10 +176,10 @@ function StateCoverageMap({
 
 const formatCurrency = (value: number | null | undefined) => {
   if (value === null || value === undefined) return "—";
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
   }).format(value);
 };
 
@@ -170,10 +187,10 @@ const formatDate = (value: Date | string | null | undefined) => {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return new Intl.DateTimeFormat("en-IN", { 
-    day: '2-digit',
-    month: 'short', 
-    year: 'numeric' 
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   }).format(date);
 };
 
@@ -199,11 +216,16 @@ const syncJobTimestamp = (job: MarketPriceSyncJobDto) =>
 
 const syncJobStatusColor = (status: MarketPriceSyncJobDto["status"]) => {
   switch (status) {
-    case "SUCCEEDED": return "var(--success)";
-    case "FAILED": return "var(--danger)";
-    case "CANCELLED": return "var(--muted)";
-    case "RUNNING": return "var(--info)";
-    default: return "var(--warning)";
+    case "SUCCEEDED":
+      return "var(--success)";
+    case "FAILED":
+      return "var(--danger)";
+    case "CANCELLED":
+      return "var(--muted)";
+    case "RUNNING":
+      return "var(--info)";
+    default:
+      return "var(--warning)";
   }
 };
 
@@ -259,7 +281,9 @@ export function MarketPriceManagementPage() {
       .catch((caughtError: unknown) => {
         if (mounted) {
           setConfigError(
-            caughtError instanceof Error ? caughtError.message : "Unable to load market-price configuration.",
+            caughtError instanceof Error
+              ? caughtError.message
+              : "Unable to load market-price configuration.",
           );
         }
       })
@@ -267,7 +291,9 @@ export function MarketPriceManagementPage() {
         if (mounted) setConfigLoading(false);
       });
     void loadCoverage();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [loadCoverage]);
 
   const handleSaveConfiguration = async () => {
@@ -277,7 +303,8 @@ export function MarketPriceManagementPage() {
       const saved = await updateMarketPriceConfig({
         source: configSource,
         enabled: configEnabled,
-        customProviderUrl: configSource === "LOCAL_DATASTORE" ? null : customProviderUrl.trim() || null,
+        customProviderUrl:
+          configSource === "LOCAL_DATASTORE" ? null : customProviderUrl.trim() || null,
       });
       setMarketConfig(saved);
       setConfigSource(saved.source);
@@ -285,7 +312,8 @@ export function MarketPriceManagementPage() {
       setCustomProviderUrl(saved.customProviderUrl ?? saved.baseUrl ?? "");
       toast.showSuccess("Configuration saved", "Market price settings were saved to the backend.");
     } catch (caughtError) {
-      const message = caughtError instanceof Error ? caughtError.message : "Unable to save configuration.";
+      const message =
+        caughtError instanceof Error ? caughtError.message : "Unable to save configuration.";
       setConfigError(message);
       toast.showError("Save failed", message);
     } finally {
@@ -318,26 +346,27 @@ export function MarketPriceManagementPage() {
 
   useEffect(() => {
     let mounted = true;
-    void Promise.allSettled([
-      getActiveMarketPriceSyncJob(),
-      getMarketPriceSyncJobs(1, 10),
-    ]).then(([activeResult, historyResult]) => {
-      if (!mounted) return;
-      if (activeResult.status === "fulfilled") {
-        setActiveSyncJob(activeResult.value);
-      } else {
-        setSyncStatusError(
-          activeResult.reason instanceof Error
-            ? activeResult.reason.message
-            : "Unable to load market-price sync status.",
-        );
-      }
-      if (historyResult.status === "fulfilled") {
-        const result = historyResult.value as { items?: MarketPriceSyncJobDto[] } | null;
-        setSyncJobs(Array.isArray(result?.items) ? result.items : []);
-      }
-    });
-    return () => { mounted = false; };
+    void Promise.allSettled([getActiveMarketPriceSyncJob(), getMarketPriceSyncJobs(1, 10)]).then(
+      ([activeResult, historyResult]) => {
+        if (!mounted) return;
+        if (activeResult.status === "fulfilled") {
+          setActiveSyncJob(activeResult.value);
+        } else {
+          setSyncStatusError(
+            activeResult.reason instanceof Error
+              ? activeResult.reason.message
+              : "Unable to load market-price sync status.",
+          );
+        }
+        if (historyResult.status === "fulfilled") {
+          const result = historyResult.value as { items?: MarketPriceSyncJobDto[] } | null;
+          setSyncJobs(Array.isArray(result?.items) ? result.items : []);
+        }
+      },
+    );
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const inspectRejectedRecords = async (jobId: string) => {
@@ -347,7 +376,7 @@ export function MarketPriceManagementPage() {
     setRejectedRecordsError(null);
     setRejectedRecordsLoading(true);
     try {
-      const result = await getMarketPriceSyncRejectedRecords(jobId, 1, 50) as {
+      const result = (await getMarketPriceSyncRejectedRecords(jobId, 1, 50)) as {
         items?: MarketPriceSyncRejectedRecordDto[];
         total?: number;
       };
@@ -355,9 +384,7 @@ export function MarketPriceManagementPage() {
       setRejectedRecordsTotal(result?.total ?? 0);
     } catch (caughtError) {
       setRejectedRecordsError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Unable to load rejected records.",
+        caughtError instanceof Error ? caughtError.message : "Unable to load rejected records.",
       );
     } finally {
       setRejectedRecordsLoading(false);
@@ -367,9 +394,10 @@ export function MarketPriceManagementPage() {
   const handleSyncJobAction = async (jobId: string, action: "retry" | "cancel") => {
     setSyncActionJobId(jobId);
     try {
-      const updatedJob = action === "retry"
-        ? await retryMarketPriceSyncJob(jobId)
-        : await cancelMarketPriceSyncJob(jobId);
+      const updatedJob =
+        action === "retry"
+          ? await retryMarketPriceSyncJob(jobId)
+          : await cancelMarketPriceSyncJob(jobId);
       setActiveSyncJob(updatedJob);
       await refreshSyncJobs();
       toast.showSuccess(
@@ -482,7 +510,10 @@ export function MarketPriceManagementPage() {
         setMarketConfig((current) =>
           current ? { ...current, lastSyncStatus: "PENDING" } : current,
         );
-        toast.showSuccess("Sync queued", "The request was accepted. Progress will appear below; enqueueing does not mean the sync has completed.");
+        toast.showSuccess(
+          "Sync queued",
+          "The request was accepted. Progress will appear below; enqueueing does not mean the sync has completed.",
+        );
         await refreshSyncJobs();
       } else {
         toast.showError("Sync not performed", result.message);
@@ -502,7 +533,17 @@ export function MarketPriceManagementPage() {
   const pageSize = filters.pageSize ?? 50;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const updateDraftFilter = (
-    key: "state" | "district" | "marketName" | "cropName" | "cropId" | "varietyName" | "varietyId" | "observationDate" | "startDate" | "endDate",
+    key:
+      | "state"
+      | "district"
+      | "marketName"
+      | "cropName"
+      | "cropId"
+      | "varietyName"
+      | "varietyId"
+      | "observationDate"
+      | "startDate"
+      | "endDate",
     value: string,
   ) => {
     setDraftFilters((current) => ({ ...current, [key]: value || undefined }));
@@ -577,10 +618,12 @@ export function MarketPriceManagementPage() {
           <button
             className="primary-button"
             onClick={handleForceSync}
-            disabled={syncing || configLoading || !configEnabled || configSource === "LOCAL_DATASTORE"}
-            style={{ minWidth: '160px' }}
+            disabled={
+              syncing || configLoading || !configEnabled || configSource === "LOCAL_DATASTORE"
+            }
+            style={{ minWidth: "160px" }}
           >
-            {syncing ? '⏳ Syncing...' : '🔄 Force Sync Now'}
+            {syncing ? "⏳ Syncing..." : "🔄 Force Sync Now"}
           </button>
         </div>
       </div>
@@ -588,9 +631,12 @@ export function MarketPriceManagementPage() {
       <section className="admin-card market-config-card" aria-labelledby="market-config-title">
         <div className="admin-card-header">
           <div>
-            <h3 id="market-config-title" className="admin-card-title">Market Price Configuration</h3>
+            <h3 id="market-config-title" className="admin-card-title">
+              Market Price Configuration
+            </h3>
             <p className="market-config-description">
-              Archived manual records remain preserved for audit. Select a government feed to fetch verified observations.
+              Archived manual records remain preserved for audit. Select a government feed to fetch
+              verified observations.
             </p>
           </div>
           <div className="market-sync-summary">
@@ -602,7 +648,11 @@ export function MarketPriceManagementPage() {
             </span>
           </div>
         </div>
-        {configError && <p role="alert" className="market-inline-error">{configError}</p>}
+        {configError && (
+          <p role="alert" className="market-inline-error">
+            {configError}
+          </p>
+        )}
         {configLoading ? (
           <p role="status">Loading configuration from backend…</p>
         ) : (
@@ -614,7 +664,9 @@ export function MarketPriceManagementPage() {
                   className="form-select"
                   aria-label="Market price source"
                   value={configSource}
-                  onChange={(event) => setConfigSource(event.target.value as MarketPriceConfigDto["source"])}
+                  onChange={(event) =>
+                    setConfigSource(event.target.value as MarketPriceConfigDto["source"])
+                  }
                   disabled={configSaving}
                 >
                   <option value="LOCAL_DATASTORE">Legacy local archive</option>
@@ -643,7 +695,10 @@ export function MarketPriceManagementPage() {
                 />
                 <span>
                   <strong>Enable Automated Refresh</strong>
-                  <small>External sources sync on the configured schedule ({marketConfig?.refreshIntervalMin ?? 60} min).</small>
+                  <small>
+                    External sources sync on the configured schedule (
+                    {marketConfig?.refreshIntervalMin ?? 60} min).
+                  </small>
                 </span>
               </label>
             </div>
@@ -653,19 +708,23 @@ export function MarketPriceManagementPage() {
                 <h4>Verified Government Data Coverage</h4>
                 <p>Select any state to filter the observation explorer.</p>
               </div>
-              {coverageError && <p role="alert" className="market-inline-error">{coverageError}</p>}
+              {coverageError && (
+                <p role="alert" className="market-inline-error">
+                  {coverageError}
+                </p>
+              )}
               <StateCoverageMap coverage={coverage} onSelectState={selectMapState} />
               {coverage && (
                 <div className="market-coverage-stats">
                   <strong>Key Stats</strong>
                   <span>
-                    States: {(coverage.states ?? 0).toLocaleString("en-IN")}{" "}
-                    | Districts: {(coverage.districts ?? 0).toLocaleString("en-IN")}{" "}
-                    | Mandis: {(coverage.mandis ?? 0).toLocaleString("en-IN")}
+                    States: {(coverage.states ?? 0).toLocaleString("en-IN")} | Districts:{" "}
+                    {(coverage.districts ?? 0).toLocaleString("en-IN")} | Mandis:{" "}
+                    {(coverage.mandis ?? 0).toLocaleString("en-IN")}
                   </span>
                   <span>
-                    Data Synced: {(coverage.observations ?? 0).toLocaleString("en-IN")}{" "}
-                    | Unmatched: {(coverage.unmatchedRecords ?? 0).toLocaleString("en-IN")}
+                    Data Synced: {(coverage.observations ?? 0).toLocaleString("en-IN")} | Unmatched:{" "}
+                    {(coverage.unmatchedRecords ?? 0).toLocaleString("en-IN")}
                   </span>
                 </div>
               )}
@@ -688,7 +747,9 @@ export function MarketPriceManagementPage() {
       <section className="admin-card" aria-labelledby="market-sync-status-title">
         <div className="admin-card-header">
           <div>
-            <h3 id="market-sync-status-title" className="admin-card-title">Background sync status</h3>
+            <h3 id="market-sync-status-title" className="admin-card-title">
+              Background sync status
+            </h3>
             <p style={{ color: "var(--muted)", marginTop: 4, fontSize: "0.9rem" }}>
               Queue acceptance is not completion. Status updates while a job is queued or running.
             </p>
@@ -699,7 +760,9 @@ export function MarketPriceManagementPage() {
         </div>
 
         {syncStatusError && (
-          <p role="alert" style={{ color: "var(--danger)" }}>{syncStatusError}</p>
+          <p role="alert" style={{ color: "var(--danger)" }}>
+            {syncStatusError}
+          </p>
         )}
 
         {statusJob ? (
@@ -719,7 +782,7 @@ export function MarketPriceManagementPage() {
               {statusJob.totalRecords !== null && (
                 <span>
                   {statusJob.totalRecords > 0
-                    ? `${Math.min(100, Math.round(statusJob.recordsReceived / statusJob.totalRecords * 100))}% received`
+                    ? `${Math.min(100, Math.round((statusJob.recordsReceived / statusJob.totalRecords) * 100))}% received`
                     : "0% received"}
                 </span>
               )}
@@ -735,32 +798,83 @@ export function MarketPriceManagementPage() {
               )}
             </div>
 
-            <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}>
-              <AdminMetricCard label="Pages fetched" value={String(statusJob.pagesFetched)} detail={`Next offset ${statusJob.nextOffset}`} />
-              <AdminMetricCard label="Records received" value={String(statusJob.recordsReceived)} detail={statusJob.totalRecords === null ? "Total unknown" : `of ${statusJob.totalRecords}`} />
-              <AdminMetricCard label="Validated" value={String(statusJob.recordsValidated)} detail="Feed rows passing validation" />
-              <AdminMetricCard label="Matched" value={String(statusJob.recordsPersisted)} detail="Observations persisted" />
-              <AdminMetricCard label="Inserted" value={String(statusJob.recordsInserted)} detail="New observations" />
-              <AdminMetricCard label="Updated" value={String(statusJob.recordsUpdated)} detail="Existing observation refreshes" />
-              <AdminMetricCard label="Unmatched" value={String(statusJob.recordsUnmatched)} detail="Crop or variety unresolved" />
-              <AdminMetricCard label="Rejected" value={String(statusJob.recordsRejected)} detail="Invalid feed rows" />
+            <div
+              className="kpi-grid"
+              style={{ gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}
+            >
+              <AdminMetricCard
+                label="Pages fetched"
+                value={String(statusJob.pagesFetched)}
+                detail={`Next offset ${statusJob.nextOffset}`}
+              />
+              <AdminMetricCard
+                label="Records received"
+                value={String(statusJob.recordsReceived)}
+                detail={
+                  statusJob.totalRecords === null ? "Total unknown" : `of ${statusJob.totalRecords}`
+                }
+              />
+              <AdminMetricCard
+                label="Validated"
+                value={String(statusJob.recordsValidated)}
+                detail="Feed rows passing validation"
+              />
+              <AdminMetricCard
+                label="Matched"
+                value={String(statusJob.recordsPersisted)}
+                detail="Observations persisted"
+              />
+              <AdminMetricCard
+                label="Inserted"
+                value={String(statusJob.recordsInserted)}
+                detail="New observations"
+              />
+              <AdminMetricCard
+                label="Updated"
+                value={String(statusJob.recordsUpdated)}
+                detail="Existing observation refreshes"
+              />
+              <AdminMetricCard
+                label="Unmatched"
+                value={String(statusJob.recordsUnmatched)}
+                detail="Crop or variety unresolved"
+              />
+              <AdminMetricCard
+                label="Rejected"
+                value={String(statusJob.recordsRejected)}
+                detail="Invalid feed rows"
+              />
             </div>
 
             <div>
               <strong>State coverage</strong>
-              <p>{statusJob.stateCoverage.length ? statusJob.stateCoverage.join(", ") : "No states recorded yet."}</p>
+              <p>
+                {statusJob.stateCoverage.length
+                  ? statusJob.stateCoverage.join(", ")
+                  : "No states recorded yet."}
+              </p>
               <strong>District coverage</strong>
-              <p>{statusJob.districtCoverage.length ? statusJob.districtCoverage.join(", ") : "No districts recorded yet."}</p>
+              <p>
+                {statusJob.districtCoverage.length
+                  ? statusJob.districtCoverage.join(", ")
+                  : "No districts recorded yet."}
+              </p>
             </div>
 
             {(statusJob.status === "FAILED" || statusJob.errorCode || statusJob.errorMessage) && (
               <div role="alert" style={{ color: "var(--danger)" }}>
                 <strong>Sync failure</strong>
-                <p>{[statusJob.errorCode, statusJob.errorMessage].filter(Boolean).join(" — ") || "The sync job failed."}</p>
+                <p>
+                  {[statusJob.errorCode, statusJob.errorMessage].filter(Boolean).join(" — ") ||
+                    "The sync job failed."}
+                </p>
               </div>
             )}
             {!activeSyncJob && (
-              <p>No active background sync job. The latest job status above reflects its final recorded state.</p>
+              <p>
+                No active background sync job. The latest job status above reflects its final
+                recorded state.
+              </p>
             )}
           </div>
         ) : (
@@ -798,7 +912,10 @@ export function MarketPriceManagementPage() {
                       </td>
                       <td>{formatTimestamp(syncJobTimestamp(job))}</td>
                       <td>{job.pagesFetched}</td>
-                      <td>{job.recordsReceived}{job.totalRecords === null ? "" : ` / ${job.totalRecords}`}</td>
+                      <td>
+                        {job.recordsReceived}
+                        {job.totalRecords === null ? "" : ` / ${job.totalRecords}`}
+                      </td>
                       <td>{job.recordsValidated}</td>
                       <td>{job.recordsPersisted}</td>
                       <td>{job.recordsInserted}</td>
@@ -808,7 +925,11 @@ export function MarketPriceManagementPage() {
                       <td>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                           {job.rejectedRecordCount > 0 && (
-                            <button type="button" className="ghost-button" onClick={() => void inspectRejectedRecords(job.id)}>
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              onClick={() => void inspectRejectedRecords(job.id)}
+                            >
                               Inspect rejected ({job.rejectedRecordCount})
                             </button>
                           )}
@@ -863,23 +984,46 @@ export function MarketPriceManagementPage() {
             padding: 20,
           }}
         >
-          <section className="admin-card" style={{ width: "min(900px, 100%)", maxHeight: "85vh", overflow: "auto" }}>
+          <section
+            className="admin-card"
+            style={{ width: "min(900px, 100%)", maxHeight: "85vh", overflow: "auto" }}
+          >
             <div className="admin-card-header">
               <div>
-                <h3 id="rejected-records-title" className="admin-card-title">Rejected records</h3>
-                <p>Job {rejectedJobId} · {rejectedRecordsTotal} total</p>
+                <h3 id="rejected-records-title" className="admin-card-title">
+                  Rejected records
+                </h3>
+                <p>
+                  Job {rejectedJobId} · {rejectedRecordsTotal} total
+                </p>
               </div>
-              <button type="button" className="secondary-button" onClick={() => setRejectedJobId(null)}>Close</button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setRejectedJobId(null)}
+              >
+                Close
+              </button>
             </div>
             {rejectedRecordsLoading ? <p role="status">Loading rejected records…</p> : null}
-            {rejectedRecordsError ? <p role="alert" style={{ color: "var(--danger)" }}>{rejectedRecordsError}</p> : null}
+            {rejectedRecordsError ? (
+              <p role="alert" style={{ color: "var(--danger)" }}>
+                {rejectedRecordsError}
+              </p>
+            ) : null}
             {!rejectedRecordsLoading && !rejectedRecordsError && rejectedRecords.length === 0 && (
               <p>No rejected records were returned for this job.</p>
             )}
             {rejectedRecords.map((record) => (
-              <article key={record.id} style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}>
+              <article
+                key={record.id}
+                style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}
+              >
                 <strong>{record.errorCode}</strong>
-                <span> · Page offset {record.offset}, record {record.recordIndex}</span>
+                <span>
+                  {" "}
+                  · Page offset {record.offset}, record {record.recordIndex}
+                </span>
                 <p>{record.summary}</p>
                 <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                   {JSON.stringify(record.record, null, 2)}
@@ -887,7 +1031,9 @@ export function MarketPriceManagementPage() {
               </article>
             ))}
             {rejectedRecordsTotal > rejectedRecords.length && (
-              <p>Showing {rejectedRecords.length} of {rejectedRecordsTotal} rejected records.</p>
+              <p>
+                Showing {rejectedRecords.length} of {rejectedRecordsTotal} rejected records.
+              </p>
             )}
           </section>
         </div>
@@ -895,24 +1041,119 @@ export function MarketPriceManagementPage() {
 
       <section className="admin-card" aria-label="Market price data explorer">
         <h3 className="admin-card-title">AGMARKNET observation explorer</h3>
-        <p>Search verified government observations. Historical manual records are retained for audit but excluded here.</p>
-        <div className="filter-bar" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
-          <input className="form-input" aria-label="State" placeholder="State" value={draftFilters.state ?? ""} onChange={(event) => updateDraftFilter("state", event.target.value)} />
-          <input className="form-input" aria-label="District" placeholder="District" value={draftFilters.district ?? ""} onChange={(event) => updateDraftFilter("district", event.target.value)} />
-          <input className="form-input" aria-label="City or mandi" placeholder="City / Mandi" value={draftFilters.marketName ?? ""} onChange={(event) => updateDraftFilter("marketName", event.target.value)} />
-          <input className="form-input" aria-label="Crop name" placeholder="Crop name" value={draftFilters.cropName ?? ""} onChange={(event) => updateDraftFilter("cropName", event.target.value)} />
-          <input className="form-input" aria-label="Crop ID" placeholder="Crop ID" value={draftFilters.cropId ?? ""} onChange={(event) => updateDraftFilter("cropId", event.target.value)} />
-          <input className="form-input" aria-label="Variety name" placeholder="Variety name" value={draftFilters.varietyName ?? ""} onChange={(event) => updateDraftFilter("varietyName", event.target.value)} />
-          <input className="form-input" aria-label="Variety ID" placeholder="Variety ID" value={draftFilters.varietyId ?? ""} onChange={(event) => updateDraftFilter("varietyId", event.target.value)} />
-          <input className="form-input" aria-label="Observation date" type="date" value={draftFilters.observationDate ?? ""} onChange={(event) => updateDraftFilter("observationDate", event.target.value)} />
-          <input className="form-input" aria-label="Start date" type="date" value={draftFilters.startDate ?? ""} onChange={(event) => updateDraftFilter("startDate", event.target.value)} />
-          <input className="form-input" aria-label="End date" type="date" value={draftFilters.endDate ?? ""} onChange={(event) => updateDraftFilter("endDate", event.target.value)} />
-          <input className="form-input" aria-label="Minimum modal price" type="number" min="0" placeholder="Modal price from" value={draftFilters.minPrice ?? ""} onChange={(event) => updateDraftPriceFilter("minPrice", event.target.value)} />
-          <input className="form-input" aria-label="Maximum modal price" type="number" min="0" placeholder="Modal price to" value={draftFilters.maxPrice ?? ""} onChange={(event) => updateDraftPriceFilter("maxPrice", event.target.value)} />
-          <select className="form-select" aria-label="Sort observations" value={`${filters.sortBy ?? "priceDate"}:${filters.sortOrder ?? "desc"}`} onChange={(event) => {
-            const [sortKey, sortDirection] = event.target.value.split(":") as [NonNullable<MarketPriceQueryParams["sortBy"]>, "asc" | "desc"];
-            setFilters((current) => ({ ...current, page: 1, sortBy: sortKey, sortOrder: sortDirection }));
-          }}>
+        <p>
+          Search verified government observations. Historical manual records are retained for audit
+          but excluded here.
+        </p>
+        <div
+          className="filter-bar"
+          style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}
+        >
+          <input
+            className="form-input"
+            aria-label="State"
+            placeholder="State"
+            value={draftFilters.state ?? ""}
+            onChange={(event) => updateDraftFilter("state", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="District"
+            placeholder="District"
+            value={draftFilters.district ?? ""}
+            onChange={(event) => updateDraftFilter("district", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="City or mandi"
+            placeholder="City / Mandi"
+            value={draftFilters.marketName ?? ""}
+            onChange={(event) => updateDraftFilter("marketName", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Crop name"
+            placeholder="Crop name"
+            value={draftFilters.cropName ?? ""}
+            onChange={(event) => updateDraftFilter("cropName", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Crop ID"
+            placeholder="Crop ID"
+            value={draftFilters.cropId ?? ""}
+            onChange={(event) => updateDraftFilter("cropId", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Variety name"
+            placeholder="Variety name"
+            value={draftFilters.varietyName ?? ""}
+            onChange={(event) => updateDraftFilter("varietyName", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Variety ID"
+            placeholder="Variety ID"
+            value={draftFilters.varietyId ?? ""}
+            onChange={(event) => updateDraftFilter("varietyId", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Observation date"
+            type="date"
+            value={draftFilters.observationDate ?? ""}
+            onChange={(event) => updateDraftFilter("observationDate", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Start date"
+            type="date"
+            value={draftFilters.startDate ?? ""}
+            onChange={(event) => updateDraftFilter("startDate", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="End date"
+            type="date"
+            value={draftFilters.endDate ?? ""}
+            onChange={(event) => updateDraftFilter("endDate", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Minimum modal price"
+            type="number"
+            min="0"
+            placeholder="Modal price from"
+            value={draftFilters.minPrice ?? ""}
+            onChange={(event) => updateDraftPriceFilter("minPrice", event.target.value)}
+          />
+          <input
+            className="form-input"
+            aria-label="Maximum modal price"
+            type="number"
+            min="0"
+            placeholder="Modal price to"
+            value={draftFilters.maxPrice ?? ""}
+            onChange={(event) => updateDraftPriceFilter("maxPrice", event.target.value)}
+          />
+          <select
+            className="form-select"
+            aria-label="Sort observations"
+            value={`${filters.sortBy ?? "priceDate"}:${filters.sortOrder ?? "desc"}`}
+            onChange={(event) => {
+              const [sortKey, sortDirection] = event.target.value.split(":") as [
+                NonNullable<MarketPriceQueryParams["sortBy"]>,
+                "asc" | "desc",
+              ];
+              setFilters((current) => ({
+                ...current,
+                page: 1,
+                sortBy: sortKey,
+                sortOrder: sortDirection,
+              }));
+            }}
+          >
             <option value="priceDate:desc">Newest observation</option>
             <option value="priceDate:asc">Oldest observation</option>
             <option value="cropName:asc">Crop name A–Z</option>
@@ -925,8 +1166,12 @@ export function MarketPriceManagementPage() {
           </select>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-          <button type="button" className="primary-button" onClick={applyFilters}>Search observations</button>
-          <button type="button" className="secondary-button" onClick={clearFilters}>Clear filters</button>
+          <button type="button" className="primary-button" onClick={applyFilters}>
+            Search observations
+          </button>
+          <button type="button" className="secondary-button" onClick={clearFilters}>
+            Clear filters
+          </button>
         </div>
       </section>
 
@@ -940,12 +1185,56 @@ export function MarketPriceManagementPage() {
           <table>
             <thead>
               <tr>
-                <th><button type="button" className="ghost-button" onClick={() => sortBy("cropName")}>Crop / Variety</button></th>
-                <th><button type="button" className="ghost-button" onClick={() => sortBy("marketName")}>Mandi / District / State</button></th>
-                <th><button type="button" className="ghost-button" onClick={() => sortBy("priceDate")}>Observation date</button></th>
-                <th><button type="button" className="ghost-button" onClick={() => sortBy("minimumPrice")}>Min price</button></th>
-                <th><button type="button" className="ghost-button" onClick={() => sortBy("maximumPrice")}>Max price</button></th>
-                <th><button type="button" className="ghost-button" onClick={() => sortBy("modalPrice")}>Modal price</button></th>
+                <th>
+                  <button type="button" className="ghost-button" onClick={() => sortBy("cropName")}>
+                    Crop / Variety
+                  </button>
+                </th>
+                <th>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => sortBy("marketName")}
+                  >
+                    Mandi / District / State
+                  </button>
+                </th>
+                <th>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => sortBy("priceDate")}
+                  >
+                    Observation date
+                  </button>
+                </th>
+                <th>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => sortBy("minimumPrice")}
+                  >
+                    Min price
+                  </button>
+                </th>
+                <th>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => sortBy("maximumPrice")}
+                  >
+                    Max price
+                  </button>
+                </th>
+                <th>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => sortBy("modalPrice")}
+                  >
+                    Modal price
+                  </button>
+                </th>
                 <th>Source</th>
               </tr>
             </thead>
@@ -954,9 +1243,16 @@ export function MarketPriceManagementPage() {
                 <tr key={price.id}>
                   <td>
                     <div style={{ fontWeight: 600 }}>{price.cropName ?? "Unknown crop"}</div>
-                    <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{price.cropId} · {price.varietyName ?? "No variety"}</div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
+                      {price.cropId} · {price.varietyName ?? "No variety"}
+                    </div>
                   </td>
-                  <td>{price.marketName}<div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{[price.district, price.state].filter(Boolean).join(", ") || "—"}</div></td>
+                  <td>
+                    {price.marketName}
+                    <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
+                      {[price.district, price.state].filter(Boolean).join(", ") || "—"}
+                    </div>
+                  </td>
                   <td>{formatDate(price.priceDate)}</td>
                   <td>{formatCurrency(price.minimumPrice)}</td>
                   <td>{formatCurrency(price.maximumPrice)}</td>
@@ -969,16 +1265,59 @@ export function MarketPriceManagementPage() {
         </div>
       )}
 
-      <div className="pagination-controls" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 16 }}>
-        <span>Showing {total === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total} observations</span>
+      <div
+        className="pagination-controls"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          marginTop: 16,
+        }}
+      >
+        <span>
+          Showing {total === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}{" "}
+          of {total} observations
+        </span>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <label htmlFor="market-price-page-size">Rows</label>
-          <select id="market-price-page-size" className="form-select" value={pageSize} onChange={(event) => setFilters((current) => ({ ...current, page: 1, pageSize: Number(event.target.value) }))}>
-            {[25, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
+          <select
+            id="market-price-page-size"
+            className="form-select"
+            value={pageSize}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                page: 1,
+                pageSize: Number(event.target.value),
+              }))
+            }
+          >
+            {[25, 50, 100].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
           </select>
-          <button type="button" className="secondary-button" disabled={page <= 1 || isLoading} onClick={() => setFilters((current) => ({ ...current, page: page - 1 }))}>Previous</button>
-          <span>Page {page} of {pageCount}</span>
-          <button type="button" className="secondary-button" disabled={page >= pageCount || isLoading} onClick={() => setFilters((current) => ({ ...current, page: page + 1 }))}>Next</button>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={page <= 1 || isLoading}
+            onClick={() => setFilters((current) => ({ ...current, page: page - 1 }))}
+          >
+            Previous
+          </button>
+          <span>
+            Page {page} of {pageCount}
+          </span>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={page >= pageCount || isLoading}
+            onClick={() => setFilters((current) => ({ ...current, page: page + 1 }))}
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>

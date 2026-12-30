@@ -2,54 +2,56 @@
 
 ## Access Control Matrix
 
-| Route | ADMIN Access | SUPER_ADMIN Access | Reason |
-|-------|--------------|-------------------|--------|
-| / (root) | ✅ Redirect to /overview | ✅ Redirect to /overview | Root redirects to overview |
-| /login | ✅ Shows login page | ✅ Shows login page | Public, no auth check |
-| /access-denied | ✅ Access denied page | ✅ Access denied page | Public, shown when permission denied |
-|  |  |  |  |
-| **User Management** |  |  |  |
-| /overview | ✅ ALLOWED | ✅ ALLOWED | Requires: CONFIGURATION |
-| /farmers | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT |
-| /farmers/[id] | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT (matches /farmers) |
-| /buyers | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT |
-| /buyers/[id] | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT (matches /buyers) |
-| /storage-owners | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT |
-| /storage-owners/[id] | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT (matches /storage-owners) |
-| /fpos | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT |
-| /fpos/[id] | ✅ ALLOWED | ✅ ALLOWED | Requires: USER_MANAGEMENT (matches /fpos) |
-|  |  |  |  |
-| **Transport** |  |  |  |
-| /transporters | ❌ DENIED | ✅ ALLOWED | Requires: TRANSPORT_MANAGEMENT |
-| /transporters/[id] | ❌ DENIED | ✅ ALLOWED | Requires: TRANSPORT_MANAGEMENT (matches /transporters) |
-| /transport | ❌ DENIED | ✅ ALLOWED | Requires: TRANSPORT_MANAGEMENT |
-|  |  |  |  |
-| **Orders & Commerce** |  |  |  |
-| /orders | ✅ ALLOWED | ✅ ALLOWED | Requires: ORDER_HANDOFF |
-| /bookings | ✅ ALLOWED | ✅ ALLOWED | Requires: ORDER_HANDOFF |
-| /produce-lots | ✅ ALLOWED | ✅ ALLOWED | Requires: ORDER_HANDOFF |
-| /payments | ❌ DENIED | ✅ ALLOWED | Requires: PAYOUT_APPROVAL |
-|  |  |  |  |
-| **Disputes** |  |  |  |
-| /disputes | ✅ ALLOWED | ✅ ALLOWED | Requires: DISPUTE_MANAGEMENT |
-|  |  |  |  |
-| **Verification** |  |  |  |
-| /verification | ✅ ALLOWED | ✅ ALLOWED | Requires: VERIFICATION_REVIEW |
-|  |  |  |  |
-| **Analytics** |  |  |  |
-| /analytics | ✅ ALLOWED | ✅ ALLOWED | Requires: AUDIT_LOG_VIEW |
-| /audit-logs | ✅ ALLOWED | ✅ ALLOWED | Requires: AUDIT_LOG_VIEW |
-| /market-intelligence | ❌ DENIED | ✅ ALLOWED | Requires: MARKET_PRICE_SYNC |
-|  |  |  |  |
-| **System** |  |  |  |
-| /settings | ❌ DENIED | ✅ ALLOWED | Requires: CONFIGURATION |
-| /notifications | ❌ DENIED | ✅ ALLOWED | Requires: CONFIGURATION |
-| /help | ❌ DENIED | ✅ ALLOWED | Requires: CONFIGURATION |
+| Route                 | ADMIN Access             | SUPER_ADMIN Access       | Reason                                                 |
+| --------------------- | ------------------------ | ------------------------ | ------------------------------------------------------ |
+| / (root)              | ✅ Redirect to /overview | ✅ Redirect to /overview | Root redirects to overview                             |
+| /login                | ✅ Shows login page      | ✅ Shows login page      | Public, no auth check                                  |
+| /access-denied        | ✅ Access denied page    | ✅ Access denied page    | Public, shown when permission denied                   |
+|                       |                          |                          |                                                        |
+| **User Management**   |                          |                          |                                                        |
+| /overview             | ✅ ALLOWED               | ✅ ALLOWED               | Requires: CONFIGURATION                                |
+| /farmers              | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT                              |
+| /farmers/[id]         | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT (matches /farmers)           |
+| /buyers               | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT                              |
+| /buyers/[id]          | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT (matches /buyers)            |
+| /storage-owners       | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT                              |
+| /storage-owners/[id]  | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT (matches /storage-owners)    |
+| /fpos                 | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT                              |
+| /fpos/[id]            | ✅ ALLOWED               | ✅ ALLOWED               | Requires: USER_MANAGEMENT (matches /fpos)              |
+|                       |                          |                          |                                                        |
+| **Transport**         |                          |                          |                                                        |
+| /transporters         | ❌ DENIED                | ✅ ALLOWED               | Requires: TRANSPORT_MANAGEMENT                         |
+| /transporters/[id]    | ❌ DENIED                | ✅ ALLOWED               | Requires: TRANSPORT_MANAGEMENT (matches /transporters) |
+| /transport            | ❌ DENIED                | ✅ ALLOWED               | Requires: TRANSPORT_MANAGEMENT                         |
+|                       |                          |                          |                                                        |
+| **Orders & Commerce** |                          |                          |                                                        |
+| /orders               | ✅ ALLOWED               | ✅ ALLOWED               | Requires: ORDER_HANDOFF                                |
+| /bookings             | ✅ ALLOWED               | ✅ ALLOWED               | Requires: ORDER_HANDOFF                                |
+| /produce-lots         | ✅ ALLOWED               | ✅ ALLOWED               | Requires: ORDER_HANDOFF                                |
+| /payments             | ❌ DENIED                | ✅ ALLOWED               | Requires: PAYOUT_APPROVAL                              |
+|                       |                          |                          |                                                        |
+| **Disputes**          |                          |                          |                                                        |
+| /disputes             | ✅ ALLOWED               | ✅ ALLOWED               | Requires: DISPUTE_MANAGEMENT                           |
+|                       |                          |                          |                                                        |
+| **Verification**      |                          |                          |                                                        |
+| /verification         | ✅ ALLOWED               | ✅ ALLOWED               | Requires: VERIFICATION_REVIEW                          |
+|                       |                          |                          |                                                        |
+| **Analytics**         |                          |                          |                                                        |
+| /analytics            | ✅ ALLOWED               | ✅ ALLOWED               | Requires: AUDIT_LOG_VIEW                               |
+| /audit-logs           | ✅ ALLOWED               | ✅ ALLOWED               | Requires: AUDIT_LOG_VIEW                               |
+| /market-intelligence  | ❌ DENIED                | ✅ ALLOWED               | Requires: MARKET_PRICE_SYNC                            |
+|                       |                          |                          |                                                        |
+| **System**            |                          |                          |                                                        |
+| /settings             | ❌ DENIED                | ✅ ALLOWED               | Requires: CONFIGURATION                                |
+| /notifications        | ❌ DENIED                | ✅ ALLOWED               | Requires: CONFIGURATION                                |
+| /help                 | ❌ DENIED                | ✅ ALLOWED               | Requires: CONFIGURATION                                |
 
 ## Summary
 
 ### ADMIN Account (admin_user)
+
 **Has 6 permissions:**
+
 - USER_MANAGEMENT
 - ORDER_HANDOFF
 - DISPUTE_MANAGEMENT
@@ -58,6 +60,7 @@
 - (Missing: TRANSPORT_MANAGEMENT, PAYOUT_APPROVAL, MARKET_PRICE_SYNC, CONFIGURATION)
 
 **Can Access (10 routes):**
+
 - Overview
 - Farmers + detail pages
 - Buyers + detail pages
@@ -72,6 +75,7 @@
 - Audit Logs
 
 **Cannot Access (7 routes):**
+
 - Transporters + detail pages (need TRANSPORT_MANAGEMENT)
 - Transport (need TRANSPORT_MANAGEMENT)
 - Payments (need PAYOUT_APPROVAL)
@@ -84,7 +88,9 @@
 **Command palette filters:** Only accessible pages appear
 
 ### SUPER_ADMIN Account (super_admin)
+
 **Has all 16 permissions:**
+
 - FULL_CONTROL
 - USER_MANAGEMENT
 - DATA_REQUEST_MANAGEMENT
@@ -103,6 +109,7 @@
 - CONFIGURATION
 
 **Can Access:** ALL 24 routes including:
+
 - All detail pages (/farmers/[id], /buyers/[id], etc.)
 - Transporters + detail pages
 - Transport
@@ -166,6 +173,7 @@ npx pnpm dev                  # Run on http://localhost:5173
 ## Demo Credentials
 
 **ADMIN Account:**
+
 ```
 Email:    admin@cropnest.dev
 Username: admin_user
@@ -174,6 +182,7 @@ LoginId:  CN-000002
 ```
 
 **SUPER_ADMIN Account:**
+
 ```
 Email:    super@cropnest.dev
 Username: super_admin
@@ -184,6 +193,7 @@ LoginId:  CN-000001
 ---
 
 **Verification Status:** ✅ All requirements met
+
 - ✅ Permissions enforced in ONE place (layout.tsx)
 - ✅ Deny by default (routes not in PROTECTED_PAGES)
 - ✅ Sidebar filtered by permissions

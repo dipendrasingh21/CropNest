@@ -1,5 +1,13 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { BookingSummaryDto } from "@scs/shared-types";
@@ -61,17 +69,24 @@ export function OwnerBookingsScreen(): React.ReactElement {
         <View>
           <Text style={styles.bookingNumber}>{booking.bookingNumber}</Text>
           <Text style={styles.bookingDate}>
-            {new Date(booking.startDate).toLocaleDateString()} - {new Date(booking.expectedEndDate).toLocaleDateString()}
+            {new Date(booking.startDate).toLocaleDateString()} -{" "}
+            {new Date(booking.expectedEndDate).toLocaleDateString()}
           </Text>
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(booking.status)}20` }]}>
-          <Text style={[styles.statusText, { color: getStatusColor(booking.status) }]}>{booking.status}</Text>
+        <View
+          style={[styles.statusBadge, { backgroundColor: `${getStatusColor(booking.status)}20` }]}
+        >
+          <Text style={[styles.statusText, { color: getStatusColor(booking.status) }]}>
+            {booking.status}
+          </Text>
         </View>
       </View>
       <View style={styles.bookingDetails}>
         <View style={styles.detailItem}>
           <Text style={styles.detailLabel}>Quantity</Text>
-          <Text style={styles.detailValue}>{(parseFloat(booking.quantityKg) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.detailValue}>
+            {(parseFloat(booking.quantityKg) / 1000).toFixed(1)}t
+          </Text>
         </View>
         <View style={styles.detailItem}>
           <Text style={styles.detailLabel}>Cost</Text>
@@ -102,19 +117,15 @@ export function OwnerBookingsScreen(): React.ReactElement {
   }
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={refetch} />
-      }
+      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
     >
       <View style={styles.header}>
         <Text style={styles.title}>Bookings</Text>
         <Text style={styles.subtitle}>{bookingsData.items.length} bookings</Text>
       </View>
-      <View style={styles.bookingsList}>
-        {bookingsData.items.map(renderBookingCard)}
-      </View>
+      <View style={styles.bookingsList}>{bookingsData.items.map(renderBookingCard)}</View>
     </ScrollView>
   );
 }

@@ -1,6 +1,7 @@
 # Farmer App UI - Figma Implementation
 
 ## Overview
+
 This document describes the implementation of the Farmer App UI based on the Figma design exports. The implementation includes responsive components, modern design patterns, and seamless backend integration.
 
 ## New Components Created
@@ -8,15 +9,18 @@ This document describes the implementation of the Farmer App UI based on the Fig
 ### Common UI Components (`src/components/common/`)
 
 #### 1. **Button** - `Button.tsx`
+
 Flexible button component with multiple variants and sizes.
+
 - **Variants**: `primary`, `secondary`, `outline`, `ghost`
 - **Sizes**: `small`, `medium`, `large`
 - **Features**: Loading states, icons, full-width option, disabled state
 - **Usage**:
+
 ```tsx
-<Button 
-  label="Save Changes" 
-  variant="primary" 
+<Button
+  label="Save Changes"
+  variant="primary"
   size="medium"
   onPress={() => handleSave()}
   loading={isSaving}
@@ -25,11 +29,14 @@ Flexible button component with multiple variants and sizes.
 ```
 
 #### 2. **Card** - `Card.tsx`
+
 Container component for content with elevation and styling options.
+
 - **Variants**: `elevated`, `outlined`, `filled`
 - **Customizable padding**
 - **Shadow effects for visual hierarchy**
 - **Usage**:
+
 ```tsx
 <Card variant="elevated" padding={16}>
   <Text>Card content</Text>
@@ -37,20 +44,26 @@ Container component for content with elevation and styling options.
 ```
 
 #### 3. **Badge** - `Badge.tsx`
+
 Status indicator component for labels and tags.
+
 - **Variants**: `success`, `warning`, `danger`, `info`, `default`
 - **Sizes**: `small`, `medium`
 - **Usage**:
+
 ```tsx
 <Badge label="IN REVIEW" variant="warning" size="medium" />
 ```
 
 #### 4. **StatCard** - `StatCard.tsx`
+
 Displays statistics with icons, values, and trends.
+
 - **Multiple color variants**
 - **Trend indicators (up/down)**
 - **Icon support**
 - **Usage**:
+
 ```tsx
 <StatCard
   label="Active Bookings"
@@ -62,13 +75,16 @@ Displays statistics with icons, values, and trends.
 ```
 
 #### 5. **TextInput** - `TextInput.tsx`
+
 Enhanced input field with validation and labels.
+
 - **Built-in label and error display**
 - **Icon support**
 - **Required field indicators**
 - **Hint text**
 - **Multiple keyboard types**
 - **Usage**:
+
 ```tsx
 <TextInput
   label="Farm Name"
@@ -81,11 +97,14 @@ Enhanced input field with validation and labels.
 ```
 
 #### 6. **TabBar** - `TabBar.tsx`
+
 Navigation tabs with two styles.
+
 - **Variants**: `default` (underline), `pills` (rounded buttons)
 - **Icon support**
 - **Active state styling**
 - **Usage**:
+
 ```tsx
 <TabBar
   tabs={[
@@ -101,9 +120,11 @@ Navigation tabs with two styles.
 ## New Screens Created
 
 ### 1. **FarmerHomeScreenV2** - `FarmerHomeScreenV2.tsx`
+
 Enhanced home screen matching the Figma design.
 
 **Features:**
+
 - Personalized greeting with user name
 - Farm overview card showing produce quantity
 - Quick action grid (Add Produce, Find Storage, Check Rate, My Bookings)
@@ -112,11 +133,13 @@ Enhanced home screen matching the Figma design.
 - Market insights section
 
 **Key Data:**
+
 - Displays farmer's name from auth store
 - Shows farms list from `useFarmsQuery()`
 - Quick actions navigate to relevant screens
 
 **Component Structure:**
+
 ```
 ├── Header Section (Greeting + Badge)
 ├── Farm Overview Card
@@ -129,9 +152,11 @@ Enhanced home screen matching the Figma design.
 ```
 
 ### 2. **FarmerProfileScreenV2** - `FarmerProfileScreenV2.tsx`
+
 Farm profile management screen with form validation.
 
 **Features:**
+
 - Display farm information card
 - Editable form for farm details
 - Land area with unit selector (acres/hectares)
@@ -140,6 +165,7 @@ Farm profile management screen with form validation.
 - Real-time validation
 
 **Form Fields:**
+
 - Total Land Area (required)
 - Land Unit (dropdown: acres/hectares)
 - Primary Village (required)
@@ -148,15 +174,18 @@ Farm profile management screen with form validation.
 - PIN Code (6 digits)
 
 **Integration:**
+
 - Uses `useFarmerProfileQuery()` to fetch data
 - Uses `useUpdateFarmerProfileMutation()` to save
 - Shows loading state during fetch
 - Displays validation errors inline
 
 ### 3. **StorageFacilitiesScreenV2** - `StorageFacilitiesScreenV2.tsx`
+
 Browse and filter nearby storage facilities.
 
 **Features:**
+
 - Search by village, PIN code, or facility name
 - Tab-based filtering:
   - **NEAR YOU**: Sort by distance
@@ -172,6 +201,7 @@ Browse and filter nearby storage facilities.
 - Error handling with retry
 
 **Integration:**
+
 - Uses `useStorageFacilitiesQuery()` with pagination
 - Navigates to `StorageFacilityDetails` on selection
 - Responsive facility data transformation
@@ -182,25 +212,25 @@ The design system uses a cohesive color palette:
 
 ```typescript
 // Primary - Emerald Green
-primary: "#10B981"
-primaryLight: "#D1FAE5"
-primaryDark: "#047857"
+primary: "#10B981";
+primaryLight: "#D1FAE5";
+primaryDark: "#047857";
 
 // Status Colors
-success: "#10B981"
-warning: "#F59E0B"
-danger: "#EF4444"
-info: "#3B82F6"
+success: "#10B981";
+warning: "#F59E0B";
+danger: "#EF4444";
+info: "#3B82F6";
 
 // Neutral Grays
-textPrimary: "#1F2937"
-textSecondary: "#6B7280"
-textMuted: "#9CA3AF"
+textPrimary: "#1F2937";
+textSecondary: "#6B7280";
+textMuted: "#9CA3AF";
 
 // Badge Backgrounds
-badgeSuccess: "#ECFDF5"
-badgeWarning: "#FFFBEB"
-badgeDanger: "#FEF2F2"
+badgeSuccess: "#ECFDF5";
+badgeWarning: "#FFFBEB";
+badgeDanger: "#FEF2F2";
 ```
 
 ## Typography
@@ -266,8 +296,8 @@ import { FarmerHomeScreenV2 } from "./screens/farmer/FarmerHomeScreenV2";
 function FarmerNavigator() {
   return (
     <Stack.Navigator>
-      <Stack.Screen 
-        name="FarmerHome" 
+      <Stack.Screen
+        name="FarmerHome"
         component={FarmerHomeScreenV2}
         options={{ headerShown: false }}
       />

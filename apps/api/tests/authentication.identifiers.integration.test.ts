@@ -227,9 +227,9 @@ describe("PostgreSQL authentication identifier integration", () => {
       `192.0.2.32`,
     );
     const refreshed = await authService.refresh({ refreshToken: login.refreshToken });
-    await expect(
-      authService.refresh({ refreshToken: login.refreshToken }),
-    ).rejects.toMatchObject({ code: "INVALID_REFRESH_TOKEN" });
+    await expect(authService.refresh({ refreshToken: login.refreshToken })).rejects.toMatchObject({
+      code: "INVALID_REFRESH_TOKEN",
+    });
 
     await expect(authService.logout({ refreshToken: refreshed.refreshToken })).resolves.toEqual({
       loggedOut: true,
@@ -239,9 +239,8 @@ describe("PostgreSQL authentication identifier integration", () => {
     ).rejects.toMatchObject({ code: "INVALID_REFRESH_TOKEN" });
 
     const request = {
-      get: (name: string) => (name.toLowerCase() === "authorization"
-        ? `Bearer ${login.accessToken}`
-        : undefined),
+      get: (name: string) =>
+        name.toLowerCase() === "authorization" ? `Bearer ${login.accessToken}` : undefined,
     } as unknown as Request;
     const next = jest.fn();
     await authMiddleware(request, {} as Response, next);

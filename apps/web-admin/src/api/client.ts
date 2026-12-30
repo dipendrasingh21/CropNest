@@ -75,8 +75,7 @@ apiClient.interceptors.request.use((config) => {
   const headers = config.headers ? AxiosHeaders.from(config.headers) : new AxiosHeaders();
   const requestConfig = config as WebAdminRequestConfig;
 
-  const isPublicAuthRoute =
-    config.url === "/auth/login" || config.url === "/auth/register";
+  const isPublicAuthRoute = config.url === "/auth/login" || config.url === "/auth/register";
   if (session && !isPublicAuthRoute && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${session.accessToken}`);
     requestConfig.authAttached = true;
@@ -89,9 +88,7 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  async (
-    error: AxiosError<{ success?: boolean; error?: { code?: string; message?: string } }>,
-  ) => {
+  async (error: AxiosError<{ success?: boolean; error?: { code?: string; message?: string } }>) => {
     const status = error.response?.status;
     const requestConfig = error.config as WebAdminRequestConfig | undefined;
 
@@ -301,7 +298,9 @@ export async function fetchStorageFacility<T>(facilityId: string): Promise<T> {
   return requestApi<T>("get", `/storage/facilities/${facilityId}`);
 }
 
-export async function fetchAdminFacilities<T>(params?: Record<string, string | number | undefined>): Promise<T> {
+export async function fetchAdminFacilities<T>(
+  params?: Record<string, string | number | undefined>,
+): Promise<T> {
   return requestApi<T>("get", "/admin/facilities", undefined, params);
 }
 
@@ -355,9 +354,7 @@ export async function fetchTelemetry<T>(
   return requestApi<T>("get", "/iot/telemetry", undefined, params);
 }
 
-export async function fetchMarketPrices<T>(
-  params?: MarketPriceQueryParams,
-): Promise<T> {
+export async function fetchMarketPrices<T>(params?: MarketPriceQueryParams): Promise<T> {
   return requestApi<T>("get", "/market-prices", undefined, { ...params });
 }
 
@@ -436,13 +433,10 @@ export async function updateAdminPaymentStatus<T>(
   payload: { status: string; auditReason: string; mfaCode: string },
 ): Promise<T> {
   const { status, auditReason, mfaCode } = payload;
-  return requestApi<T>(
-    "patch",
-    `/admin/payments/${paymentId}/status`,
-    { status },
-    undefined,
-    { "x-audit-reason": auditReason, "x-mfa-code": mfaCode },
-  );
+  return requestApi<T>("patch", `/admin/payments/${paymentId}/status`, { status }, undefined, {
+    "x-audit-reason": auditReason,
+    "x-mfa-code": mfaCode,
+  });
 }
 
 export async function fetchAdminFpoPayouts<T>(
@@ -509,12 +503,20 @@ export async function updateAdminProfile(body: UpdateAdminProfileRequest): Promi
   return requestApi<PublicUserDto>("patch", "/admin/settings/profile", body);
 }
 
-export async function changeAdminPassword(body: ChangePasswordRequest): Promise<{ updated: boolean }> {
+export async function changeAdminPassword(
+  body: ChangePasswordRequest,
+): Promise<{ updated: boolean }> {
   return requestApi<{ updated: boolean }>("post", "/admin/settings/change-password", body);
 }
 
-export async function revokeAllAdminSessions(body: RevokeSessionsRequest): Promise<{ revoked: number; requireLogout: boolean }> {
-  return requestApi<{ revoked: number; requireLogout: boolean }>("post", "/admin/settings/revoke-sessions", body);
+export async function revokeAllAdminSessions(
+  body: RevokeSessionsRequest,
+): Promise<{ revoked: number; requireLogout: boolean }> {
+  return requestApi<{ revoked: number; requireLogout: boolean }>(
+    "post",
+    "/admin/settings/revoke-sessions",
+    body,
+  );
 }
 
 export async function getMarketPriceConfig(): Promise<MarketPriceConfigDto> {
@@ -525,7 +527,9 @@ export async function getMarketPriceCoverage(): Promise<MarketPriceCoverageDto> 
   return requestApi<MarketPriceCoverageDto>("get", "/admin/settings/market-price/coverage");
 }
 
-export async function updateMarketPriceConfig(body: Partial<MarketPriceConfigDto>): Promise<MarketPriceConfigDto> {
+export async function updateMarketPriceConfig(
+  body: Partial<MarketPriceConfigDto>,
+): Promise<MarketPriceConfigDto> {
   return requestApi<MarketPriceConfigDto>("put", "/admin/settings/market-price", body);
 }
 
@@ -541,24 +545,28 @@ export async function getActiveMarketPriceSyncJob(): Promise<MarketPriceSyncJobD
   return requestApi("get", "/admin/settings/market-price/sync/active");
 }
 
-export async function getMarketPriceSyncJobs<T = {
-  items: MarketPriceSyncJobDto[];
-  total: number;
-  page: number;
-  pageSize: number;
-}>(page = 1, pageSize = 20): Promise<T> {
+export async function getMarketPriceSyncJobs<
+  T = {
+    items: MarketPriceSyncJobDto[];
+    total: number;
+    page: number;
+    pageSize: number;
+  },
+>(page = 1, pageSize = 20): Promise<T> {
   return requestApi<T>("get", "/admin/settings/market-price/sync/jobs", undefined, {
     page,
     pageSize,
   });
 }
 
-export async function getMarketPriceSyncRejectedRecords<T = {
-  items: MarketPriceSyncRejectedRecordDto[];
-  total: number;
-  page: number;
-  pageSize: number;
-}>(jobId: string, page = 1, pageSize = 50): Promise<T> {
+export async function getMarketPriceSyncRejectedRecords<
+  T = {
+    items: MarketPriceSyncRejectedRecordDto[];
+    total: number;
+    page: number;
+    pageSize: number;
+  },
+>(jobId: string, page = 1, pageSize = 50): Promise<T> {
   return requestApi<T>(
     "get",
     `/admin/settings/market-price/sync/jobs/${encodeURIComponent(jobId)}/rejected`,
@@ -585,7 +593,9 @@ export async function getStorageHubConfig(): Promise<StorageHubConfigDto> {
   return requestApi<StorageHubConfigDto>("get", "/admin/settings/storage-hub");
 }
 
-export async function updateStorageHubConfig(body: Partial<StorageHubConfigDto>): Promise<StorageHubConfigDto> {
+export async function updateStorageHubConfig(
+  body: Partial<StorageHubConfigDto>,
+): Promise<StorageHubConfigDto> {
   return requestApi<StorageHubConfigDto>("put", "/admin/settings/storage-hub", body);
 }
 
@@ -593,7 +603,9 @@ export async function getCommissionConfig(): Promise<CommissionDto[]> {
   return requestApi<CommissionDto[]>("get", "/admin/settings/commissions");
 }
 
-export async function updateCommissionConfig(body: CommissionUpdateRequest[]): Promise<CommissionDto[]> {
+export async function updateCommissionConfig(
+  body: CommissionUpdateRequest[],
+): Promise<CommissionDto[]> {
   return requestApi<CommissionDto[]>("put", "/admin/settings/commissions", body);
 }
 
@@ -601,27 +613,48 @@ export async function getNotificationPreferences(): Promise<NotificationPreferen
   return requestApi<NotificationPreferenceDto[]>("get", "/admin/settings/notification-preferences");
 }
 
-export async function updateNotificationPreferences(body: NotificationPreferenceUpdateDto[]): Promise<NotificationPreferenceDto[]> {
-  return requestApi<NotificationPreferenceDto[]>("put", "/admin/settings/notification-preferences", body);
+export async function updateNotificationPreferences(
+  body: NotificationPreferenceUpdateDto[],
+): Promise<NotificationPreferenceDto[]> {
+  return requestApi<NotificationPreferenceDto[]>(
+    "put",
+    "/admin/settings/notification-preferences",
+    body,
+  );
 }
 
 export async function getSystemHealth(): Promise<SystemHealthDto> {
   return requestApi<SystemHealthDto>("get", "/admin/system/health");
 }
 
-export async function clearAppCacheAdmin(): Promise<{ performed: boolean; reason?: string; keysCleared?: number }> {
-  return requestApi<{ performed: boolean; reason?: string; keysCleared?: number }>("post", "/admin/system/cache/clear");
+export async function clearAppCacheAdmin(): Promise<{
+  performed: boolean;
+  reason?: string;
+  keysCleared?: number;
+}> {
+  return requestApi<{ performed: boolean; reason?: string; keysCleared?: number }>(
+    "post",
+    "/admin/system/cache/clear",
+  );
 }
 
 export async function resetSettingsPreview(): Promise<PlatformConfigPreviewDto> {
   return requestApi<PlatformConfigPreviewDto>("get", "/admin/settings/reset/preview");
 }
 
-export async function resetSettingsConfirm(body: ResetSettingsDto): Promise<{ reset: boolean; changed: number; deleted: number; commissionsReset: number }> {
-  return requestApi<{ reset: boolean; changed: number; deleted: number; commissionsReset: number }>("post", "/admin/settings/reset/confirm", body);
+export async function resetSettingsConfirm(
+  body: ResetSettingsDto,
+): Promise<{ reset: boolean; changed: number; deleted: number; commissionsReset: number }> {
+  return requestApi<{ reset: boolean; changed: number; deleted: number; commissionsReset: number }>(
+    "post",
+    "/admin/settings/reset/confirm",
+    body,
+  );
 }
 
-export async function fetchUsersFiltered(params: Partial<UserQueryParams & { page: number; pageSize: number }>): Promise<UserListResponse> {
+export async function fetchUsersFiltered(
+  params: Partial<UserQueryParams & { page: number; pageSize: number }>,
+): Promise<UserListResponse> {
   return requestApi<UserListResponse>("get", "/admin/users", undefined, params as any);
 }
 
@@ -650,10 +683,16 @@ export async function updateManagedUserAdmin(
   return requestApi<PublicUserDto>("patch", `/admin/users/${userId}`, input);
 }
 
-export async function revokeManagedAdminSessions(userId: string): Promise<{ revoked: number; requireLogout: boolean }> {
-  return requestApi<{ revoked: number; requireLogout: boolean }>("post", "/admin/settings/revoke-sessions", {
-    targetUserId: userId,
-  } satisfies RevokeSessionsRequest);
+export async function revokeManagedAdminSessions(
+  userId: string,
+): Promise<{ revoked: number; requireLogout: boolean }> {
+  return requestApi<{ revoked: number; requireLogout: boolean }>(
+    "post",
+    "/admin/settings/revoke-sessions",
+    {
+      targetUserId: userId,
+    } satisfies RevokeSessionsRequest,
+  );
 }
 
 export async function banUserAdmin(userId: string, body: UserBanRequest): Promise<PublicUserDto> {
@@ -664,7 +703,10 @@ export async function blockUserAdmin(userId: string, reason: string): Promise<Pu
   return requestApi<PublicUserDto>("post", `/admin/users/${userId}/block`, { reason });
 }
 
-export async function restoreUserAdmin(userId: string, body: UserRestoreRequest): Promise<PublicUserDto> {
+export async function restoreUserAdmin(
+  userId: string,
+  body: UserRestoreRequest,
+): Promise<PublicUserDto> {
   return requestApi<PublicUserDto>("post", `/admin/users/${userId}/restore`, body);
 }
 
@@ -675,12 +717,29 @@ export async function reviewUserAppealAdmin(
   return requestApi<PublicUserDto>("patch", `/admin/users/${userId}/appeal`, body);
 }
 
-export async function changeUserRoleAdmin(userId: string, body: UserRoleChangeRequest): Promise<PublicUserDto> {
+export async function changeUserRoleAdmin(
+  userId: string,
+  body: UserRoleChangeRequest,
+): Promise<PublicUserDto> {
   return requestApi<PublicUserDto>("patch", `/admin/users/${userId}/role`, body);
 }
 
-export async function fetchAuditLogs(params: Partial<AuditLogListParams & { page: number; pageSize: number }>): Promise<{ items: import("@scs/shared-types").AuditLogDto[]; total: number; page: number; pageSize: number; hasMore: boolean }> {
-  return requestApi<{ items: import("@scs/shared-types").AuditLogDto[]; total: number; page: number; pageSize: number; hasMore: boolean }>("get", "/admin/audit-logs", undefined, params as any);
+export async function fetchAuditLogs(
+  params: Partial<AuditLogListParams & { page: number; pageSize: number }>,
+): Promise<{
+  items: import("@scs/shared-types").AuditLogDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+}> {
+  return requestApi<{
+    items: import("@scs/shared-types").AuditLogDto[];
+    total: number;
+    page: number;
+    pageSize: number;
+    hasMore: boolean;
+  }>("get", "/admin/audit-logs", undefined, params as any);
 }
 
 export { apiClient };

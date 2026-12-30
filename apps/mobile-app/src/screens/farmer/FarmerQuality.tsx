@@ -1,7 +1,17 @@
 import { Droplets, FlaskConical, Plus, ScanLine } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Badge, Button, Card, Field, Progress, SelectInput, Sheet, StatTile, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Field,
+  Progress,
+  SelectInput,
+  Sheet,
+  StatTile,
+  TextInput,
+} from "../../components/ui";
 import { cropKeys, crops, TODAY } from "../../data/mock";
 import { formatDate, formatQty, gradeTone } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -36,13 +46,34 @@ export function AIGradePreview() {
   const grade: Grade = validMoisture ? previewGrade(crop, moistureValue) : "C";
   const confidence = Math.min(
     98,
-    68 + (validMoisture ? 12 : 0) + (foreignValue <= 2 ? 10 : foreignValue <= 4 ? 4 : 0) + (crop === "wheat" || crop === "rice" ? 6 : 2),
+    68 +
+      (validMoisture ? 12 : 0) +
+      (foreignValue <= 2 ? 10 : foreignValue <= 4 ? 4 : 0) +
+      (crop === "wheat" || crop === "rice" ? 6 : 2),
   );
 
   const factors = [
-    { label: "Moisture content", value: validMoisture ? `${moistureValue}%` : "Enter value", status: !validMoisture ? "neutral" : moistureValue <= 12 ? "success" : moistureValue <= 14 ? "warning" : "danger" },
-    { label: "Foreign matter", value: `${foreignValue || 0}%`, status: foreignValue <= 2 ? "success" : foreignValue <= 4 ? "warning" : "danger" },
-    { label: "Sample weight", value: `${weight || 0} qtl`, status: Number(weight) > 0 ? "success" : "neutral" },
+    {
+      label: "Moisture content",
+      value: validMoisture ? `${moistureValue}%` : "Enter value",
+      status: !validMoisture
+        ? "neutral"
+        : moistureValue <= 12
+          ? "success"
+          : moistureValue <= 14
+            ? "warning"
+            : "danger",
+    },
+    {
+      label: "Foreign matter",
+      value: `${foreignValue || 0}%`,
+      status: foreignValue <= 2 ? "success" : foreignValue <= 4 ? "warning" : "danger",
+    },
+    {
+      label: "Sample weight",
+      value: `${weight || 0} qtl`,
+      status: Number(weight) > 0 ? "success" : "neutral",
+    },
     { label: "Crop profile", value: crops[crop].label, status: "neutral" },
   ] as const;
 
@@ -57,7 +88,10 @@ export function AIGradePreview() {
       return;
     }
     const report: QualityReport = {
-      id: makeId("QR", qualityReports.map((item) => item.id)),
+      id: makeId(
+        "QR",
+        qualityReports.map((item) => item.id),
+      ),
       lotId: lotId || "Unassigned",
       crop,
       variety: crops[crop].variety,
@@ -88,7 +122,9 @@ export function AIGradePreview() {
             </span>
             <div>
               <p className="text-[14px] font-bold">Sample details</p>
-              <p className="text-[11.5px] text-muted">Grading is simulated for this frontend demo.</p>
+              <p className="text-[11.5px] text-muted">
+                Grading is simulated for this frontend demo.
+              </p>
             </div>
           </div>
 
@@ -111,7 +147,7 @@ export function AIGradePreview() {
             <Field label="Variety" hint="Auto">
               <TextInput value={crops[crop].variety} readOnly className="text-muted" />
             </Field>
-            <Field label="Link to lot" hint="Optional" >
+            <Field label="Link to lot" hint="Optional">
               <SelectInput value={lotId} onChange={(event) => setLotId(event.target.value)}>
                 <option value="">Not linked</option>
                 {lots
@@ -124,7 +160,11 @@ export function AIGradePreview() {
               </SelectInput>
             </Field>
             <Field label="Sample weight (qtl)">
-              <TextInput inputMode="decimal" value={weight} onChange={(event) => setWeight(event.target.value)} />
+              <TextInput
+                inputMode="decimal"
+                value={weight}
+                onChange={(event) => setWeight(event.target.value)}
+              />
             </Field>
             <div className="sm:col-span-2">
               <Field label="Moisture (%)" hint={`${moisture || 0}%`} error={error}>
@@ -152,12 +192,18 @@ export function AIGradePreview() {
                     className="h-11 w-28 py-0"
                     aria-label="Moisture percent"
                   />
-                  <span className="text-[12px] text-muted">Drag the slider or type the value from your moisture meter.</span>
+                  <span className="text-[12px] text-muted">
+                    Drag the slider or type the value from your moisture meter.
+                  </span>
                 </div>
               </Field>
             </div>
             <Field label="Foreign matter (%)">
-              <TextInput inputMode="decimal" value={foreignMatter} onChange={(event) => setForeignMatter(event.target.value)} />
+              <TextInput
+                inputMode="decimal"
+                value={foreignMatter}
+                onChange={(event) => setForeignMatter(event.target.value)}
+              />
             </Field>
           </div>
 
@@ -176,7 +222,9 @@ export function AIGradePreview() {
 
         <div className="flex flex-col gap-4">
           <Card className="p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Predicted grade</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Predicted grade
+            </p>
             <div className="mt-2 flex items-end justify-between gap-3">
               <p className="font-display text-[46px] font-extrabold leading-none tracking-tight text-brand dark:text-mintStrong">
                 {grade}
@@ -192,12 +240,31 @@ export function AIGradePreview() {
             </div>
             <dl className="mt-4 flex flex-col gap-2.5">
               {factors.map((factor) => (
-                <div key={factor.label} className="flex items-center justify-between gap-3 rounded-2xl bg-surface2/70 px-3.5 py-2.5">
+                <div
+                  key={factor.label}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface2/70 px-3.5 py-2.5"
+                >
                   <dt className="text-[12.5px] text-muted">{factor.label}</dt>
                   <dd className="flex items-center gap-2 text-[12.5px] font-semibold">
                     {factor.value}
-                    <Badge tone={factor.status === "success" ? "success" : factor.status === "warning" ? "warning" : factor.status === "danger" ? "danger" : "neutral"}>
-                      {factor.status === "neutral" ? "Info" : factor.status === "success" ? "Good" : factor.status === "warning" ? "Watch" : "High"}
+                    <Badge
+                      tone={
+                        factor.status === "success"
+                          ? "success"
+                          : factor.status === "warning"
+                            ? "warning"
+                            : factor.status === "danger"
+                              ? "danger"
+                              : "neutral"
+                      }
+                    >
+                      {factor.status === "neutral"
+                        ? "Info"
+                        : factor.status === "success"
+                          ? "Good"
+                          : factor.status === "warning"
+                            ? "Watch"
+                            : "High"}
                     </Badge>
                   </dd>
                 </div>
@@ -287,7 +354,11 @@ export function QualityReports() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "passed" ? "success" : row.status === "review" ? "warning" : "danger"}>
+        <Badge
+          tone={
+            row.status === "passed" ? "success" : row.status === "review" ? "warning" : "danger"
+          }
+        >
           {row.status === "passed" ? "Passed" : row.status === "review" ? "Needs review" : "Failed"}
         </Badge>
       ),
@@ -306,9 +377,19 @@ export function QualityReports() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Reports" value={String(qualityReports.length)} hint="All lots tested" icon={<FlaskConical className="h-4 w-4" />} />
+        <StatTile
+          label="Reports"
+          value={String(qualityReports.length)}
+          hint="All lots tested"
+          icon={<FlaskConical className="h-4 w-4" />}
+        />
         <StatTile label="Passed" value={String(passed)} hint="Ready to sell" tone="success" />
-        <StatTile label="Needs review" value={String(review)} hint="Manual check advised" tone="accent" />
+        <StatTile
+          label="Needs review"
+          value={String(review)}
+          hint="Manual check advised"
+          tone="accent"
+        />
         <StatTile label="Failed" value={String(failed)} hint="Below threshold" tone="info" />
       </div>
 
@@ -317,7 +398,9 @@ export function QualityReports() {
         columns={columns}
         rowKey={(row) => row.id}
         onRowClick={(row) => setSelectedId(row.id)}
-        searchText={(row) => `${row.id} ${row.lotId} ${crops[row.crop].label} ${row.status} ${row.grade}`}
+        searchText={(row) =>
+          `${row.id} ${row.lotId} ${crops[row.crop].label} ${row.status} ${row.grade}`
+        }
         searchPlaceholder="Search report, lot or crop"
         filters={[
           {
@@ -354,24 +437,35 @@ export function QualityReports() {
             <InfoGrid
               items={[
                 { label: "Lot", value: selected.lotId },
-                { label: "Grade", value: <Badge tone={gradeTone[selected.grade]}>Grade {selected.grade}</Badge> },
+                {
+                  label: "Grade",
+                  value: <Badge tone={gradeTone[selected.grade]}>Grade {selected.grade}</Badge>,
+                },
                 { label: "Moisture", value: `${selected.moisturePct}%` },
                 { label: "Foreign matter", value: `${selected.foreignMatterPct}%` },
-                { label: "Protein", value: selected.proteinPct ? `${selected.proteinPct}%` : "Not tested" },
+                {
+                  label: "Protein",
+                  value: selected.proteinPct ? `${selected.proteinPct}%` : "Not tested",
+                },
                 { label: "Tested on", value: formatDate(selected.testDate) },
                 { label: "Lab", value: selected.lab },
                 { label: "Inspector", value: selected.inspector },
               ]}
             />
             {selected.notes ? (
-              <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">{selected.notes}</p>
+              <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">
+                {selected.notes}
+              </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
               {selected.status === "review" ? (
                 <Button
                   size="sm"
                   onClick={() => {
-                    update("qualityReports", selected.id, { status: "passed", notes: `${selected.notes ?? ""} Reviewed and approved.`.trim() });
+                    update("qualityReports", selected.id, {
+                      status: "passed",
+                      notes: `${selected.notes ?? ""} Reviewed and approved.`.trim(),
+                    });
                     toast("Report marked as passed");
                   }}
                 >
@@ -379,7 +473,11 @@ export function QualityReports() {
                 </Button>
               ) : null}
               {selected.lotId.startsWith("LOT-") ? (
-                <Button size="sm" variant="secondary" onClick={() => navigate(`/farmer/lots/${selected.lotId}/passport`)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`/farmer/lots/${selected.lotId}/passport`)}
+                >
                   View lot passport
                 </Button>
               ) : null}
@@ -424,7 +522,11 @@ export function MoistureRecords() {
   const selectedLot = lots.find((lot) => lot.id === lotId);
 
   const statusTone = { ok: "success", high: "danger", low: "info" } as const;
-  const statusLabel = { ok: "Within standard", high: "Above standard", low: "Below standard" } as const;
+  const statusLabel = {
+    ok: "Within standard",
+    high: "Above standard",
+    low: "Below standard",
+  } as const;
 
   const columns: DataColumn<MoistureRecord>[] = [
     {
@@ -447,7 +549,9 @@ export function MoistureRecords() {
       key: "moisturePct",
       header: "Moisture",
       render: (row) => (
-        <span className={`tnum font-semibold ${row.status === "high" ? "text-danger" : "text-ink"}`}>
+        <span
+          className={`tnum font-semibold ${row.status === "high" ? "text-danger" : "text-ink"}`}
+        >
           {row.moisturePct}% <span className="font-normal text-muted">/ {row.standardPct}%</span>
         </span>
       ),
@@ -493,7 +597,10 @@ export function MoistureRecords() {
 
     const standard = 12;
     const record: MoistureRecord = {
-      id: makeId("MR", moistureRecords.map((item) => item.id)),
+      id: makeId(
+        "MR",
+        moistureRecords.map((item) => item.id),
+      ),
       lotId,
       crop: selectedLot?.crop ?? "wheat",
       location: location.trim(),
@@ -524,17 +631,39 @@ export function MoistureRecords() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Average moisture" value={`${avgMoisture.toFixed(1)}%`} hint="Across recorded readings" icon={<Droplets className="h-4 w-4" />} />
-        <StatTile label="Within standard" value={`${okCount}/${moistureRecords.length}`} hint="Readings at or below 12.5%" tone="success" />
-        <StatTile label="Weight recorded" value={formatQty(totalWeight)} hint="Total weighed quantity" tone="info" />
-        <StatTile label="Readings" value={String(moistureRecords.length)} hint="All devices" tone="accent" />
+        <StatTile
+          label="Average moisture"
+          value={`${avgMoisture.toFixed(1)}%`}
+          hint="Across recorded readings"
+          icon={<Droplets className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Within standard"
+          value={`${okCount}/${moistureRecords.length}`}
+          hint="Readings at or below 12.5%"
+          tone="success"
+        />
+        <StatTile
+          label="Weight recorded"
+          value={formatQty(totalWeight)}
+          hint="Total weighed quantity"
+          tone="info"
+        />
+        <StatTile
+          label="Readings"
+          value={String(moistureRecords.length)}
+          hint="All devices"
+          tone="accent"
+        />
       </div>
 
       <Card className="p-5">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[13px] font-bold">Moisture vs standard (12%)</p>
-            <p className="text-[11.5px] text-muted">Each bar is one reading. Red flags indicate drying needed.</p>
+            <p className="text-[11.5px] text-muted">
+              Each bar is one reading. Red flags indicate drying needed.
+            </p>
           </div>
           <Badge tone="neutral">Mock data</Badge>
         </div>
@@ -548,7 +677,9 @@ export function MoistureRecords() {
                   <span className="font-semibold">
                     {record.lotId} · {crops[record.crop].label}
                   </span>
-                  <span className={`tnum font-semibold ${over ? "text-danger" : "text-ink"}`}>{record.moisturePct}%</span>
+                  <span className={`tnum font-semibold ${over ? "text-danger" : "text-ink"}`}>
+                    {record.moisturePct}%
+                  </span>
                 </div>
                 <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-mint">
                   <div
@@ -611,14 +742,28 @@ export function MoistureRecords() {
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Moisture (%)" error={errors.moisture}>
-              <TextInput inputMode="decimal" value={moisture} onChange={(event) => setMoisture(event.target.value)} placeholder="e.g. 11.2" />
+              <TextInput
+                inputMode="decimal"
+                value={moisture}
+                onChange={(event) => setMoisture(event.target.value)}
+                placeholder="e.g. 11.2"
+              />
             </Field>
             <Field label="Weight (qtl)" error={errors.weight}>
-              <TextInput inputMode="decimal" value={weight} onChange={(event) => setWeight(event.target.value)} placeholder="e.g. 180" />
+              <TextInput
+                inputMode="decimal"
+                value={weight}
+                onChange={(event) => setWeight(event.target.value)}
+                placeholder="e.g. 180"
+              />
             </Field>
           </div>
           <Field label="Location" error={errors.location}>
-            <TextInput value={location} onChange={(event) => setLocation(event.target.value)} placeholder="e.g. Chamber 1 · Cold" />
+            <TextInput
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              placeholder="e.g. Chamber 1 · Cold"
+            />
           </Field>
           <Field label="Device">
             <TextInput value={device} onChange={(event) => setDevice(event.target.value)} />
@@ -633,7 +778,11 @@ export function MoistureRecords() {
         <p className="text-[12.5px] text-muted">
           Need to check a new harvest? Generate an AI grade preview and attach a quality report.
         </p>
-        <Button size="sm" variant="secondary" onClick={() => navigate("/farmer/quality/grade-preview")}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => navigate("/farmer/quality/grade-preview")}
+        >
           Grade preview
         </Button>
       </div>

@@ -4,33 +4,18 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "node",
-    "lib": [
-      "ESNext",
-      "DOM"
-    ],
+    "lib": ["ESNext", "DOM"],
     "jsx": "react-native",
     "noEmit": true,
     "allowJs": true,
     "resolveJsonModule": true,
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@scs/shared-types": [
-        "../../packages/shared-types/src"
-      ],
-      "@scs/validation": [
-        "../../packages/validation/src"
-      ],
-      "@scs/config": [
-        "../../packages/config/src"
-      ]
+      "@/*": ["./src/*"],
+      "@scs/shared-types": ["../../packages/shared-types/src"],
+      "@scs/validation": ["../../packages/validation/src"],
+      "@scs/config": ["../../packages/config/src"]
     },
-    "types": [
-      "react-native",
-      "jest",
-      "node"
-    ]
+    "types": ["react-native", "jest", "node"]
   },
   "include": [
     "src/**/*.ts",
@@ -40,8 +25,5 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

@@ -108,9 +108,9 @@ describe("OwnerChambersScreen", () => {
   it("displays capacity and occupancy in tonnes", () => {
     const screen = renderScreen();
 
-    expect(screen.getByText("5.0t")).toBeTruthy();  // capacity
-    expect(screen.getByText("2.0t")).toBeTruthy();  // occupied
-    expect(screen.getByText("3.0t")).toBeTruthy();  // available (5 - 2)
+    expect(screen.getByText("5.0t")).toBeTruthy(); // capacity
+    expect(screen.getByText("2.0t")).toBeTruthy(); // occupied
+    expect(screen.getByText("3.0t")).toBeTruthy(); // available (5 - 2)
   });
 
   it("shows temperature range when present", () => {

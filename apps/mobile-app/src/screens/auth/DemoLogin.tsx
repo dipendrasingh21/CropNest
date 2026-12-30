@@ -11,7 +11,10 @@ export function DemoLogin() {
 
   if (import.meta.env.PROD) {
     return (
-      <AuthLayout title="Demo accounts unavailable" subtitle="Demo authentication is disabled in production builds.">
+      <AuthLayout
+        title="Demo accounts unavailable"
+        subtitle="Demo authentication is disabled in production builds."
+      >
         <Card className="p-5 text-[13px] leading-relaxed text-muted">
           This frontend demo does not connect to a production authentication service.
         </Card>

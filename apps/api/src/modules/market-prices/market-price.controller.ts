@@ -23,7 +23,7 @@ export async function createMarketPriceController(
   try {
     throw new AppError(
       "Manual market price creation is disabled. Market prices are now sourced from AGMARKNET government API.",
-      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 }
+      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 },
     );
   } catch (error) {
     next(error);
@@ -38,7 +38,7 @@ export async function updateMarketPriceController(
   try {
     throw new AppError(
       "Manual market price updates are disabled. Market prices are now sourced from AGMARKNET government API.",
-      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 }
+      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 },
     );
   } catch (error) {
     next(error);
@@ -53,7 +53,7 @@ export async function deleteMarketPriceController(
   try {
     throw new AppError(
       "Manual market price deletion is disabled. Market prices are now sourced from AGMARKNET government API.",
-      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 }
+      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 },
     );
   } catch (error) {
     next(error);

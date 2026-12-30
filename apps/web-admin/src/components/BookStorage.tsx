@@ -63,15 +63,11 @@ export function BookStorage({
   const durationDays = countDays(startDate, endDate);
   const quantityKg = quantityTonnes * 1000;
   const estimatedTotal =
-    quantityKg > 0 && durationDays > 0
-      ? quantityKg * facility.ratePerKgPerDay * durationDays
-      : 0;
+    quantityKg > 0 && durationDays > 0 ? quantityKg * facility.ratePerKgPerDay * durationDays : 0;
   const selectedCrop = mockCropOptions.find((crop) => crop.id === cropId) ?? mockCropOptions[0];
   const hasValidDates = durationDays > 0;
   const canSubmit =
-    quantityTonnes > 0 &&
-    quantityTonnes <= selectedCrop.availableTonnes &&
-    hasValidDates;
+    quantityTonnes > 0 && quantityTonnes <= selectedCrop.availableTonnes && hasValidDates;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -232,14 +228,18 @@ export function BookStorage({
               </p>
               {quantityTonnes > selectedCrop.availableTonnes && (
                 <p className="m-0 mt-1 text-[11px] font-medium text-[#b54a3a]" role="alert">
-                  Your harvest has up to {selectedCrop.availableTonnes} tonnes of {selectedCrop.name.toLowerCase()}.
+                  Your harvest has up to {selectedCrop.availableTonnes} tonnes of{" "}
+                  {selectedCrop.name.toLowerCase()}.
                 </p>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="booking-start-date" className="mb-2 block text-xs font-bold text-[#41584a]">
+                <label
+                  htmlFor="booking-start-date"
+                  className="mb-2 block text-xs font-bold text-[#41584a]"
+                >
                   Start date
                 </label>
                 <div className="relative">
@@ -263,7 +263,10 @@ export function BookStorage({
                 </div>
               </div>
               <div>
-                <label htmlFor="booking-end-date" className="mb-2 block text-xs font-bold text-[#41584a]">
+                <label
+                  htmlFor="booking-end-date"
+                  className="mb-2 block text-xs font-bold text-[#41584a]"
+                >
                   End date
                 </label>
                 <div className="relative">
@@ -306,7 +309,8 @@ export function BookStorage({
                 <div className="flex justify-between gap-3 text-[#718075]">
                   <span className="inline-flex items-center gap-1.5">
                     <PackageCheck size={13} aria-hidden="true" />
-                    {selectedCrop.name} · {quantityKg > 0 ? quantityKg.toLocaleString("en-IN") : 0} kg
+                    {selectedCrop.name} · {quantityKg > 0 ? quantityKg.toLocaleString("en-IN") : 0}{" "}
+                    kg
                   </span>
                   <span className="shrink-0">{quantityTonnes || 0} tonnes</span>
                 </div>
@@ -315,7 +319,9 @@ export function BookStorage({
                     <Clock3 size={13} aria-hidden="true" />
                     Storage duration
                   </span>
-                  <span>{durationDays} {durationDays === 1 ? "day" : "days"}</span>
+                  <span>
+                    {durationDays} {durationDays === 1 ? "day" : "days"}
+                  </span>
                 </div>
                 <div className="flex justify-between text-[#718075]">
                   <span>Rate</span>
@@ -325,7 +331,9 @@ export function BookStorage({
               <div className="mt-3.5 flex items-end justify-between border-t border-[#dfe8dc] pt-3">
                 <div>
                   <p className="m-0 text-[11px] font-medium text-[#748177]">Estimated total</p>
-                  <p className="m-0 mt-0.5 text-[10px] text-[#97a199]">Taxes, if applicable, shown at confirmation</p>
+                  <p className="m-0 mt-0.5 text-[10px] text-[#97a199]">
+                    Taxes, if applicable, shown at confirmation
+                  </p>
                 </div>
                 <span className="text-xl font-bold tracking-[-0.035em] text-[#205d3b]">
                   {formatInr(estimatedTotal)}

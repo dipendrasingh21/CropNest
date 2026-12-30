@@ -23,19 +23,25 @@ describe("mandatory policy re-consent", () => {
     const next = jest.fn();
     await mandatoryReconsentMiddleware(request, {} as any, next);
     expect(verifyAccessToken).toHaveBeenCalledWith("valid-token");
-    expect(next).toHaveBeenCalledWith(expect.objectContaining({
-      code: "RECONSENT_REQUIRED",
-      statusCode: 451,
-    }));
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: "RECONSENT_REQUIRED",
+        statusCode: 451,
+      }),
+    );
   });
 
   it("allows protected requests after the latest consents are recorded", async () => {
     (privacyService.requiredConsents as jest.Mock).mockResolvedValue([]);
     const next = jest.fn();
-    await mandatoryReconsentMiddleware({
-      path: "/api/v1/orders",
-      get: () => "Bearer valid-token",
-    } as any, {} as any, next);
+    await mandatoryReconsentMiddleware(
+      {
+        path: "/api/v1/orders",
+        get: () => "Bearer valid-token",
+      } as any,
+      {} as any,
+      next,
+    );
     expect(next).toHaveBeenCalledWith();
   });
 });

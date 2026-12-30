@@ -49,10 +49,7 @@ export function MarketplaceScreen({ navigation }: Props): React.ReactElement {
 
   return (
     <ScreenContainer>
-      <SectionHeader
-        title="Marketplace"
-        subtitle="Browse and buy fresh produce from farmers"
-      />
+      <SectionHeader title="Marketplace" subtitle="Browse and buy fresh produce from farmers" />
 
       <InputField
         label="Search listings"
@@ -107,9 +104,7 @@ function ListingCard({ listing, onPress }: ListingCardProps): React.ReactElement
             <Text style={styles.cropIcon}>🥬</Text>
           </View>
           <View style={styles.listingInfo}>
-            <Text style={[typography.heading4, { color: colors.textPrimary }]}>
-              {cropName}
-            </Text>
+            <Text style={[typography.heading4, { color: colors.textPrimary }]}>{cropName}</Text>
             <Text style={[typography.bodySmall, { color: colors.textSecondary, marginTop: 4 }]}>
               Lot #{lotNumber} · {quantity} kg available
             </Text>
@@ -117,9 +112,7 @@ function ListingCard({ listing, onPress }: ListingCardProps): React.ReactElement
         </View>
 
         <View style={styles.locationRow}>
-          <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
-            📍 {district}
-          </Text>
+          <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>📍 {district}</Text>
         </View>
 
         <View style={styles.priceRow}>

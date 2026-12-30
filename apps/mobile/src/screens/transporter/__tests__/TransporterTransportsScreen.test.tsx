@@ -29,7 +29,9 @@ jest.mock("@react-navigation/native-stack", () => ({
   createNativeStackNavigator: jest.fn(),
 }));
 
-const fakeNavigation = { navigate: mockNavigate } as unknown as Parameters<typeof TransporterTransportsScreen>[0]["navigation"];
+const fakeNavigation = { navigate: mockNavigate } as unknown as Parameters<
+  typeof TransporterTransportsScreen
+>[0]["navigation"];
 
 function renderScreen(): ReturnType<typeof render> {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -158,9 +160,7 @@ describe("TransporterTransportsScreen — error state", () => {
 
     const screen = renderScreen();
 
-    expect(
-      screen.getByText("You do not have access to this transporter feature."),
-    ).toBeTruthy();
+    expect(screen.getByText("You do not have access to this transporter feature.")).toBeTruthy();
   });
 
   it("calls refetch when Retry button is pressed", () => {

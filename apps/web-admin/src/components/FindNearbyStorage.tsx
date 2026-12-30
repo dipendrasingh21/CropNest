@@ -38,7 +38,9 @@ export function FindNearbyStorage({ onBook }: FindNearbyStorageProps) {
     return mockStorageFacilities.filter((facility) => {
       const matchesFilter =
         activeFilter === "all" ||
-        (activeFilter === "budget" ? facility.ratePerKgPerDay < 0.75 : facility.kind === activeFilter);
+        (activeFilter === "budget"
+          ? facility.ratePerKgPerDay < 0.75
+          : facility.kind === activeFilter);
       const matchesSearch =
         !query ||
         `${facility.name} ${facility.city} ${facility.state} ${facility.highlights.join(" ")}`
@@ -122,7 +124,10 @@ export function FindNearbyStorage({ onBook }: FindNearbyStorageProps) {
         <section className="px-5 pb-8" aria-labelledby="facilities-heading">
           <div className="mb-4 flex items-end justify-between">
             <div>
-              <h2 id="facilities-heading" className="m-0 text-lg font-bold tracking-[-0.02em] text-[#20392c]">
+              <h2
+                id="facilities-heading"
+                className="m-0 text-lg font-bold tracking-[-0.02em] text-[#20392c]"
+              >
                 Available near you
               </h2>
               <p className="m-0 mt-0.5 text-xs text-[#829087]">
@@ -246,10 +251,7 @@ function FacilityCard({
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div
-            className="h-full rounded-full bg-[#78a96d]"
-            style={{ width: `${capacityUsed}%` }}
-          />
+          <div className="h-full rounded-full bg-[#78a96d]" style={{ width: `${capacityUsed}%` }} />
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {facility.highlights.map((highlight) => (

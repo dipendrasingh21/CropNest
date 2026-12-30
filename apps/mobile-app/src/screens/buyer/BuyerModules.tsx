@@ -1,7 +1,28 @@
-import { Bookmark, GitCompare, Plus, Search, SlidersHorizontal, Star, Store, X } from "lucide-react";
+import {
+  Bookmark,
+  GitCompare,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Star,
+  Store,
+  X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Badge, Button, Card, Chip, EmptyState, Field, Progress, SelectInput, Sheet, StatTile, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  Field,
+  Progress,
+  SelectInput,
+  Sheet,
+  StatTile,
+  TextInput,
+} from "../../components/ui";
 import { cropKeys, crops } from "../../data/mock";
 import { cropImage, formatDate, formatINR, formatQty, gradeTone } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -132,13 +153,28 @@ export function BuyerMarketFiltersScreen() {
             </SelectInput>
           </Field>
           <Field label="Min price (₹/qtl)">
-            <TextInput inputMode="numeric" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="e.g. 1400" />
+            <TextInput
+              inputMode="numeric"
+              value={minPrice}
+              onChange={(event) => setMinPrice(event.target.value)}
+              placeholder="e.g. 1400"
+            />
           </Field>
           <Field label="Max price (₹/qtl)">
-            <TextInput inputMode="numeric" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} placeholder="e.g. 3000" />
+            <TextInput
+              inputMode="numeric"
+              value={maxPrice}
+              onChange={(event) => setMaxPrice(event.target.value)}
+              placeholder="e.g. 3000"
+            />
           </Field>
           <Field label="Max moisture (%)">
-            <TextInput inputMode="decimal" value={maxMoisture} onChange={(event) => setMaxMoisture(event.target.value)} placeholder="e.g. 12" />
+            <TextInput
+              inputMode="decimal"
+              value={maxMoisture}
+              onChange={(event) => setMaxMoisture(event.target.value)}
+              placeholder="e.g. 12"
+            />
           </Field>
           <div className="flex items-end">
             <label className="flex w-full items-center gap-2.5 rounded-2xl border border-line bg-surface2/60 px-4 py-3 text-[12.5px] font-semibold">
@@ -155,7 +191,11 @@ export function BuyerMarketFiltersScreen() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           {grades.map((item) => (
-            <Chip key={item} active={grade === item} onClick={() => setGrade(grade === item ? "all" : item)}>
+            <Chip
+              key={item}
+              active={grade === item}
+              onClick={() => setGrade(grade === item ? "all" : item)}
+            >
               Grade {item}
             </Chip>
           ))}
@@ -193,7 +233,11 @@ export function BuyerMarketFiltersScreen() {
           {results.map((lot) => (
             <Card key={lot.id} className="flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <img src={cropImage(lot.crop)} alt={crops[lot.crop].label} className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                <img
+                  src={cropImage(lot.crop)}
+                  alt={crops[lot.crop].label}
+                  className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] font-bold">
                     {crops[lot.crop].label} · {lot.variety}
@@ -206,21 +250,37 @@ export function BuyerMarketFiltersScreen() {
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-surface2/70 px-2 py-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Price</p>
-                  <p className="tnum mt-0.5 text-[12.5px] font-bold">{formatINR(lot.pricePerQuintal)}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Price
+                  </p>
+                  <p className="tnum mt-0.5 text-[12.5px] font-bold">
+                    {formatINR(lot.pricePerQuintal)}
+                  </p>
                 </div>
                 <div className="rounded-xl bg-surface2/70 px-2 py-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Qty</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Qty
+                  </p>
                   <p className="tnum mt-0.5 text-[12.5px] font-bold">{formatQty(lot.qtyQuintal)}</p>
                 </div>
                 <div className="rounded-xl bg-surface2/70 px-2 py-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Moisture</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Moisture
+                  </p>
                   <p className="tnum mt-0.5 text-[12.5px] font-bold">{lot.moisturePct}%</p>
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 border-t border-line/60 pt-3">
-                {lot.verified ? <Badge tone="success">Verified lot</Badge> : <Badge tone="warning">Unverified</Badge>}
-                <Button size="sm" variant="secondary" onClick={() => navigate(`/buyer/lots/${lot.id}`)}>
+                {lot.verified ? (
+                  <Badge tone="success">Verified lot</Badge>
+                ) : (
+                  <Badge tone="warning">Unverified</Badge>
+                )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`/buyer/lots/${lot.id}`)}
+                >
                   Open lot
                 </Button>
               </div>
@@ -242,7 +302,10 @@ const compareAttributes: Array<{ label: string; render: (lot: ProduceLot) => str
   { label: "Quantity", render: (lot) => formatQty(lot.qtyQuintal) },
   { label: "Variety", render: (lot) => lot.variety },
   { label: "Origin", render: (lot) => `${lot.village}, ${lot.district}` },
-  { label: "Seller", render: (lot) => `${lot.ownerName} (${lot.ownerType === "fpo" ? "FPO" : "Farmer"})` },
+  {
+    label: "Seller",
+    render: (lot) => `${lot.ownerName} (${lot.ownerType === "fpo" ? "FPO" : "Farmer"})`,
+  },
   { label: "Harvest date", render: (lot) => formatDate(lot.harvestDate) },
   { label: "Verification", render: (lot) => (lot.verified ? "Verified" : "Pending") },
   { label: "Status", render: (lot) => lot.status.replace("_", " ") },
@@ -261,13 +324,19 @@ export function CompareLotsScreen() {
     const needle = query.trim().toLowerCase();
     if (lot.status === "sold") return false;
     if (compareLotIds.includes(lot.id)) return false;
-    return !needle || `${lot.id} ${lot.crop} ${lot.variety} ${lot.village}`.toLowerCase().includes(needle);
+    return (
+      !needle ||
+      `${lot.id} ${lot.crop} ${lot.variety} ${lot.village}`.toLowerCase().includes(needle)
+    );
   });
 
-  const lowestPrice = selected.length > 0 ? Math.min(...selected.map((lot) => lot.pricePerQuintal)) : 0;
-  const lowestMoisture = selected.length > 0 ? Math.min(...selected.map((lot) => lot.moisturePct)) : 0;
+  const lowestPrice =
+    selected.length > 0 ? Math.min(...selected.map((lot) => lot.pricePerQuintal)) : 0;
+  const lowestMoisture =
+    selected.length > 0 ? Math.min(...selected.map((lot) => lot.moisturePct)) : 0;
   const gradeRank: Record<Grade, number> = { "A+": 4, A: 3, B: 2, C: 1 };
-  const bestGrade = selected.length > 0 ? Math.max(...selected.map((lot) => gradeRank[lot.grade])) : 0;
+  const bestGrade =
+    selected.length > 0 ? Math.max(...selected.map((lot) => gradeRank[lot.grade])) : 0;
 
   const add = (lot: ProduceLot) => {
     if (compareLotIds.length >= 4) {
@@ -314,7 +383,11 @@ export function CompareLotsScreen() {
                     <th key={lot.id} className="min-w-[160px] px-4 py-3 align-top">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <img src={cropImage(lot.crop)} alt={crops[lot.crop].label} className="h-9 w-9 rounded-xl object-cover" />
+                          <img
+                            src={cropImage(lot.crop)}
+                            alt={crops[lot.crop].label}
+                            className="h-9 w-9 rounded-xl object-cover"
+                          />
                           <div>
                             <p className="text-[12.5px] font-bold">
                               {crops[lot.crop].label} · {lot.variety}
@@ -343,7 +416,8 @@ export function CompareLotsScreen() {
                     </th>
                     {selected.map((lot) => {
                       const isBest =
-                        (attribute.label === "Price (₹/qtl)" && lot.pricePerQuintal === lowestPrice) ||
+                        (attribute.label === "Price (₹/qtl)" &&
+                          lot.pricePerQuintal === lowestPrice) ||
                         (attribute.label === "Moisture" && lot.moisturePct === lowestMoisture) ||
                         (attribute.label === "Grade" && gradeRank[lot.grade] === bestGrade);
                       return (
@@ -352,7 +426,11 @@ export function CompareLotsScreen() {
                           className={`px-4 py-2.5 text-[12.5px] ${isBest ? "font-bold text-success" : "text-ink"}`}
                         >
                           {attribute.render(lot)}
-                          {isBest ? <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide">Best</span> : null}
+                          {isBest ? (
+                            <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide">
+                              Best
+                            </span>
+                          ) : null}
                         </td>
                       );
                     })}
@@ -377,11 +455,16 @@ export function CompareLotsScreen() {
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[13.5px] font-bold">Add lots to compare ({compareLotIds.length}/4)</p>
+            <p className="text-[13.5px] font-bold">
+              Add lots to compare ({compareLotIds.length}/4)
+            </p>
             <p className="text-[12px] text-muted">Search by lot ID, crop, variety or village.</p>
           </div>
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
             <TextInput
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -399,8 +482,15 @@ export function CompareLotsScreen() {
         ) : (
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {candidates.slice(0, 9).map((lot) => (
-              <div key={lot.id} className="flex items-center gap-3 rounded-2xl border border-line/70 p-3">
-                <img src={cropImage(lot.crop)} alt={crops[lot.crop].label} className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+              <div
+                key={lot.id}
+                className="flex items-center gap-3 rounded-2xl border border-line/70 p-3"
+              >
+                <img
+                  src={cropImage(lot.crop)}
+                  alt={crops[lot.crop].label}
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12.5px] font-semibold">
                     {crops[lot.crop].label} · {lot.variety}
@@ -409,7 +499,12 @@ export function CompareLotsScreen() {
                     {formatINR(lot.pricePerQuintal)}/qtl · {lot.moisturePct}% · {lot.village}
                   </p>
                 </div>
-                <Button size="sm" variant="secondary" onClick={() => add(lot)} disabled={compareLotIds.length >= 4}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => add(lot)}
+                  disabled={compareLotIds.length >= 4}
+                >
                   <Plus className="h-3.5 w-3.5" /> Add
                 </Button>
               </div>
@@ -454,7 +549,11 @@ export function SavedLotsScreen() {
           {saved.map((lot) => (
             <Card key={lot.id} className="flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <img src={cropImage(lot.crop)} alt={crops[lot.crop].label} className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+                <img
+                  src={cropImage(lot.crop)}
+                  alt={crops[lot.crop].label}
+                  className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-bold">
                     {crops[lot.crop].label} · {lot.variety}
@@ -464,21 +563,31 @@ export function SavedLotsScreen() {
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     <Badge tone={gradeTone[lot.grade]}>Grade {lot.grade}</Badge>
-                    {lot.verified ? <Badge tone="success">Verified</Badge> : <Badge tone="warning">Pending</Badge>}
+                    {lot.verified ? (
+                      <Badge tone="success">Verified</Badge>
+                    ) : (
+                      <Badge tone="warning">Pending</Badge>
+                    )}
                   </div>
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <div className="rounded-xl bg-surface2/70 p-2 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Price</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Price
+                  </p>
                   <p className="tnum text-[12.5px] font-bold">{formatINR(lot.pricePerQuintal)}</p>
                 </div>
                 <div className="rounded-xl bg-surface2/70 p-2 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Qty</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Qty
+                  </p>
                   <p className="tnum text-[12.5px] font-bold">{formatQty(lot.qtyQuintal)}</p>
                 </div>
                 <div className="rounded-xl bg-surface2/70 p-2 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Moisture</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Moisture
+                  </p>
                   <p className="tnum text-[12.5px] font-bold">{lot.moisturePct}%</p>
                 </div>
               </div>
@@ -514,7 +623,13 @@ export function SuppliersScreen() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "name", label: "Supplier name", required: true, span: 2, placeholder: "e.g. Mathura Kisan Producer Co." },
+      {
+        name: "name",
+        label: "Supplier name",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Mathura Kisan Producer Co.",
+      },
       {
         name: "type",
         label: "Supplier type",
@@ -526,8 +641,19 @@ export function SuppliersScreen() {
           { value: "Trader", label: "Trader" },
         ],
       },
-      { name: "place", label: "Village / city", required: true, placeholder: "e.g. Chhata, Mathura" },
-      { name: "phone", label: "Phone", type: "tel", required: true, placeholder: "+91 98765 43210" },
+      {
+        name: "place",
+        label: "Village / city",
+        required: true,
+        placeholder: "e.g. Chhata, Mathura",
+      },
+      {
+        name: "phone",
+        label: "Phone",
+        type: "tel",
+        required: true,
+        placeholder: "+91 98765 43210",
+      },
       { name: "crop", label: "Primary crop", type: "select", required: true, options: cropOptions },
     ],
     [],
@@ -538,7 +664,10 @@ export function SuppliersScreen() {
   const submit = () => {
     if (!form.validate()) return;
     const supplier: Supplier = {
-      id: makeId("SUP", suppliers.map((item) => item.id)),
+      id: makeId(
+        "SUP",
+        suppliers.map((item) => item.id),
+      ),
       name: form.values.name.trim(),
       type: form.values.type as Supplier["type"],
       place: form.values.place.trim(),
@@ -579,7 +708,9 @@ export function SuppliersScreen() {
       key: "crops",
       header: "Supplies",
       render: (row) => (
-        <span className="text-[12.5px]">{row.crops.map((crop) => crops[crop].label).join(", ")}</span>
+        <span className="text-[12.5px]">
+          {row.crops.map((crop) => crops[crop].label).join(", ")}
+        </span>
       ),
       sortValue: (row) => row.crops.join(","),
     },
@@ -615,7 +746,11 @@ export function SuppliersScreen() {
     {
       key: "verified",
       header: "KYC",
-      render: (row) => <Badge tone={row.verified ? "success" : "warning"}>{row.verified ? "Verified" : "Pending"}</Badge>,
+      render: (row) => (
+        <Badge tone={row.verified ? "success" : "warning"}>
+          {row.verified ? "Verified" : "Pending"}
+        </Badge>
+      ),
       sortValue: (row) => String(row.verified),
     },
   ];
@@ -631,7 +766,12 @@ export function SuppliersScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Suppliers" value={String(suppliers.length)} hint="In your network" icon={<Store className="h-4 w-4" />} />
+        <StatTile
+          label="Suppliers"
+          value={String(suppliers.length)}
+          hint="In your network"
+          icon={<Store className="h-4 w-4" />}
+        />
         <StatTile
           label="Verified"
           value={String(suppliers.filter((item) => item.verified).length)}
@@ -640,7 +780,9 @@ export function SuppliersScreen() {
         />
         <StatTile
           label="Avg rating"
-          value={(suppliers.reduce((sum, item) => sum + item.rating, 0) / Math.max(1, suppliers.length)).toFixed(1)}
+          value={(
+            suppliers.reduce((sum, item) => sum + item.rating, 0) / Math.max(1, suppliers.length)
+          ).toFixed(1)}
           hint="Across suppliers"
           tone="accent"
         />
@@ -704,7 +846,12 @@ export function SuppliersScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <Button type="submit" full size="lg">
             Save supplier
           </Button>
@@ -713,4 +860,3 @@ export function SuppliersScreen() {
     </Page>
   );
 }
-

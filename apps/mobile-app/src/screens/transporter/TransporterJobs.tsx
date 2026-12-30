@@ -78,7 +78,10 @@ export function TransporterJobs() {
       ) : (
         <div className="mt-4 flex flex-col gap-3">
           {filtered.map((job) => {
-            const meta = statusMeta[job.status] ?? { label: job.status, tone: "neutral" as BadgeTone };
+            const meta = statusMeta[job.status] ?? {
+              label: job.status,
+              tone: "neutral" as BadgeTone,
+            };
             return (
               <Link
                 key={job.id}

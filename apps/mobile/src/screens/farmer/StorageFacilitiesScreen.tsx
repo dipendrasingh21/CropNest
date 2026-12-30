@@ -60,14 +60,8 @@ export function StorageFacilitiesScreen({ navigation }: Props): React.ReactEleme
       />
 
       <View style={styles.controls}>
-        <PrimaryButton
-          label="📅 My Bookings"
-          onPress={() => navigation.navigate("MyBookings")}
-        />
-        <SecondaryButton
-          label="🔄 Refresh"
-          onPress={() => void query.refetch()}
-        />
+        <PrimaryButton label="📅 My Bookings" onPress={() => navigation.navigate("MyBookings")} />
+        <SecondaryButton label="🔄 Refresh" onPress={() => void query.refetch()} />
       </View>
 
       <InputField
@@ -82,7 +76,11 @@ export function StorageFacilitiesScreen({ navigation }: Props): React.ReactEleme
         <EmptyState
           icon="🏢"
           title="No facilities found"
-          message={search ? "Try adjusting your search criteria." : "No storage facilities available right now."}
+          message={
+            search
+              ? "Try adjusting your search criteria."
+              : "No storage facilities available right now."
+          }
         />
       ) : (
         <View style={styles.facilitiesList}>
@@ -90,7 +88,9 @@ export function StorageFacilitiesScreen({ navigation }: Props): React.ReactEleme
             <FacilityCard
               key={facility.id}
               facility={facility}
-              onPress={() => navigation.navigate("StorageFacilityDetails", { facilityId: facility.id })}
+              onPress={() =>
+                navigation.navigate("StorageFacilityDetails", { facilityId: facility.id })
+              }
             />
           ))}
         </View>
@@ -110,9 +110,7 @@ function FacilityCard({ facility, onPress }: FacilityCardProps): React.ReactElem
     .map((feature) => feature.feature?.name ?? "Feature")
     .join(" • ");
 
-  const location = [facility.village, facility.district, facility.state]
-    .filter(Boolean)
-    .join(", ");
+  const location = [facility.village, facility.district, facility.state].filter(Boolean).join(", ");
 
   return (
     <Pressable onPress={onPress}>
@@ -132,9 +130,7 @@ function FacilityCard({ facility, onPress }: FacilityCardProps): React.ReactElem
         </View>
 
         <View style={styles.locationRow}>
-          <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
-            📍 {location}
-          </Text>
+          <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>📍 {location}</Text>
         </View>
 
         <View style={styles.statsRow}>
@@ -152,9 +148,7 @@ function FacilityCard({ facility, onPress }: FacilityCardProps): React.ReactElem
 
         {features && (
           <View style={styles.featuresRow}>
-            <Text style={[typography.bodySmall, { color: colors.textPrimary }]}>
-              ✨ {features}
-            </Text>
+            <Text style={[typography.bodySmall, { color: colors.textPrimary }]}>✨ {features}</Text>
           </View>
         )}
 

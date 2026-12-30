@@ -5,12 +5,7 @@
  */
 
 import React from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-} from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { colors, spacing } from "./FarmerDesignSystem";
 
 // ============================================================================
@@ -94,7 +89,12 @@ export function Metric({
           <Text style={[styles.metricValue, { color }]}>{value}</Text>
           {unit && <Text style={styles.metricUnit}>{unit}</Text>}
           {trend && (
-            <Text style={[styles.metricTrend, { color: trend.direction === "up" ? colors.success : colors.danger }]}>
+            <Text
+              style={[
+                styles.metricTrend,
+                { color: trend.direction === "up" ? colors.success : colors.danger },
+              ]}
+            >
               {trend.direction === "up" ? "↑" : "↓"} {trend.value}
             </Text>
           )}
@@ -122,10 +122,7 @@ export function ActionCard({
 }: ActionCardProps): React.ReactElement {
   return (
     <Pressable
-      style={[
-        styles.actionCard,
-        variant === "filled" && styles.actionCardFilled,
-      ]}
+      style={[styles.actionCard, variant === "filled" && styles.actionCardFilled]}
       onPress={onPress}
     >
       <Text style={styles.actionIcon}>{icon}</Text>
@@ -190,14 +187,7 @@ export function ListItem({
         <Text style={styles.listPrimary}>{primary}</Text>
         {secondary && <Text style={styles.listSecondary}>{secondary}</Text>}
       </View>
-      {status && (
-        <View
-          style={[
-            styles.listStatus,
-            { backgroundColor: statusColors[status] },
-          ]}
-        />
-      )}
+      {status && <View style={[styles.listStatus, { backgroundColor: statusColors[status] }]} />}
     </Pressable>
   );
 }
@@ -239,15 +229,10 @@ export function ExpandableSection({
 
   return (
     <View style={styles.expandable}>
-      <Pressable
-        style={styles.expandableHeader}
-        onPress={() => setExpanded(!expanded)}
-      >
+      <Pressable style={styles.expandableHeader} onPress={() => setExpanded(!expanded)}>
         {icon && <Text style={styles.expandableIcon}>{icon}</Text>}
         <Text style={styles.expandableTitle}>{title}</Text>
-        <Text style={[styles.expandableChevron, expanded && styles.expandableChevronOpen]}>
-          ▼
-        </Text>
+        <Text style={[styles.expandableChevron, expanded && styles.expandableChevronOpen]}>▼</Text>
       </Pressable>
       {expanded && <View style={styles.expandableContent}>{children}</View>}
     </View>

@@ -40,7 +40,14 @@ interface ReportConfig {
 }
 
 const monthLabels = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
-const monthDates = ["2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01"];
+const monthDates = [
+  "2025-10-01",
+  "2025-11-01",
+  "2025-12-01",
+  "2026-01-01",
+  "2026-02-01",
+  "2026-03-01",
+];
 
 function buildConfig(variant: ReportVariant): ReportConfig {
   if (variant === "buyer") {
@@ -156,7 +163,8 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
     () =>
       monthLabels.map((month, index) => {
         const previous = index > 0 ? config.values[index - 1] : config.values[index];
-        const changePct = previous > 0 ? Math.round(((config.values[index] - previous) / previous) * 1000) / 10 : 0;
+        const changePct =
+          previous > 0 ? Math.round(((config.values[index] - previous) / previous) * 1000) / 10 : 0;
         return {
           date: monthDates[index],
           month,
@@ -179,7 +187,10 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
 
   const totalValue = rows.reduce((sum, row) => sum + row.value, 0);
   const totalSecondary = rows.reduce((sum, row) => sum + row.secondary, 0);
-  const best = rows.reduce<ReportRow | null>((top, row) => (!top || row.value > top.value ? row : top), null);
+  const best = rows.reduce<ReportRow | null>(
+    (top, row) => (!top || row.value > top.value ? row : top),
+    null,
+  );
   const average = rows.length > 0 ? totalValue / rows.length : 0;
   const latestChange = rows.length > 0 ? rows[rows.length - 1].changePct : 0;
 
@@ -212,7 +223,9 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
       key: "changePct",
       header: "MoM change",
       render: (row) => (
-        <span className={`tnum font-semibold ${row.changePct >= 0 ? "text-success" : "text-danger"}`}>
+        <span
+          className={`tnum font-semibold ${row.changePct >= 0 ? "text-success" : "text-danger"}`}
+        >
           {row.changePct >= 0 ? "+" : ""}
           {row.changePct}%
         </span>
@@ -254,11 +267,21 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex-1 sm:flex-none">
             <span className="mb-1 block text-[11px] font-semibold text-muted">From</span>
-            <TextInput type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="h-11 py-0" />
+            <TextInput
+              type="date"
+              value={from}
+              onChange={(event) => setFrom(event.target.value)}
+              className="h-11 py-0"
+            />
           </label>
           <label className="flex-1 sm:flex-none">
             <span className="mb-1 block text-[11px] font-semibold text-muted">To</span>
-            <TextInput type="date" value={to} onChange={(event) => setTo(event.target.value)} className="h-11 py-0" />
+            <TextInput
+              type="date"
+              value={to}
+              onChange={(event) => setTo(event.target.value)}
+              className="h-11 py-0"
+            />
           </label>
           <Button size="sm" onClick={apply} className="h-11">
             Apply filters
@@ -290,14 +313,23 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile label={config.valueLabel} value={compactINR(totalValue)} hint={`${rows.length} months in range`} />
+            <StatTile
+              label={config.valueLabel}
+              value={compactINR(totalValue)}
+              hint={`${rows.length} months in range`}
+            />
             <StatTile
               label={config.secondaryLabel}
               value={totalSecondary.toLocaleString("en-IN")}
               hint="Total in range"
               tone="info"
             />
-            <StatTile label="Best month" value={best ? best.month : "—"} hint={best ? formatINR(best.value) : ""} tone="success" />
+            <StatTile
+              label="Best month"
+              value={best ? best.month : "—"}
+              hint={best ? formatINR(best.value) : ""}
+              tone="success"
+            />
             <StatTile
               label="Avg / month"
               value={compactINR(average)}
@@ -331,7 +363,12 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
                       <span
                         className="h-2.5 w-2.5 rounded-full"
                         style={{
-                          background: ["rgb(var(--brand))", "rgb(var(--info))", "rgb(var(--accent))", "rgb(var(--muted))"][index % 4],
+                          background: [
+                            "rgb(var(--brand))",
+                            "rgb(var(--info))",
+                            "rgb(var(--accent))",
+                            "rgb(var(--muted))",
+                          ][index % 4],
                         }}
                       />
                       {item.grade}
@@ -354,7 +391,10 @@ export function ReportsScreen({ variant }: { variant: ReportVariant }) {
                         <span className="tnum font-bold">{compactINR(item.value)}</span>
                       </div>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-mint">
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+                        <div
+                          className="h-full rounded-full bg-brand"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
                       <p className="mt-1 text-[11px] text-muted">{item.meta}</p>
                     </div>

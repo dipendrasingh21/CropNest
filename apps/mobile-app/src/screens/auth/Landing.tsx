@@ -85,7 +85,11 @@ export function Landing() {
               tone="plain"
               onClick={toggleTheme}
             >
-              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+              {theme === "dark" ? (
+                <Sun className="h-[18px] w-[18px]" />
+              ) : (
+                <Moon className="h-[18px] w-[18px]" />
+              )}
             </IconButton>
             {sessionAccount ? (
               <Button size="sm" onClick={() => navigate(continueTarget)}>
@@ -108,7 +112,10 @@ export function Landing() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-brand text-brandInk">
-          <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+          <div
+            className="grain pointer-events-none absolute inset-0 opacity-40"
+            aria-hidden="true"
+          />
           <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-5 pb-14 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-8 lg:pb-20 lg:pt-16">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full bg-brandInk/12 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-brandInk/85">
@@ -162,17 +169,23 @@ export function Landing() {
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Price</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Price
+                    </p>
                     <p className="tnum mt-1 text-[14px] font-bold">{formatINR(2430)}</p>
                     <p className="text-[10.5px] text-muted">per qtl</p>
                   </div>
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Moisture</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Moisture
+                    </p>
                     <p className="tnum mt-1 text-[14px] font-bold">10.4%</p>
                     <p className="text-[10.5px] text-muted">within limit</p>
                   </div>
                   <div className="rounded-2xl bg-surface2/70 p-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Value</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Value
+                    </p>
                     <p className="tnum mt-1 text-[14px] font-bold">{compactINR(437400)}</p>
                     <p className="text-[10.5px] text-muted">at asking price</p>
                   </div>
@@ -183,7 +196,9 @@ export function Landing() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[12.5px] font-semibold">Lot passport ready</p>
-                    <p className="text-[11px] text-muted">Passport CN-1042-7F3A · shared with 6 buyers</p>
+                    <p className="text-[11px] text-muted">
+                      Passport CN-1042-7F3A · shared with 6 buyers
+                    </p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted" />
                 </div>
@@ -230,9 +245,12 @@ export function Landing() {
                       <Icon className="h-5 w-5" strokeWidth={2.1} />
                     </span>
                     <h3 className="mt-3 font-display text-[16px] font-bold">{profile.label}</h3>
-                    <p className="mt-1 flex-1 text-[13px] leading-relaxed text-muted">{profile.blurb}</p>
+                    <p className="mt-1 flex-1 text-[13px] leading-relaxed text-muted">
+                      {profile.blurb}
+                    </p>
                     <span className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand dark:text-mintStrong">
-                      Sign in as {profile.label.toLowerCase()} <ArrowRight className="h-3.5 w-3.5" />
+                      Sign in as {profile.label.toLowerCase()}{" "}
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>
                 </motion.div>
@@ -247,7 +265,12 @@ export function Landing() {
                   Choose a role account and sign in to its workspace.
                 </h3>
               </div>
-              <Button variant="accent" size="sm" className="mt-4 w-fit" onClick={() => navigate("/demo-login")}>
+              <Button
+                variant="accent"
+                size="sm"
+                className="mt-4 w-fit"
+                onClick={() => navigate("/demo-login")}
+              >
                 Open demo accounts
               </Button>
             </div>
@@ -287,7 +310,10 @@ export function Landing() {
           </h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
-              <li key={step.title} className="rounded-card border border-line/70 bg-surface p-4 shadow-card">
+              <li
+                key={step.title}
+                className="rounded-card border border-line/70 bg-surface p-4 shadow-card"
+              >
                 <span className="tnum grid h-8 w-8 place-items-center rounded-full bg-brand text-[12px] font-bold text-brandInk">
                   {index + 1}
                 </span>
@@ -301,7 +327,10 @@ export function Landing() {
         {/* CTA */}
         <section className="mx-auto w-full max-w-6xl px-5 pb-14 lg:px-8">
           <div className="relative overflow-hidden rounded-[1.75rem] bg-brand p-7 text-brandInk shadow-lift lg:p-10">
-            <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+            <div
+              className="grain pointer-events-none absolute inset-0 opacity-40"
+              aria-hidden="true"
+            />
             <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <h2 className="font-display text-[24px] font-extrabold leading-tight tracking-tight text-balance lg:text-[30px]">
@@ -334,10 +363,18 @@ export function Landing() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-6 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <p>© 2026 CropNest · Frontend demo with sample data for Mathura &amp; Agra mandis.</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-4 font-semibold">
-            <Link to="/login" className="hover:text-ink">Sign in</Link>
-            <Link to="/register" className="hover:text-ink">Create account</Link>
-            <Link to="/demo-login" className="hover:text-ink">Demo accounts</Link>
-            <Link to="/role-select" className="hover:text-ink">Role selection</Link>
+            <Link to="/login" className="hover:text-ink">
+              Sign in
+            </Link>
+            <Link to="/register" className="hover:text-ink">
+              Create account
+            </Link>
+            <Link to="/demo-login" className="hover:text-ink">
+              Demo accounts
+            </Link>
+            <Link to="/role-select" className="hover:text-ink">
+              Role selection
+            </Link>
           </nav>
         </div>
       </footer>

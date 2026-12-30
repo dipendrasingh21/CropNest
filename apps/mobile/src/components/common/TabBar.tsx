@@ -47,7 +47,11 @@ export function TabBar({
             <Text
               style={[
                 styles.label,
-                isActive ? (isDefaultVariant ? styles.activeLabel : styles.activePillLabel) : styles.inactiveLabel,
+                isActive
+                  ? isDefaultVariant
+                    ? styles.activeLabel
+                    : styles.activePillLabel
+                  : styles.inactiveLabel,
               ]}
             >
               {tab.label}

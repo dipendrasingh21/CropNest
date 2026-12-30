@@ -1,5 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
@@ -18,7 +25,7 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const { bookingId } = route.params;
-  
+
   const { data: booking, isLoading, error } = useOwnerBookingQuery(bookingId);
   const updateStatusMutation = useUpdateOwnerBookingStatusMutation();
 
@@ -29,7 +36,7 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
         onSuccess: () => {
           navigation.goBack();
         },
-      }
+      },
     );
   };
 
@@ -50,7 +57,9 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
     }
   };
 
-  const getAvailableActions = (currentStatus: string): { label: string; status: BookingStatus; color: string }[] => {
+  const getAvailableActions = (
+    currentStatus: string,
+  ): { label: string; status: BookingStatus; color: string }[] => {
     switch (currentStatus) {
       case "PENDING":
         return [
@@ -63,9 +72,7 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
           { label: "Cancel", status: "CANCELLED", color: "#f44336" },
         ];
       case "ACTIVE":
-        return [
-          { label: "Complete", status: "COMPLETED", color: "#2196f3" },
-        ];
+        return [{ label: "Complete", status: "COMPLETED", color: "#2196f3" }];
       default:
         return [];
     }
@@ -97,8 +104,12 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.bookingNumber}>{booking.bookingNumber}</Text>
-        <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(booking.status)}20` }]}>
-          <Text style={[styles.statusText, { color: getStatusColor(booking.status) }]}>{booking.status}</Text>
+        <View
+          style={[styles.statusBadge, { backgroundColor: `${getStatusColor(booking.status)}20` }]}
+        >
+          <Text style={[styles.statusText, { color: getStatusColor(booking.status) }]}>
+            {booking.status}
+          </Text>
         </View>
       </View>
 
@@ -106,7 +117,9 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
         <Text style={styles.sectionTitle}>Booking Details</Text>
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Quantity</Text>
-          <Text style={styles.detailValue}>{(parseFloat(booking.quantityKg) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.detailValue}>
+            {(parseFloat(booking.quantityKg) / 1000).toFixed(1)}t
+          </Text>
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Start Date</Text>
@@ -114,7 +127,9 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Expected End</Text>
-          <Text style={styles.detailValue}>{new Date(booking.expectedEndDate).toLocaleDateString()}</Text>
+          <Text style={styles.detailValue}>
+            {new Date(booking.expectedEndDate).toLocaleDateString()}
+          </Text>
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Storage Cost</Text>
@@ -122,7 +137,9 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Total Cost</Text>
-          <Text style={[styles.detailValue, styles.totalCost]}>₹{parseFloat(booking.totalCost).toFixed(2)}</Text>
+          <Text style={[styles.detailValue, styles.totalCost]}>
+            ₹{parseFloat(booking.totalCost).toFixed(2)}
+          </Text>
         </View>
       </View>
 
@@ -130,7 +147,9 @@ export function OwnerBookingDetailScreen(): React.ReactElement {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Facility</Text>
           <Text style={styles.facilityName}>{booking.facility.name}</Text>
-          <Text style={styles.facilityAddress}>{booking.facility.address}, {booking.facility.district}</Text>
+          <Text style={styles.facilityAddress}>
+            {booking.facility.address}, {booking.facility.district}
+          </Text>
         </View>
       )}
 

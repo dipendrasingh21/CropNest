@@ -146,11 +146,7 @@ export function OrderDetails() {
       <ScreenHeader title={`Order ${order.id}`} subtitle={order.eta} />
 
       <div className="relative overflow-hidden rounded-card shadow-card">
-        <img
-          src={cropImage(order.crop)}
-          alt={order.crop}
-          className="h-36 w-full object-cover"
-        />
+        <img src={cropImage(order.crop)} alt={order.crop} className="h-36 w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 text-white">
           <div>
@@ -166,7 +162,9 @@ export function OrderDetails() {
       <Card className="mt-3">
         <div className="grid grid-cols-3 gap-3 text-center">
           <div>
-            <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Quantity</p>
+            <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+              Quantity
+            </p>
             <p className="tnum mt-1 text-[15px] font-bold">{formatQty(order.qtyQuintal)}</p>
           </div>
           <div className="border-x border-line">
@@ -223,7 +221,9 @@ export function OrderDetails() {
         <Button
           full
           onClick={() =>
-            navigate(role === "buyer" ? `/${role}/orders/${order.id}/tracking` : `/${role}/transport`)
+            navigate(
+              role === "buyer" ? `/${role}/orders/${order.id}/tracking` : `/${role}/transport`,
+            )
           }
         >
           <Truck className="h-4 w-4" /> {role === "buyer" ? "Track shipment" : "Manage transport"}
@@ -236,7 +236,11 @@ export function OrderDetails() {
             variant="outline"
             onClick={() =>
               navigate(
-                role === "buyer" ? "/buyer/negotiations" : role === "fpo" ? "/fpo/negotiations" : "/farmer/bids",
+                role === "buyer"
+                  ? "/buyer/negotiations"
+                  : role === "fpo"
+                    ? "/fpo/negotiations"
+                    : "/farmer/bids",
               )
             }
           >

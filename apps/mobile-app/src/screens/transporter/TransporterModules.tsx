@@ -14,17 +14,38 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Badge, Button, Card, EmptyState, Field, Progress, SelectInput, Sheet, StatTile, TextArea, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Progress,
+  SelectInput,
+  Sheet,
+  StatTile,
+  TextArea,
+  TextInput,
+} from "../../components/ui";
 import { crops, TODAY } from "../../data/mock";
 import { addDays, formatDate, formatINR, formatQty } from "../../lib/format";
 import { useStore } from "../../store/store";
-import type { Driver, TransportDocument, TransportLoad, TransportOffer, Vehicle } from "../../types";
+import type {
+  Driver,
+  TransportDocument,
+  TransportLoad,
+  TransportOffer,
+  Vehicle,
+} from "../../types";
 import { DataTable, type DataColumn } from "../shared/DataTable";
 import { DetailSection, InfoGrid, Timeline } from "../shared/Detail";
 import { FormFields, useForm, type FormField } from "../shared/Form";
 import { Page } from "../shared/Page";
 
-const loadTone: Record<TransportLoad["status"], "info" | "warning" | "brand" | "accent" | "success"> = {
+const loadTone: Record<
+  TransportLoad["status"],
+  "info" | "warning" | "brand" | "accent" | "success"
+> = {
   open: "info",
   quoted: "warning",
   accepted: "brand",
@@ -47,12 +68,17 @@ export function TransporterLoadDetails() {
   const navigate = useNavigate();
   const { loads, sendQuote, toast } = useStore();
   const load = loads.find((item) => item.id === id);
-  const [amount, setAmount] = useState(load?.quote ? String(load.quote) : load ? String(load.payout) : "");
+  const [amount, setAmount] = useState(
+    load?.quote ? String(load.quote) : load ? String(load.payout) : "",
+  );
   const [error, setError] = useState("");
 
   if (!load) {
     return (
-      <Page title="Load not found" extraCrumbs={[{ label: "Transport requests", to: "/transporter/loads" }]}>
+      <Page
+        title="Load not found"
+        extraCrumbs={[{ label: "Transport requests", to: "/transporter/loads" }]}
+      >
         <EmptyState
           icon={<Truck className="h-5 w-5" />}
           title="We couldn't find that load"
@@ -120,8 +146,12 @@ export function TransporterLoadDetails() {
           ) : load.status === "quoted" ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-mintStrong bg-mint/40 p-3.5">
               <div>
-                <p className="text-[12.5px] font-bold">Quote sent · {formatINR(load.quote ?? load.payout)}</p>
-                <p className="text-[11.5px] text-muted">Waiting for the shipper to accept your quote.</p>
+                <p className="text-[12.5px] font-bold">
+                  Quote sent · {formatINR(load.quote ?? load.payout)}
+                </p>
+                <p className="text-[11.5px] text-muted">
+                  Waiting for the shipper to accept your quote.
+                </p>
               </div>
               <Badge tone="warning">Pending acceptance</Badge>
             </div>
@@ -145,13 +175,21 @@ export function TransporterLoadDetails() {
             <p className="text-[13px] font-bold">Trip economics</p>
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <div className="rounded-2xl bg-surface2/70 p-3">
-                <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Freight</p>
-                <p className="tnum mt-1 text-[15px] font-bold">{formatINR(load.quote ?? load.payout)}</p>
+                <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                  Freight
+                </p>
+                <p className="tnum mt-1 text-[15px] font-bold">
+                  {formatINR(load.quote ?? load.payout)}
+                </p>
               </div>
               <div className="rounded-2xl bg-surface2/70 p-3">
-                <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Per km</p>
+                <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                  Per km
+                </p>
                 <p className="tnum mt-1 text-[15px] font-bold">
-                  {formatINR(Math.round((load.quote ?? load.payout) / Math.max(1, load.distanceKm)))}
+                  {formatINR(
+                    Math.round((load.quote ?? load.payout) / Math.max(1, load.distanceKm)),
+                  )}
                 </p>
               </div>
             </div>
@@ -159,7 +197,9 @@ export function TransporterLoadDetails() {
           <Card className="p-5">
             <p className="text-[13px] font-bold">Before you quote</p>
             <ul className="mt-2 flex flex-col gap-1.5 text-[12px] leading-relaxed text-muted">
-              <li>· Confirm a vehicle with at least {formatQty(load.qtyQuintal)} capacity is free.</li>
+              <li>
+                · Confirm a vehicle with at least {formatQty(load.qtyQuintal)} capacity is free.
+              </li>
               <li>· Pickup is scheduled for {formatDate(load.pickupDate)}.</li>
               <li>· Freight is released after proof of delivery is signed.</li>
             </ul>
@@ -201,7 +241,10 @@ export function TransporterOffersScreen() {
               {request ? `${request.pickup} → ${request.drop}` : row.requestId}
             </p>
             <p className="tnum text-[11px] text-muted">
-              {row.id} · {request ? `${crops[request.crop].label} · ${formatQty(request.qtyQuintal)}` : row.requestId}
+              {row.id} ·{" "}
+              {request
+                ? `${crops[request.crop].label} · ${formatQty(request.qtyQuintal)}`
+                : row.requestId}
             </p>
           </div>
         );
@@ -236,8 +279,16 @@ export function TransporterOffersScreen() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "accepted" ? "success" : row.status === "pending" ? "warning" : "danger"}>
-          {row.status === "accepted" ? "Accepted" : row.status === "pending" ? "Pending" : "Declined"}
+        <Badge
+          tone={
+            row.status === "accepted" ? "success" : row.status === "pending" ? "warning" : "danger"
+          }
+        >
+          {row.status === "accepted"
+            ? "Accepted"
+            : row.status === "pending"
+              ? "Pending"
+              : "Declined"}
         </Badge>
       ),
       sortValue: (row) => row.status,
@@ -255,10 +306,25 @@ export function TransporterOffersScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Offers sent" value={String(mine.length)} hint="All time" icon={<Truck className="h-4 w-4" />} />
-        <StatTile label="Awaiting response" value={String(pending)} hint="Pending shipper decision" tone="accent" />
+        <StatTile
+          label="Offers sent"
+          value={String(mine.length)}
+          hint="All time"
+          icon={<Truck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Awaiting response"
+          value={String(pending)}
+          hint="Pending shipper decision"
+          tone="accent"
+        />
         <StatTile label="Accepted" value={String(accepted)} hint="Won trips" tone="success" />
-        <StatTile label="Pipeline value" value={formatINR(pipeline)} hint="Pending + accepted" tone="info" />
+        <StatTile
+          label="Pipeline value"
+          value={formatINR(pipeline)}
+          hint="Pending + accepted"
+          tone="info"
+        />
       </div>
 
       <DataTable
@@ -307,7 +373,10 @@ export function TransporterOfferDetails() {
 
   if (!offer) {
     return (
-      <Page title="Offer not found" extraCrumbs={[{ label: "My transport offers", to: "/transporter/offers" }]}>
+      <Page
+        title="Offer not found"
+        extraCrumbs={[{ label: "My transport offers", to: "/transporter/offers" }]}
+      >
         <EmptyState
           icon={<Truck className="h-5 w-5" />}
           title="We couldn't find that offer"
@@ -344,10 +413,25 @@ export function TransporterOfferDetails() {
     <Page
       title={`Offer ${offer.id}`}
       subtitle={request ? `${request.pickup} → ${request.drop}` : offer.requestId}
-      extraCrumbs={[{ label: "My transport offers", to: "/transporter/offers" }, { label: offer.id }]}
+      extraCrumbs={[
+        { label: "My transport offers", to: "/transporter/offers" },
+        { label: offer.id },
+      ]}
       action={
-        <Badge tone={offer.status === "accepted" ? "success" : offer.status === "pending" ? "warning" : "danger"}>
-          {offer.status === "accepted" ? "Accepted" : offer.status === "pending" ? "Pending" : "Declined"}
+        <Badge
+          tone={
+            offer.status === "accepted"
+              ? "success"
+              : offer.status === "pending"
+                ? "warning"
+                : "danger"
+          }
+        >
+          {offer.status === "accepted"
+            ? "Accepted"
+            : offer.status === "pending"
+              ? "Pending"
+              : "Declined"}
         </Badge>
       }
     >
@@ -394,7 +478,10 @@ export function TransporterOfferDetails() {
               </Button>
             ) : null}
             {request ? (
-              <Button variant="outline" onClick={() => navigate(`/transporter/loads/${request.id}`)}>
+              <Button
+                variant="outline"
+                onClick={() => navigate(`/transporter/loads/${request.id}`)}
+              >
                 View request
               </Button>
             ) : null}
@@ -421,14 +508,19 @@ export function TransporterOfferDetails() {
           <Card className="p-5">
             <p className="text-[13px] font-bold">Payout</p>
             <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
-              Freight of <span className="tnum font-bold text-ink">{formatINR(offer.amount)}</span> is released to your
-              wallet once proof of delivery is signed at the drop point.
+              Freight of <span className="tnum font-bold text-ink">{formatINR(offer.amount)}</span>{" "}
+              is released to your wallet once proof of delivery is signed at the drop point.
             </p>
           </Card>
         </div>
       </div>
 
-      <Sheet open={quoteOpen} onClose={() => setQuoteOpen(false)} title="Update freight quote" subtitle={offer.requestId}>
+      <Sheet
+        open={quoteOpen}
+        onClose={() => setQuoteOpen(false)}
+        title="Update freight quote"
+        subtitle={offer.requestId}
+      >
         <div className="flex flex-col gap-3.5">
           <Field label="New quote (₹)" error={error}>
             <TextInput
@@ -474,10 +566,30 @@ export function PickupScheduleScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Scheduled pickups" value={String(pickups.length)} hint="Accepted and waiting" icon={<CalendarDays className="h-4 w-4" />} />
-        <StatTile label="Quantity to pick" value={formatQty(totalQty)} hint="Across pickups" tone="info" />
-        <StatTile label="Freight committed" value={formatINR(pickups.reduce((sum, load) => sum + (load.quote ?? load.payout), 0))} hint="Expected earnings" tone="success" />
-        <StatTile label="Next pickup" value={pickups[0] ? formatDate(pickups[0].pickupDate) : "—"} hint={pickups[0] ? `${pickups[0].from} → ${pickups[0].to}` : "Nothing scheduled"} tone="accent" />
+        <StatTile
+          label="Scheduled pickups"
+          value={String(pickups.length)}
+          hint="Accepted and waiting"
+          icon={<CalendarDays className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Quantity to pick"
+          value={formatQty(totalQty)}
+          hint="Across pickups"
+          tone="info"
+        />
+        <StatTile
+          label="Freight committed"
+          value={formatINR(pickups.reduce((sum, load) => sum + (load.quote ?? load.payout), 0))}
+          hint="Expected earnings"
+          tone="success"
+        />
+        <StatTile
+          label="Next pickup"
+          value={pickups[0] ? formatDate(pickups[0].pickupDate) : "—"}
+          hint={pickups[0] ? `${pickups[0].from} → ${pickups[0].to}` : "Nothing scheduled"}
+          tone="accent"
+        />
       </div>
 
       {pickups.length === 0 ? (
@@ -496,20 +608,29 @@ export function PickupScheduleScreen() {
           {pickups.map((load) => (
             <Card key={load.id} className="flex flex-wrap items-center gap-4 p-4">
               <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-mint text-brand dark:text-mintStrong">
-                <span className="tnum text-[18px] font-extrabold leading-none">{load.pickupDate.slice(8, 10)}</span>
-                <span className="text-[10px] font-semibold uppercase">{formatDate(load.pickupDate).slice(3, 6)}</span>
+                <span className="tnum text-[18px] font-extrabold leading-none">
+                  {load.pickupDate.slice(8, 10)}
+                </span>
+                <span className="text-[10px] font-semibold uppercase">
+                  {formatDate(load.pickupDate).slice(3, 6)}
+                </span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[13.5px] font-bold">
                   {load.from} → {load.to}
                 </p>
                 <p className="tnum text-[11.5px] text-muted">
-                  {load.id} · {crops[load.crop].label} {formatQty(load.qtyQuintal)} · {load.distanceKm} km ·{" "}
-                  {formatINR(load.quote ?? load.payout)} · {load.vehicle ?? "Truck"}
+                  {load.id} · {crops[load.crop].label} {formatQty(load.qtyQuintal)} ·{" "}
+                  {load.distanceKm} km · {formatINR(load.quote ?? load.payout)} ·{" "}
+                  {load.vehicle ?? "Truck"}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => navigate(`/transporter/jobs/${load.id}`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate(`/transporter/jobs/${load.id}`)}
+                >
                   Job details
                 </Button>
                 <Button
@@ -547,10 +668,31 @@ export function DeliveryScheduleScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="In transit" value={String(deliveries.length)} hint="Moving right now" tone="accent" icon={<Truck className="h-4 w-4" />} />
-        <StatTile label="Quantity on road" value={formatQty(deliveries.reduce((sum, load) => sum + load.qtyQuintal, 0))} hint="Across trips" tone="info" />
-        <StatTile label="Next delivery" value={deliveries[0] ? formatDate(addDays(deliveries[0].pickupDate, 1)) : "—"} hint={deliveries[0] ? deliveries[0].to : "Nothing in transit"} />
-        <StatTile label="Awaiting POD" value={String(deliveries.length)} hint="Proof of delivery pending" tone="success" icon={<ClipboardCheck className="h-4 w-4" />} />
+        <StatTile
+          label="In transit"
+          value={String(deliveries.length)}
+          hint="Moving right now"
+          tone="accent"
+          icon={<Truck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Quantity on road"
+          value={formatQty(deliveries.reduce((sum, load) => sum + load.qtyQuintal, 0))}
+          hint="Across trips"
+          tone="info"
+        />
+        <StatTile
+          label="Next delivery"
+          value={deliveries[0] ? formatDate(addDays(deliveries[0].pickupDate, 1)) : "—"}
+          hint={deliveries[0] ? deliveries[0].to : "Nothing in transit"}
+        />
+        <StatTile
+          label="Awaiting POD"
+          value={String(deliveries.length)}
+          hint="Proof of delivery pending"
+          tone="success"
+          icon={<ClipboardCheck className="h-4 w-4" />}
+        />
       </div>
 
       {deliveries.length === 0 ? (
@@ -576,15 +718,19 @@ export function DeliveryScheduleScreen() {
                   <Badge tone="accent">In transit</Badge>
                 </div>
                 <p className="tnum mt-0.5 text-[11.5px] text-muted">
-                  {load.id} · ETA {formatDate(addDays(load.pickupDate, 1))} · {load.vehicle ?? "Truck"} ·{" "}
-                  {crops[load.crop].label} {formatQty(load.qtyQuintal)}
+                  {load.id} · ETA {formatDate(addDays(load.pickupDate, 1))} ·{" "}
+                  {load.vehicle ?? "Truck"} · {crops[load.crop].label} {formatQty(load.qtyQuintal)}
                 </p>
                 <div className="mt-2 max-w-sm">
                   <Progress value={load.progress ?? 45} tone="accent" />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => navigate(`/transporter/tracking/${load.id}`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate(`/transporter/tracking/${load.id}`)}
+                >
                   Track
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => advanceLoad(load.id)}>
@@ -645,7 +791,9 @@ export function TripHistoryScreen() {
     {
       key: "payout",
       header: "Freight",
-      render: (row) => <span className="tnum font-semibold">{formatINR(row.quote ?? row.payout)}</span>,
+      render: (row) => (
+        <span className="tnum font-semibold">{formatINR(row.quote ?? row.payout)}</span>
+      ),
       sortValue: (row) => row.quote ?? row.payout,
     },
     {
@@ -672,10 +820,31 @@ export function TripHistoryScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Completed trips" value={String(delivered.length)} hint="Delivered loads" icon={<History className="h-4 w-4" />} />
-        <StatTile label="Freight earned" value={formatINR(earnings)} hint="From delivered trips" tone="success" icon={<Wallet className="h-4 w-4" />} />
-        <StatTile label="Distance covered" value={`${totalKm} km`} hint="Across completed trips" tone="info" />
-        <StatTile label="PODs captured" value={String(delivered.filter((load) => load.pod).length)} hint="Signed delivery proofs" tone="accent" />
+        <StatTile
+          label="Completed trips"
+          value={String(delivered.length)}
+          hint="Delivered loads"
+          icon={<History className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Freight earned"
+          value={formatINR(earnings)}
+          hint="From delivered trips"
+          tone="success"
+          icon={<Wallet className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Distance covered"
+          value={`${totalKm} km`}
+          hint="Across completed trips"
+          tone="info"
+        />
+        <StatTile
+          label="PODs captured"
+          value={String(delivered.filter((load) => load.pod).length)}
+          hint="Signed delivery proofs"
+          tone="accent"
+        />
       </div>
 
       <DataTable
@@ -705,7 +874,9 @@ export function TripHistoryScreen() {
 export function ProofOfDeliveryListScreen() {
   const navigate = useNavigate();
   const { loads } = useStore();
-  const relevant = loads.filter((load) => load.status === "in_transit" || load.status === "delivered");
+  const relevant = loads.filter(
+    (load) => load.status === "in_transit" || load.status === "delivered",
+  );
 
   return (
     <Page
@@ -713,9 +884,25 @@ export function ProofOfDeliveryListScreen() {
       subtitle="Sign delivery confirmations with receiver name, delivered quantity and condition."
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Awaiting POD" value={String(loads.filter((load) => load.status === "in_transit").length)} hint="In transit loads" tone="accent" icon={<ClipboardCheck className="h-4 w-4" />} />
-        <StatTile label="POD signed" value={String(loads.filter((load) => load.pod).length)} hint="Delivered with proof" tone="success" />
-        <StatTile label="Delivered" value={String(loads.filter((load) => load.status === "delivered").length)} hint="All delivered loads" tone="info" />
+        <StatTile
+          label="Awaiting POD"
+          value={String(loads.filter((load) => load.status === "in_transit").length)}
+          hint="In transit loads"
+          tone="accent"
+          icon={<ClipboardCheck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="POD signed"
+          value={String(loads.filter((load) => load.pod).length)}
+          hint="Delivered with proof"
+          tone="success"
+        />
+        <StatTile
+          label="Delivered"
+          value={String(loads.filter((load) => load.status === "delivered").length)}
+          hint="All delivered loads"
+          tone="info"
+        />
         <StatTile label="Total trips" value={String(loads.length)} hint="Assigned or completed" />
       </div>
 
@@ -739,7 +926,8 @@ export function ProofOfDeliveryListScreen() {
                   {load.from} → {load.to}
                 </p>
                 <p className="tnum text-[11.5px] text-muted">
-                  {load.id} · {crops[load.crop].label} {formatQty(load.qtyQuintal)} · {load.vehicle ?? "Truck"}
+                  {load.id} · {crops[load.crop].label} {formatQty(load.qtyQuintal)} ·{" "}
+                  {load.vehicle ?? "Truck"}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <Badge tone={loadTone[load.status]}>{loadLabel[load.status]}</Badge>
@@ -750,7 +938,11 @@ export function ProofOfDeliveryListScreen() {
                   )}
                 </div>
               </div>
-              <Button size="sm" variant={load.pod ? "outline" : "primary"} onClick={() => navigate(`/transporter/pod/${load.id}`)}>
+              <Button
+                size="sm"
+                variant={load.pod ? "outline" : "primary"}
+                onClick={() => navigate(`/transporter/pod/${load.id}`)}
+              >
                 <ClipboardCheck className="h-4 w-4" /> {load.pod ? "View POD" : "Capture POD"}
               </Button>
             </Card>
@@ -767,15 +959,22 @@ export function ProofOfDeliveryScreen() {
   const { loads, updateLoad, create, makeId, payments, toast } = useStore();
   const load = loads.find((item) => item.id === id);
   const [receiverName, setReceiverName] = useState(load?.pod?.receiverName ?? "");
-  const [deliveredQty, setDeliveredQty] = useState(load?.pod ? String(load.pod.deliveredQty) : load ? String(load.qtyQuintal) : "");
-  const [condition, setCondition] = useState<NonNullable<TransportLoad["pod"]>["condition"]>(load?.pod?.condition ?? "Good");
+  const [deliveredQty, setDeliveredQty] = useState(
+    load?.pod ? String(load.pod.deliveredQty) : load ? String(load.qtyQuintal) : "",
+  );
+  const [condition, setCondition] = useState<NonNullable<TransportLoad["pod"]>["condition"]>(
+    load?.pod?.condition ?? "Good",
+  );
   const [notes, setNotes] = useState(load?.pod?.notes ?? "");
   const [signature, setSignature] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   if (!load) {
     return (
-      <Page title="Load not found" extraCrumbs={[{ label: "Proof of delivery", to: "/transporter/pod" }]}>
+      <Page
+        title="Load not found"
+        extraCrumbs={[{ label: "Proof of delivery", to: "/transporter/pod" }]}
+      >
         <EmptyState
           icon={<ClipboardCheck className="h-5 w-5" />}
           title="We couldn't find that delivery"
@@ -807,12 +1006,17 @@ export function ProofOfDeliveryScreen() {
                 { label: "Delivered quantity", value: formatQty(pod.deliveredQty) },
                 { label: "Condition", value: pod.condition },
                 { label: "Signed on", value: formatDate(pod.signedAt) },
-                { label: "Load", value: `${crops[load.crop].label} · ${formatQty(load.qtyQuintal)}` },
+                {
+                  label: "Load",
+                  value: `${crops[load.crop].label} · ${formatQty(load.qtyQuintal)}`,
+                },
                 { label: "Vehicle", value: load.vehicle ?? "Truck" },
               ]}
             />
             {pod.notes ? (
-              <p className="mt-4 rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">{pod.notes}</p>
+              <p className="mt-4 rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">
+                {pod.notes}
+              </p>
             ) : null}
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" onClick={() => navigate("/transporter/payments")}>
@@ -863,9 +1067,14 @@ export function ProofOfDeliveryScreen() {
       milestones: (load.milestones ?? []).map((milestone) => ({ ...milestone, done: true })),
     });
 
-    if (!payments.some((payment) => payment.reference === load.id && payment.role === "transporter")) {
+    if (
+      !payments.some((payment) => payment.reference === load.id && payment.role === "transporter")
+    ) {
       create("payments", {
-        id: makeId("PAY", payments.map((item) => item.id)),
+        id: makeId(
+          "PAY",
+          payments.map((item) => item.id),
+        ),
         role: "transporter",
         party: "CropNest escrow",
         direction: "incoming",
@@ -895,7 +1104,9 @@ export function ProofOfDeliveryScreen() {
             </span>
             <div>
               <p className="text-[14px] font-bold">Delivery confirmation</p>
-              <p className="text-[11.5px] text-muted">Collect the receiver&apos;s details at the drop point.</p>
+              <p className="text-[11.5px] text-muted">
+                Collect the receiver&apos;s details at the drop point.
+              </p>
             </div>
           </div>
 
@@ -933,7 +1144,9 @@ export function ProofOfDeliveryScreen() {
             <Field label="Condition of produce">
               <SelectInput
                 value={condition}
-                onChange={(event) => setCondition(event.target.value as NonNullable<TransportLoad["pod"]>["condition"])}
+                onChange={(event) =>
+                  setCondition(event.target.value as NonNullable<TransportLoad["pod"]>["condition"])
+                }
               >
                 <option value="Good">Good · accepted by receiver</option>
                 <option value="Short">Short · quantity mismatch</option>
@@ -941,7 +1154,11 @@ export function ProofOfDeliveryScreen() {
               </SelectInput>
             </Field>
             <Field label="Notes" hint="Optional">
-              <TextArea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Seal number, unloading time, remarks…" />
+              <TextArea
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                placeholder="Seal number, unloading time, remarks…"
+              />
             </Field>
             <Field label="Receiver signature" error={errors.signature} hint="Type full name">
               <TextInput
@@ -968,12 +1185,18 @@ export function ProofOfDeliveryScreen() {
           <DetailSection title="Trip summary">
             <InfoGrid
               items={[
-                { label: "Load", value: `${crops[load.crop].label} · ${formatQty(load.qtyQuintal)}` },
+                {
+                  label: "Load",
+                  value: `${crops[load.crop].label} · ${formatQty(load.qtyQuintal)}`,
+                },
                 { label: "Route", value: `${load.from} → ${load.to}` },
                 { label: "Distance", value: `${load.distanceKm} km` },
                 { label: "Vehicle", value: load.vehicle ?? "Truck" },
                 { label: "Freight", value: formatINR(load.quote ?? load.payout) },
-                { label: "Status", value: <Badge tone={loadTone[load.status]}>{loadLabel[load.status]}</Badge> },
+                {
+                  label: "Status",
+                  value: <Badge tone={loadTone[load.status]}>{loadLabel[load.status]}</Badge>,
+                },
               ]}
             />
           </DetailSection>
@@ -981,7 +1204,10 @@ export function ProofOfDeliveryScreen() {
             <p className="text-[13px] font-bold">What happens next</p>
             <ul className="mt-2 flex flex-col gap-1.5 text-[12px] leading-relaxed text-muted">
               <li>· This load is marked delivered and moves to Trip History.</li>
-              <li>· A freight payment of {formatINR(load.quote ?? load.payout)} is raised in your Payment History.</li>
+              <li>
+                · A freight payment of {formatINR(load.quote ?? load.payout)} is raised in your
+                Payment History.
+              </li>
               <li>· The shipper can view your POD and release the simulated escrow payout.</li>
             </ul>
           </Card>
@@ -1035,7 +1261,11 @@ export function DriverManagementScreen() {
       header: "Vehicle",
       render: (row) => {
         const vehicle = vehicles.find((item) => item.id === row.vehicleId);
-        return <span className="tnum text-[12.5px]">{vehicle ? `${vehicle.number} · ${vehicle.model}` : "Unassigned"}</span>;
+        return (
+          <span className="tnum text-[12.5px]">
+            {vehicle ? `${vehicle.number} · ${vehicle.model}` : "Unassigned"}
+          </span>
+        );
       },
       sortValue: (row) => row.vehicleId ?? "",
     },
@@ -1055,8 +1285,16 @@ export function DriverManagementScreen() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "available" ? "success" : row.status === "on_trip" ? "info" : "neutral"}>
-          {row.status === "available" ? "Available" : row.status === "on_trip" ? "On trip" : "Off duty"}
+        <Badge
+          tone={
+            row.status === "available" ? "success" : row.status === "on_trip" ? "info" : "neutral"
+          }
+        >
+          {row.status === "available"
+            ? "Available"
+            : row.status === "on_trip"
+              ? "On trip"
+              : "Off duty"}
         </Badge>
       ),
       sortValue: (row) => row.status,
@@ -1074,12 +1312,24 @@ export function DriverManagementScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Drivers" value={String(drivers.length)} hint="On your team" icon={<User className="h-4 w-4" />} />
-        <StatTile label="Available" value={String(available)} hint="Ready for pickup" tone="success" />
+        <StatTile
+          label="Drivers"
+          value={String(drivers.length)}
+          hint="On your team"
+          icon={<User className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Available"
+          value={String(available)}
+          hint="Ready for pickup"
+          tone="success"
+        />
         <StatTile label="On trip" value={String(onTrip)} hint="Currently driving" tone="info" />
         <StatTile
           label="Avg rating"
-          value={(drivers.reduce((sum, driver) => sum + driver.rating, 0) / Math.max(1, drivers.length)).toFixed(1)}
+          value={(
+            drivers.reduce((sum, driver) => sum + driver.rating, 0) / Math.max(1, drivers.length)
+          ).toFixed(1)}
           hint="From shippers"
           tone="accent"
         />
@@ -1125,16 +1375,46 @@ export function AddDriverScreen() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "name", label: "Driver name", required: true, span: 2, placeholder: "e.g. Ravi Kumar" },
-      { name: "phone", label: "Phone", type: "tel", required: true, placeholder: "+91 98765 12001" },
-      { name: "licenceNo", label: "Licence number", required: true, placeholder: "e.g. UP85 2022 001234" },
+      {
+        name: "name",
+        label: "Driver name",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Ravi Kumar",
+      },
+      {
+        name: "phone",
+        label: "Phone",
+        type: "tel",
+        required: true,
+        placeholder: "+91 98765 12001",
+      },
+      {
+        name: "licenceNo",
+        label: "Licence number",
+        required: true,
+        placeholder: "e.g. UP85 2022 001234",
+      },
       { name: "licenceExpiry", label: "Licence valid till", type: "date", required: true },
-      { name: "experienceYears", label: "Experience (years)", type: "number", required: true, min: 0, max: 60 },
+      {
+        name: "experienceYears",
+        label: "Experience (years)",
+        type: "number",
+        required: true,
+        min: 0,
+        max: 60,
+      },
       {
         name: "vehicleId",
         label: "Assign vehicle",
         type: "select",
-        options: [{ value: "", label: "None" }, ...vehicles.map((vehicle) => ({ value: vehicle.id, label: `${vehicle.number} · ${vehicle.model}` }))],
+        options: [
+          { value: "", label: "None" },
+          ...vehicles.map((vehicle) => ({
+            value: vehicle.id,
+            label: `${vehicle.number} · ${vehicle.model}`,
+          })),
+        ],
         span: 2,
       },
     ],
@@ -1156,11 +1436,17 @@ export function AddDriverScreen() {
   const submit = () => {
     if (!form.validate()) return;
     if (form.values.licenceExpiry <= TODAY) {
-      form.setErrors((current) => ({ ...current, licenceExpiry: "Licence expiry must be in the future" }));
+      form.setErrors((current) => ({
+        ...current,
+        licenceExpiry: "Licence expiry must be in the future",
+      }));
       return;
     }
     const driver: Driver = {
-      id: makeId("DRV", drivers.map((item) => item.id)),
+      id: makeId(
+        "DRV",
+        drivers.map((item) => item.id),
+      ),
       name: form.values.name.trim(),
       phone: form.values.phone.trim(),
       licenceNo: form.values.licenceNo.trim(),
@@ -1181,7 +1467,10 @@ export function AddDriverScreen() {
     <Page
       title="Add driver"
       subtitle="Register a driver with licence details and optionally assign them to a vehicle."
-      extraCrumbs={[{ label: "Driver management", to: "/transporter/drivers" }, { label: "Add driver" }]}
+      extraCrumbs={[
+        { label: "Driver management", to: "/transporter/drivers" },
+        { label: "Add driver" },
+      ]}
     >
       <Card className="p-5">
         <form
@@ -1191,12 +1480,22 @@ export function AddDriverScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               Add driver
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate("/transporter/drivers")}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/transporter/drivers")}
+            >
               Cancel
             </Button>
           </div>
@@ -1211,7 +1510,9 @@ export function DriverDetailsScreen() {
   const navigate = useNavigate();
   const { drivers, vehicles, update, remove, toast } = useStore();
   const driver = drivers.find((item) => item.id === id);
-  const vehicle = driver?.vehicleId ? vehicles.find((item) => item.id === driver.vehicleId) : undefined;
+  const vehicle = driver?.vehicleId
+    ? vehicles.find((item) => item.id === driver.vehicleId)
+    : undefined;
   const [editOpen, setEditOpen] = useState(false);
 
   const fields = useMemo<FormField[]>(
@@ -1220,7 +1521,14 @@ export function DriverDetailsScreen() {
       { name: "phone", label: "Phone", type: "tel", required: true },
       { name: "licenceNo", label: "Licence number", required: true },
       { name: "licenceExpiry", label: "Licence valid till", type: "date", required: true },
-      { name: "experienceYears", label: "Experience (years)", type: "number", required: true, min: 0, max: 60 },
+      {
+        name: "experienceYears",
+        label: "Experience (years)",
+        type: "number",
+        required: true,
+        min: 0,
+        max: 60,
+      },
     ],
     [],
   );
@@ -1238,7 +1546,10 @@ export function DriverDetailsScreen() {
 
   if (!driver) {
     return (
-      <Page title="Driver not found" extraCrumbs={[{ label: "Driver management", to: "/transporter/drivers" }]}>
+      <Page
+        title="Driver not found"
+        extraCrumbs={[{ label: "Driver management", to: "/transporter/drivers" }]}
+      >
         <EmptyState
           icon={<User className="h-5 w-5" />}
           title="We couldn't find that driver"
@@ -1270,7 +1581,10 @@ export function DriverDetailsScreen() {
     <Page
       title={driver.name}
       subtitle={`Driver ${driver.id} · ${driver.experienceYears} years experience`}
-      extraCrumbs={[{ label: "Driver management", to: "/transporter/drivers" }, { label: driver.name }]}
+      extraCrumbs={[
+        { label: "Driver management", to: "/transporter/drivers" },
+        { label: driver.name },
+      ]}
       action={
         <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
           <PenLine className="h-4 w-4" /> Edit driver
@@ -1291,8 +1605,20 @@ export function DriverDetailsScreen() {
               {
                 label: "Status",
                 value: (
-                  <Badge tone={driver.status === "available" ? "success" : driver.status === "on_trip" ? "info" : "neutral"}>
-                    {driver.status === "available" ? "Available" : driver.status === "on_trip" ? "On trip" : "Off duty"}
+                  <Badge
+                    tone={
+                      driver.status === "available"
+                        ? "success"
+                        : driver.status === "on_trip"
+                          ? "info"
+                          : "neutral"
+                    }
+                  >
+                    {driver.status === "available"
+                      ? "Available"
+                      : driver.status === "on_trip"
+                        ? "On trip"
+                        : "Off duty"}
                   </Badge>
                 ),
               },
@@ -1311,7 +1637,11 @@ export function DriverDetailsScreen() {
                   toast(`${driver.name} marked as ${status.replace("_", " ")}`);
                 }}
               >
-                {status === "available" ? "Set available" : status === "on_trip" ? "Set on trip" : "Set off duty"}
+                {status === "available"
+                  ? "Set available"
+                  : status === "on_trip"
+                    ? "Set on trip"
+                    : "Set off duty"}
               </Button>
             ))}
           </div>
@@ -1329,7 +1659,12 @@ export function DriverDetailsScreen() {
                     { label: "Capacity", value: formatQty(vehicle.capacityQuintal) },
                   ]}
                 />
-                <Button size="sm" variant="outline" className="mt-3" onClick={() => navigate(`/transporter/fleet/${vehicle.id}`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-3"
+                  onClick={() => navigate(`/transporter/fleet/${vehicle.id}`)}
+                >
                   View vehicle
                 </Button>
               </>
@@ -1360,7 +1695,8 @@ export function DriverDetailsScreen() {
           <Card className="p-4">
             <p className="text-[13px] font-bold">Remove from team</p>
             <p className="mt-1 text-[12px] leading-relaxed text-muted">
-              Removing a driver keeps their past trips in your records but frees the assigned vehicle.
+              Removing a driver keeps their past trips in your records but frees the assigned
+              vehicle.
             </p>
             <Button
               size="sm"
@@ -1378,7 +1714,12 @@ export function DriverDetailsScreen() {
         </div>
       </div>
 
-      <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit driver" subtitle={driver.name}>
+      <Sheet
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Edit driver"
+        subtitle={driver.name}
+      >
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
@@ -1386,7 +1727,12 @@ export function DriverDetailsScreen() {
             saveEdit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <Button type="submit" full size="lg">
             Save driver details
           </Button>
@@ -1404,9 +1750,29 @@ export function AddVehicleScreen() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "number", label: "Vehicle number", required: true, span: 2, placeholder: "e.g. UP-85 AT 4412" },
-      { name: "model", label: "Make & model", required: true, span: 2, placeholder: "e.g. Tata 407 Gold" },
-      { name: "capacityQuintal", label: "Capacity (qtl)", type: "number", required: true, min: 1, span: 2, placeholder: "e.g. 90" },
+      {
+        name: "number",
+        label: "Vehicle number",
+        required: true,
+        span: 2,
+        placeholder: "e.g. UP-85 AT 4412",
+      },
+      {
+        name: "model",
+        label: "Make & model",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Tata 407 Gold",
+      },
+      {
+        name: "capacityQuintal",
+        label: "Capacity (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        span: 2,
+        placeholder: "e.g. 90",
+      },
     ],
     [],
   );
@@ -1438,12 +1804,23 @@ export function AddVehicleScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} columns={1} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+            columns={1}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               Add vehicle
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate("/transporter/fleet")}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/transporter/fleet")}
+            >
               Cancel
             </Button>
           </div>
@@ -1463,7 +1840,14 @@ export function EditVehicleScreen() {
     () => [
       { name: "number", label: "Vehicle number", required: true, span: 2 },
       { name: "model", label: "Make & model", required: true, span: 2 },
-      { name: "capacityQuintal", label: "Capacity (qtl)", type: "number", required: true, min: 1, span: 2 },
+      {
+        name: "capacityQuintal",
+        label: "Capacity (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        span: 2,
+      },
     ],
     [],
   );
@@ -1523,12 +1907,23 @@ export function EditVehicleScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} columns={1} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+            columns={1}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               Save vehicle
             </Button>
-            <Button type="button" size="lg" variant="outline" onClick={() => navigate(`/transporter/fleet/${vehicle.id}`)}>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => navigate(`/transporter/fleet/${vehicle.id}`)}
+            >
               Cancel
             </Button>
           </div>
@@ -1562,7 +1957,12 @@ export function VehicleDetailsScreen() {
   }
 
   const assignedDriver = drivers.find((driver) => driver.vehicleId === vehicle.id);
-  const statusLabel = vehicle.status === "available" ? "Available" : vehicle.status === "on_trip" ? "On trip" : "In maintenance";
+  const statusLabel =
+    vehicle.status === "available"
+      ? "Available"
+      : vehicle.status === "on_trip"
+        ? "On trip"
+        : "In maintenance";
 
   return (
     <Page
@@ -1571,10 +1971,22 @@ export function VehicleDetailsScreen() {
       extraCrumbs={[{ label: "Fleet", to: "/transporter/fleet" }, { label: vehicle.number }]}
       action={
         <>
-          <Badge tone={vehicle.status === "available" ? "success" : vehicle.status === "on_trip" ? "info" : "warning"}>
+          <Badge
+            tone={
+              vehicle.status === "available"
+                ? "success"
+                : vehicle.status === "on_trip"
+                  ? "info"
+                  : "warning"
+            }
+          >
             {statusLabel}
           </Badge>
-          <Button size="sm" variant="outline" onClick={() => navigate(`/transporter/fleet/${vehicle.id}/edit`)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate(`/transporter/fleet/${vehicle.id}/edit`)}
+          >
             <PenLine className="h-4 w-4" /> Edit vehicle
           </Button>
         </>
@@ -1588,7 +2000,10 @@ export function VehicleDetailsScreen() {
               { label: "Make & model", value: vehicle.model },
               { label: "Capacity", value: formatQty(vehicle.capacityQuintal) },
               { label: "Status", value: statusLabel },
-              { label: "Assigned driver", value: assignedDriver ? assignedDriver.name : "Unassigned" },
+              {
+                label: "Assigned driver",
+                value: assignedDriver ? assignedDriver.name : "Unassigned",
+              },
               { label: "Vehicle ID", value: vehicle.id },
             ]}
           />
@@ -1604,7 +2019,11 @@ export function VehicleDetailsScreen() {
                   toast(`${vehicle.number} marked as ${status.replace("_", " ")}`);
                 }}
               >
-                {status === "available" ? "Available" : status === "maintenance" ? "In maintenance" : "On trip"}
+                {status === "available"
+                  ? "Available"
+                  : status === "maintenance"
+                    ? "In maintenance"
+                    : "On trip"}
               </Button>
             ))}
           </div>
@@ -1622,7 +2041,12 @@ export function VehicleDetailsScreen() {
                     { label: "Licence", value: assignedDriver.licenceNo },
                   ]}
                 />
-                <Button size="sm" variant="outline" className="mt-3" onClick={() => navigate(`/transporter/drivers/${assignedDriver.id}`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-3"
+                  onClick={() => navigate(`/transporter/drivers/${assignedDriver.id}`)}
+                >
                   View driver
                 </Button>
               </>
@@ -1635,8 +2059,12 @@ export function VehicleDetailsScreen() {
           <Card className="p-4">
             <p className="text-[13px] font-bold">Capacity planning</p>
             <p className="mt-1 text-[12px] leading-relaxed text-muted">
-              Loads up to {formatQty(vehicle.capacityQuintal)} can be assigned to this vehicle. Check{" "}
-              <Link to="/transporter/loads" className="font-semibold text-brand dark:text-mintStrong">
+              Loads up to {formatQty(vehicle.capacityQuintal)} can be assigned to this vehicle.
+              Check{" "}
+              <Link
+                to="/transporter/loads"
+                className="font-semibold text-brand dark:text-mintStrong"
+              >
                 open loads
               </Link>{" "}
               that match.
@@ -1658,7 +2086,10 @@ export function TransporterPaymentDetails() {
 
   if (!payment) {
     return (
-      <Page title="Payment not found" extraCrumbs={[{ label: "Payment history", to: "/transporter/payments" }]}>
+      <Page
+        title="Payment not found"
+        extraCrumbs={[{ label: "Payment history", to: "/transporter/payments" }]}
+      >
         <EmptyState
           icon={<Wallet className="h-5 w-5" />}
           title="We couldn't find that payment"
@@ -1677,7 +2108,10 @@ export function TransporterPaymentDetails() {
     update("payments", payment.id, { status: "paid", paidOn: TODAY });
     const latestBalance = transactions.find((item) => item.role === "transporter")?.balance ?? 0;
     create("transactions", {
-      id: makeId("TXN", transactions.map((item) => item.id)),
+      id: makeId(
+        "TXN",
+        transactions.map((item) => item.id),
+      ),
       role: "transporter",
       date: TODAY,
       description: `Received from ${payment.party}`,
@@ -1694,10 +2128,27 @@ export function TransporterPaymentDetails() {
     <Page
       title={`Freight payment ${payment.id}`}
       subtitle={payment.note}
-      extraCrumbs={[{ label: "Payment history", to: "/transporter/payments" }, { label: payment.id }]}
+      extraCrumbs={[
+        { label: "Payment history", to: "/transporter/payments" },
+        { label: payment.id },
+      ]}
       action={
-        <Badge tone={payment.status === "paid" ? "success" : payment.status === "failed" ? "danger" : "warning"}>
-          {payment.status === "paid" ? "Paid" : payment.status === "processing" ? "Processing" : payment.status === "failed" ? "Failed" : "Pending"}
+        <Badge
+          tone={
+            payment.status === "paid"
+              ? "success"
+              : payment.status === "failed"
+                ? "danger"
+                : "warning"
+          }
+        >
+          {payment.status === "paid"
+            ? "Paid"
+            : payment.status === "processing"
+              ? "Processing"
+              : payment.status === "failed"
+                ? "Failed"
+                : "Pending"}
         </Badge>
       }
     >
@@ -1710,7 +2161,10 @@ export function TransporterPaymentDetails() {
               { label: "Method", value: payment.method },
               { label: "Reference", value: payment.reference },
               { label: "Due date", value: formatDate(payment.dueDate) },
-              { label: "Settled on", value: payment.paidOn ? formatDate(payment.paidOn) : "Not settled yet" },
+              {
+                label: "Settled on",
+                value: payment.paidOn ? formatDate(payment.paidOn) : "Not settled yet",
+              },
             ]}
           />
           {payment.status === "pending" || payment.status === "processing" ? (
@@ -1730,7 +2184,10 @@ export function TransporterPaymentDetails() {
             items={[
               { label: "Load / request", value: payment.reference },
               { label: "Note", value: payment.note },
-              { label: "Direction", value: payment.direction === "incoming" ? "Incoming freight" : "Outgoing expense" },
+              {
+                label: "Direction",
+                value: payment.direction === "incoming" ? "Incoming freight" : "Outgoing expense",
+              },
             ]}
           />
           <Link
@@ -1759,15 +2216,36 @@ export function DocumentsScreen() {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "title", label: "Document title", required: true, span: 2, placeholder: "e.g. Vehicle insurance · UP-85 AT 4412" },
-      { name: "owner", label: "Vehicle or driver", required: true, span: 2, placeholder: "e.g. Tata 407 Gold" },
-      { name: "number", label: "Document number", required: true, span: 2, placeholder: "e.g. POL-88213-2026" },
+      {
+        name: "title",
+        label: "Document title",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Vehicle insurance · UP-85 AT 4412",
+      },
+      {
+        name: "owner",
+        label: "Vehicle or driver",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Tata 407 Gold",
+      },
+      {
+        name: "number",
+        label: "Document number",
+        required: true,
+        span: 2,
+        placeholder: "e.g. POL-88213-2026",
+      },
       { name: "expiresOn", label: "Valid till", type: "date", required: true, span: 2 },
     ],
     [],
   );
 
-  const form = useForm({ title: "", owner: "", number: "", expiresOn: addDays(TODAY, 365) }, fields);
+  const form = useForm(
+    { title: "", owner: "", number: "", expiresOn: addDays(TODAY, 365) },
+    fields,
+  );
 
   const valid = documents.filter((doc) => documentStatus(doc.expiresOn) === "valid").length;
   const expiring = documents.filter((doc) => documentStatus(doc.expiresOn) === "expiring").length;
@@ -1776,7 +2254,10 @@ export function DocumentsScreen() {
   const submit = () => {
     if (!form.validate()) return;
     const doc: TransportDocument = {
-      id: makeId("DOC", documents.map((item) => item.id)),
+      id: makeId(
+        "DOC",
+        documents.map((item) => item.id),
+      ),
       title: form.values.title.trim(),
       owner: form.values.owner.trim(),
       number: form.values.number.trim(),
@@ -1825,7 +2306,9 @@ export function DocumentsScreen() {
       render: (row) => {
         const status = documentStatus(row.expiresOn);
         return (
-          <Badge tone={status === "valid" ? "success" : status === "expiring" ? "warning" : "danger"}>
+          <Badge
+            tone={status === "valid" ? "success" : status === "expiring" ? "warning" : "danger"}
+          >
             {status === "valid" ? "Valid" : status === "expiring" ? "Expiring soon" : "Expired"}
           </Badge>
         );
@@ -1845,10 +2328,25 @@ export function DocumentsScreen() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Documents" value={String(documents.length)} hint="On file" icon={<FileText className="h-4 w-4" />} />
+        <StatTile
+          label="Documents"
+          value={String(documents.length)}
+          hint="On file"
+          icon={<FileText className="h-4 w-4" />}
+        />
         <StatTile label="Valid" value={String(valid)} hint="No action needed" tone="success" />
-        <StatTile label="Expiring soon" value={String(expiring)} hint="Within 45 days" tone="accent" />
-        <StatTile label="Expired" value={String(expired)} hint="Renew before next trip" tone="info" />
+        <StatTile
+          label="Expiring soon"
+          value={String(expiring)}
+          hint="Within 45 days"
+          tone="accent"
+        />
+        <StatTile
+          label="Expired"
+          value={String(expired)}
+          hint="Renew before next trip"
+          tone="info"
+        />
       </div>
 
       <DataTable
@@ -1881,7 +2379,12 @@ export function DocumentsScreen() {
         }}
       />
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="Add document" subtitle="Document status is calculated from the expiry date.">
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Add document"
+        subtitle="Document status is calculated from the expiry date."
+      >
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
@@ -1889,7 +2392,13 @@ export function DocumentsScreen() {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} columns={1} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+            columns={1}
+          />
           <Button type="submit" full size="lg">
             Save document
           </Button>
@@ -1909,7 +2418,10 @@ export function LiveTripTrackingScreen() {
 
   if (!load) {
     return (
-      <Page title="Trip not found" extraCrumbs={[{ label: "Delivery schedule", to: "/transporter/deliveries" }]}>
+      <Page
+        title="Trip not found"
+        extraCrumbs={[{ label: "Delivery schedule", to: "/transporter/deliveries" }]}
+      >
         <EmptyState
           icon={<Route className="h-5 w-5" />}
           title="We couldn't find that trip"
@@ -1928,32 +2440,59 @@ export function LiveTripTrackingScreen() {
     load.milestones && load.milestones.length > 0
       ? load.milestones
       : [
-          { label: "Trip accepted", time: formatDate(load.pickupDate), done: load.status !== "open" && load.status !== "quoted" },
-          { label: "Picked up", time: load.pickupDate, done: load.status === "in_transit" || load.status === "delivered" },
-          { label: "In transit", time: "Live GPS simulated", done: load.status === "in_transit" || load.status === "delivered" },
+          {
+            label: "Trip accepted",
+            time: formatDate(load.pickupDate),
+            done: load.status !== "open" && load.status !== "quoted",
+          },
+          {
+            label: "Picked up",
+            time: load.pickupDate,
+            done: load.status === "in_transit" || load.status === "delivered",
+          },
+          {
+            label: "In transit",
+            time: "Live GPS simulated",
+            done: load.status === "in_transit" || load.status === "delivered",
+          },
           { label: "Delivered", time: "Proof of delivery", done: load.status === "delivered" },
         ];
 
   const nextAction =
-    load.status === "accepted" ? "Confirm pickup" : load.status === "in_transit" ? "Mark delivered" : null;
+    load.status === "accepted"
+      ? "Confirm pickup"
+      : load.status === "in_transit"
+        ? "Mark delivered"
+        : null;
 
   return (
     <Page
       title={`Live tracking · ${load.id}`}
       subtitle={`${load.from} → ${load.to} · ${crops[load.crop].label} ${formatQty(load.qtyQuintal)}`}
-      extraCrumbs={[{ label: "Delivery schedule", to: "/transporter/deliveries" }, { label: load.id }, { label: "Tracking" }]}
+      extraCrumbs={[
+        { label: "Delivery schedule", to: "/transporter/deliveries" },
+        { label: load.id },
+        { label: "Tracking" },
+      ]}
       action={<Badge tone={loadTone[load.status]}>{loadLabel[load.status]}</Badge>}
     >
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Current position</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Current position
+              </p>
               <p className="mt-1 text-[15px] font-bold">
-                {load.status === "delivered" ? `Delivered at ${load.to}` : load.status === "in_transit" ? `On the way to ${load.to}` : `Pickup at ${load.from}`}
+                {load.status === "delivered"
+                  ? `Delivered at ${load.to}`
+                  : load.status === "in_transit"
+                    ? `On the way to ${load.to}`
+                    : `Pickup at ${load.from}`}
               </p>
               <p className="tnum mt-1 text-[12px] text-muted">
-                {load.distanceKm} km · {load.vehicle ?? "Truck"} · {formatINR(load.quote ?? load.payout)} freight
+                {load.distanceKm} km · {load.vehicle ?? "Truck"} ·{" "}
+                {formatINR(load.quote ?? load.payout)} freight
               </p>
             </div>
             <Badge tone={loadTone[load.status]}>{loadLabel[load.status]}</Badge>
@@ -1963,7 +2502,10 @@ export function LiveTripTrackingScreen() {
               <span>Progress</span>
               <span className="tnum font-semibold text-ink">{load.progress ?? 0}%</span>
             </div>
-            <Progress value={load.progress ?? 0} tone={load.status === "delivered" ? "brand" : "accent"} />
+            <Progress
+              value={load.progress ?? 0}
+              tone={load.status === "delivered" ? "brand" : "accent"}
+            />
           </div>
 
           <div className="mt-5 flex items-center gap-3 rounded-2xl bg-surface2/70 p-4">
@@ -1975,7 +2517,8 @@ export function LiveTripTrackingScreen() {
                 {load.from} → {load.to}
               </p>
               <p className="tnum text-[11.5px] text-muted">
-                Pickup {formatDate(load.pickupDate)} · Delivery ETA {formatDate(addDays(load.pickupDate, 1))}
+                Pickup {formatDate(load.pickupDate)} · Delivery ETA{" "}
+                {formatDate(addDays(load.pickupDate, 1))}
               </p>
             </div>
           </div>
@@ -1985,7 +2528,11 @@ export function LiveTripTrackingScreen() {
               <Button
                 onClick={() => {
                   advanceLoad(load.id);
-                  toast(nextAction === "Confirm pickup" ? `${load.id} picked up · now in transit` : `${load.id} marked delivered`);
+                  toast(
+                    nextAction === "Confirm pickup"
+                      ? `${load.id} picked up · now in transit`
+                      : `${load.id} marked delivered`,
+                  );
                 }}
               >
                 <CheckCircle2 className="h-4 w-4" /> {nextAction}

@@ -1,7 +1,17 @@
 import { useMemo, useState } from "react";
 import { Boxes, Snowflake, Thermometer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Badge, Button, Card, EmptyState, Field, Segmented, Sheet, StatTile, TextInput } from "../../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Segmented,
+  Sheet,
+  StatTile,
+  TextInput,
+} from "../../components/ui";
 import { crops, TODAY } from "../../data/mock";
 import { cropImage, formatDate, formatQty } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -29,14 +39,19 @@ export function StorageInventory() {
       .filter((item) =>
         !needle
           ? true
-          : `${item.id} ${item.lotId} ${item.owner} ${item.chamber} ${crops[item.crop].label}`.toLowerCase().includes(needle),
+          : `${item.id} ${item.lotId} ${item.owner} ${item.chamber} ${crops[item.crop].label}`
+              .toLowerCase()
+              .includes(needle),
       );
   }, [inventory, view, query]);
 
   const totalQty = stored.reduce((sum, item) => sum + item.qtyQuintal, 0);
   const chambersUsed = new Set(stored.map((item) => item.chamber)).size;
   const revenueRunRate = stored.reduce(
-    (sum, item) => sum + item.qtyQuintal * (facilities.find((facility) => facility.id === item.facilityId)?.ratePerQuintalMonth ?? 40),
+    (sum, item) =>
+      sum +
+      item.qtyQuintal *
+        (facilities.find((facility) => facility.id === item.facilityId)?.ratePerQuintalMonth ?? 40),
     0,
   );
 
@@ -52,7 +67,10 @@ export function StorageInventory() {
       return;
     }
     if (qty === checkoutItem.qtyQuintal) {
-      update("inventory", checkoutItem.id, { status: "checked_out", qtyQuintal: checkoutItem.qtyQuintal });
+      update("inventory", checkoutItem.id, {
+        status: "checked_out",
+        qtyQuintal: checkoutItem.qtyQuintal,
+      });
     } else {
       update("inventory", checkoutItem.id, { qtyQuintal: checkoutItem.qtyQuintal - qty });
     }
@@ -62,7 +80,10 @@ export function StorageInventory() {
     setError("");
   };
 
-  const statusMeta: Record<InventoryItem["status"], { label: string; tone: "success" | "neutral" | "info" }> = {
+  const statusMeta: Record<
+    InventoryItem["status"],
+    { label: string; tone: "success" | "neutral" | "info" }
+  > = {
     stored: { label: "In storage", tone: "success" },
     checked_out: { label: "Checked out", tone: "neutral" },
     released: { label: "Released", tone: "info" },
@@ -79,9 +100,25 @@ export function StorageInventory() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Produce in storage" value={formatQty(totalQty)} hint={`${stored.length} active lots`} icon={<Boxes className="h-4 w-4" />} />
-        <StatTile label="Chambers in use" value={String(chambersUsed)} hint="Across your facilities" tone="info" icon={<Snowflake className="h-4 w-4" />} />
-        <StatTile label="Monthly run-rate" value={`₹${revenueRunRate.toLocaleString("en-IN")}`} hint="Storage rent at current rates" tone="accent" />
+        <StatTile
+          label="Produce in storage"
+          value={formatQty(totalQty)}
+          hint={`${stored.length} active lots`}
+          icon={<Boxes className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Chambers in use"
+          value={String(chambersUsed)}
+          hint="Across your facilities"
+          tone="info"
+          icon={<Snowflake className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Monthly run-rate"
+          value={`₹${revenueRunRate.toLocaleString("en-IN")}`}
+          hint="Storage rent at current rates"
+          tone="accent"
+        />
         <StatTile
           label="Checked out"
           value={String(inventory.filter((item) => item.status !== "stored").length)}
@@ -97,7 +134,11 @@ export function StorageInventory() {
             onChange={setView}
             options={[
               { value: "stored", label: "In storage", count: stored.length },
-              { value: "checked_out", label: "Checked out", count: inventory.filter((item) => item.status === "checked_out").length },
+              {
+                value: "checked_out",
+                label: "Checked out",
+                count: inventory.filter((item) => item.status === "checked_out").length,
+              },
               { value: "all", label: "All", count: inventory.length },
             ]}
           />
@@ -164,7 +205,9 @@ export function StorageInventory() {
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-2xl bg-surface2/70 p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Chamber</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Chamber
+                  </p>
                   <p className="mt-0.5 truncate text-[12px] font-semibold">{item.chamber}</p>
                 </div>
                 <div className="rounded-2xl bg-surface2/70 p-2.5">
@@ -174,17 +217,27 @@ export function StorageInventory() {
                   <p className="tnum mt-0.5 text-[12px] font-semibold">{item.tempC}°C</p>
                 </div>
                 <div className="rounded-2xl bg-surface2/70 p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Days left</p>
-                  <p className={`tnum mt-0.5 text-[12px] font-semibold ${item.daysLeft <= 10 ? "text-danger" : ""}`}>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Days left
+                  </p>
+                  <p
+                    className={`tnum mt-0.5 text-[12px] font-semibold ${item.daysLeft <= 10 ? "text-danger" : ""}`}
+                  >
                     {item.status === "stored" ? `${item.daysLeft} days` : "—"}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
-                <span className="tnum text-[11.5px] text-muted">Stored since {formatDate(item.sinceDate)}</span>
+                <span className="tnum text-[11.5px] text-muted">
+                  Stored since {formatDate(item.sinceDate)}
+                </span>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => navigate(`/storage/inventory/${item.id}`)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => navigate(`/storage/inventory/${item.id}`)}
+                  >
                     Details
                   </Button>
                   {item.status === "stored" ? (
@@ -216,8 +269,8 @@ export function StorageInventory() {
         {checkoutItem ? (
           <div className="flex flex-col gap-3.5">
             <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
-              {crops[checkoutItem.crop].label} · {checkoutItem.owner} · {checkoutItem.chamber} · stored{" "}
-              {formatQty(checkoutItem.qtyQuintal)} since {formatDate(checkoutItem.sinceDate)}
+              {crops[checkoutItem.crop].label} · {checkoutItem.owner} · {checkoutItem.chamber} ·
+              stored {formatQty(checkoutItem.qtyQuintal)} since {formatDate(checkoutItem.sinceDate)}
             </p>
             <Field label="Quantity to release (qtl)" error={error}>
               <TextInput

@@ -47,8 +47,8 @@ describe("enforcement, blacklist, and evidence reactivation", () => {
       role: "BUYER",
     });
     (prisma.enforcementAction.findFirst as jest.Mock).mockResolvedValue(null);
-    (prisma.$transaction as jest.Mock).mockImplementation((operation: (transaction: typeof tx) => unknown) =>
-      operation(tx),
+    (prisma.$transaction as jest.Mock).mockImplementation(
+      (operation: (transaction: typeof tx) => unknown) => operation(tx),
     );
     tx.lotListing.findMany.mockResolvedValue([]);
     tx.transportVehicle.findMany.mockResolvedValue([]);
@@ -64,35 +64,40 @@ describe("enforcement, blacklist, and evidence reactivation", () => {
     ["FEATURE_RESTRICTION", "FEATURE_RESTRICTED"],
     ["TEMPORARY_SUSPENSION", "SUSPENDED"],
     ["PERMANENT_BAN", "PERMANENTLY_BANNED"],
-  ] as const)("applies the %s tier with the correct account state", async (tier, expectedStatus) => {
-    await enforcementService.apply(
-      { userId: "admin-1", role: "SUPER_ADMIN" },
-      "target-1",
-      {
-        tier,
-        reason: "Policy enforcement test reason",
-        ...(tier === "TEMPORARY_SUSPENSION"
-          ? { expiresAt: new Date(Date.now() + 86_400_000) }
-          : {}),
-        ...(tier === "PERMANENT_BAN"
-          ? { blacklistIdentities: [{ type: "PAN" as const, value: "ABCDE1234F" }] }
-          : {}),
-        auditReason: "Reviewed evidence and policy",
-      },
-      {},
-    );
-    if (expectedStatus) {
-      expect(tx.user.update).toHaveBeenCalledWith(expect.objectContaining({
-        data: expect.objectContaining({ status: expectedStatus }),
-      }));
-    } else {
-      expect(tx.user.update).not.toHaveBeenCalled();
-    }
-    if (tier === "PERMANENT_BAN") expect(tx.blacklist.upsert).toHaveBeenCalled();
-    if (tier === "TEMPORARY_SUSPENSION" || tier === "PERMANENT_BAN") {
-      expect(refreshSessionRepository.revokeAllUserSessions).toHaveBeenCalledWith("target-1");
-    }
-  });
+  ] as const)(
+    "applies the %s tier with the correct account state",
+    async (tier, expectedStatus) => {
+      await enforcementService.apply(
+        { userId: "admin-1", role: "SUPER_ADMIN" },
+        "target-1",
+        {
+          tier,
+          reason: "Policy enforcement test reason",
+          ...(tier === "TEMPORARY_SUSPENSION"
+            ? { expiresAt: new Date(Date.now() + 86_400_000) }
+            : {}),
+          ...(tier === "PERMANENT_BAN"
+            ? { blacklistIdentities: [{ type: "PAN" as const, value: "ABCDE1234F" }] }
+            : {}),
+          auditReason: "Reviewed evidence and policy",
+        },
+        {},
+      );
+      if (expectedStatus) {
+        expect(tx.user.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ status: expectedStatus }),
+          }),
+        );
+      } else {
+        expect(tx.user.update).not.toHaveBeenCalled();
+      }
+      if (tier === "PERMANENT_BAN") expect(tx.blacklist.upsert).toHaveBeenCalled();
+      if (tier === "TEMPORARY_SUSPENSION" || tier === "PERMANENT_BAN") {
+        expect(refreshSessionRepository.revokeAllUserSessions).toHaveBeenCalledWith("target-1");
+      }
+    },
+  );
 
   it("does not allow enforcement to remove a SUPER_ADMIN account", async () => {
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({
@@ -132,13 +137,15 @@ describe("enforcement, blacklist, and evidence reactivation", () => {
       },
       {},
     );
-    expect(tx.operationsHandoff.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({
-        affectedUserId: "target-1",
-        activeTripIds: ["trip-1"],
-        activeBookingIds: ["booking-1"],
+    expect(tx.operationsHandoff.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          affectedUserId: "target-1",
+          activeTripIds: ["trip-1"],
+          activeBookingIds: ["booking-1"],
+        }),
       }),
-    }));
+    );
     expect(notificationService.createNotificationInTransaction).toHaveBeenCalledWith(
       expect.objectContaining({ userId: "ops-manager-1", title: "Enforcement operations handoff" }),
       tx,
@@ -161,20 +168,26 @@ describe("enforcement, blacklist, and evidence reactivation", () => {
       { evidenceDocumentIds: ["evidence-1"], auditReason: "Corrective evidence verified" },
       {},
     );
-    expect(tx.user.update).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: "MONITORED" }),
-    }));
-    expect(tx.blacklist.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ entityType: "PAN", entityValue: "hash-1" }),
-      data: { isActive: false },
-    }));
+    expect(tx.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "MONITORED" }),
+      }),
+    );
+    expect(tx.blacklist.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ entityType: "PAN", entityValue: "hash-1" }),
+        data: { isActive: false },
+      }),
+    );
   });
 
   it("exposes blacklist matching without storing raw identifiers", async () => {
     (prisma.blacklist.findFirst as jest.Mock).mockResolvedValue({ id: "blacklist-1" });
     await expect(isIdentityBlacklisted("PHONE", "+91 9876543210")).resolves.toBe(true);
-    expect(prisma.blacklist.findFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ entityType: "PHONE", entityValue: expect.any(String) }),
-    }));
+    expect(prisma.blacklist.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ entityType: "PHONE", entityValue: expect.any(String) }),
+      }),
+    );
   });
 });

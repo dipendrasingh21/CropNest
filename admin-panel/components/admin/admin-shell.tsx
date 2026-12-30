@@ -1,52 +1,52 @@
-'use client'
+"use client";
 
-import { X } from 'lucide-react'
-import { usePathname } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
-import { CommandPalette } from '@/components/admin/command-palette'
-import { SidebarContent } from '@/components/admin/sidebar'
-import { Topbar } from '@/components/admin/topbar'
-import { InteractionLayer } from '@/components/kit/interaction-layer'
-import { labelForSegment } from '@/lib/nav'
-import { cn } from '@/lib/utils'
+import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { CommandPalette } from "@/components/admin/command-palette";
+import { SidebarContent } from "@/components/admin/sidebar";
+import { Topbar } from "@/components/admin/topbar";
+import { InteractionLayer } from "@/components/kit/interaction-layer";
+import { labelForSegment } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname()
-  const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [paletteOpen, setPaletteOpen] = useState(false)
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
-    setMobileOpen(false)
-    const segment = pathname.split('/').filter(Boolean)[0]
-    const title = segment ? labelForSegment(segment) : 'Dashboard'
-    document.title = `${title} · CropNest Admin`
-  }, [pathname])
+    setMobileOpen(false);
+    const segment = pathname.split("/").filter(Boolean)[0];
+    const title = segment ? labelForSegment(segment) : "Dashboard";
+    document.title = `${title} · CropNest Admin`;
+  }, [pathname]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setPaletteOpen((v) => !v)
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((v) => !v);
       }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previous
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [mobileOpen])
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -59,15 +59,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-out lg:flex',
-          collapsed ? 'w-[80px]' : 'w-[272px]',
+          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-out lg:flex",
+          collapsed ? "w-[80px]" : "w-[272px]",
         )}
       >
         <SidebarContent collapsed={collapsed} onToggleCollapse={() => setCollapsed(true)} />
       </aside>
 
       {mobileOpen ? (
-        <div className="fixed inset-0 z-[90] lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+        <div
+          className="fixed inset-0 z-[90] lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+        >
           <button
             type="button"
             aria-label="Close navigation"
@@ -89,14 +94,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <div className={cn('flex min-h-dvh flex-col transition-[padding] duration-200 ease-out', collapsed ? 'lg:pl-[80px]' : 'lg:pl-[272px]')}>
+      <div
+        className={cn(
+          "flex min-h-dvh flex-col transition-[padding] duration-200 ease-out",
+          collapsed ? "lg:pl-[80px]" : "lg:pl-[272px]",
+        )}
+      >
         <Topbar
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((v) => !v)}
           onOpenMobile={() => setMobileOpen(true)}
           onOpenSearch={() => setPaletteOpen(true)}
         />
-        <main id="main-workspace" className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+        <main
+          id="main-workspace"
+          className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7"
+        >
           <div key={pathname} data-page-enter className="page-enter">
             {children}
           </div>
@@ -113,5 +126,5 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <InteractionLayer />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
-  )
+  );
 }

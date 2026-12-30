@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
 import type { CreateStorageChamberRequest } from "@scs/shared-types";
-import { useCreateOwnerFacilityChamberMutation, useUpdateOwnerFacilityChamberMutation, useOwnerFacilityChamberQuery } from "../../hooks/storage";
+import {
+  useCreateOwnerFacilityChamberMutation,
+  useUpdateOwnerFacilityChamberMutation,
+  useOwnerFacilityChamberQuery,
+} from "../../hooks/storage";
 
 type StorageOwnerStackParamList = {
   CreateChamber: { facilityId: string };
@@ -19,11 +32,11 @@ type EditRouteProps = RouteProp<StorageOwnerStackParamList, "EditChamber">;
 export function OwnerChamberFormScreen(): React.ReactElement {
   const route = useRoute();
   const navigation = useNavigation<NavigationProp>();
-  
+
   const isEdit = route.name === "EditChamber";
   const facilityId = (route as CreateRouteProps).params.facilityId;
   const chamberId = isEdit ? (route as EditRouteProps).params.chamberId : undefined;
-  
+
   const createMutation = useCreateOwnerFacilityChamberMutation();
   const updateMutation = useUpdateOwnerFacilityChamberMutation();
   const { data: existingChamber } = useOwnerFacilityChamberQuery(facilityId, chamberId || "");
@@ -58,7 +71,7 @@ export function OwnerChamberFormScreen(): React.ReactElement {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.capacityKg || parseFloat(formData.capacityKg) <= 0) {
       newErrors.capacityKg = "Valid capacity is required";
@@ -199,7 +212,9 @@ export function OwnerChamberFormScreen(): React.ReactElement {
           {isSubmitting ? (
             <ActivityIndicator color="#ffffff" />
           ) : (
-            <Text style={styles.submitButtonText}>{isEdit ? "Update Chamber" : "Create Chamber"}</Text>
+            <Text style={styles.submitButtonText}>
+              {isEdit ? "Update Chamber" : "Create Chamber"}
+            </Text>
           )}
         </TouchableOpacity>
       </View>

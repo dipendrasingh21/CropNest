@@ -1,81 +1,85 @@
-﻿'use client'
+﻿"use client";
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { useAuthContext } from '@/components/providers/auth-provider'
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthContext } from "@/components/providers/auth-provider";
 
 export default function LoginPage() {
-  const router = useRouter()
-  const { login, state, error: authError } = useAuthContext()
+  const router = useRouter();
+  const { login, state, error: authError } = useAuthContext();
 
-  const [identifier, setIdentifier] = useState('')
-  const [password, setPassword] = useState('')
-  const [captchaToken, setCaptchaToken] = useState('')
-  const [showCaptcha, setShowCaptcha] = useState(false)
-  const [localError, setLocalError] = useState<string | null>(null)
-  const [failedAttempts, setFailedAttempts] = useState(0)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Block rendering in production
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === "production") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-foreground mb-4">Admin Panel</h1>
-          <p className="text-muted-foreground mb-6">Demo authentication is disabled in production.</p>
-          <p className="text-sm text-muted-foreground">Please use your production authentication method.</p>
+          <p className="text-muted-foreground mb-6">
+            Demo authentication is disabled in production.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Please use your production authentication method.
+          </p>
         </div>
       </div>
-    )
+    );
   }
 
   useEffect(() => {
     // If logged in, redirect to dashboard
-    if (state === 'logged-in') {
-      router.push('/overview')
+    if (state === "logged-in") {
+      router.push("/overview");
     }
-  }, [state, router])
+  }, [state, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLocalError(null)
-    setIsSubmitting(true)
+    e.preventDefault();
+    setLocalError(null);
+    setIsSubmitting(true);
 
     if (!identifier.trim() || !password.trim()) {
-      setLocalError('Please fill in all fields')
-      setIsSubmitting(false)
-      return
+      setLocalError("Please fill in all fields");
+      setIsSubmitting(false);
+      return;
     }
 
     if (showCaptcha && !captchaToken.trim()) {
-      setLocalError('Please verify you are not a robot')
-      setIsSubmitting(false)
-      return
+      setLocalError("Please verify you are not a robot");
+      setIsSubmitting(false);
+      return;
     }
 
     try {
-      const success = await login(identifier, password, captchaToken)
+      const success = await login(identifier, password, captchaToken);
 
       if (success) {
         // Success - context will trigger redirect via useEffect
-        return
+        return;
       }
 
       // Failed login
-      const newAttempts = failedAttempts + 1
-      setFailedAttempts(newAttempts)
+      const newAttempts = failedAttempts + 1;
+      setFailedAttempts(newAttempts);
 
       if (newAttempts >= 3) {
-        setShowCaptcha(true)
+        setShowCaptcha(true);
       }
 
-      setLocalError(authError || 'Invalid credentials')
+      setLocalError(authError || "Invalid credentials");
     } catch (err) {
-      setLocalError('An error occurred. Please try again.')
+      setLocalError("An error occurred. Please try again.");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
@@ -83,9 +87,7 @@ export default function LoginPage() {
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold text-foreground">CropNest Admin</h1>
-          <p className="text-muted-foreground text-sm">
-            ⚠️ DEMO ONLY - For testing purposes only
-          </p>
+          <p className="text-muted-foreground text-sm">⚠️ DEMO ONLY - For testing purposes only</p>
         </div>
 
         {/* Login Form */}
@@ -156,7 +158,7 @@ export default function LoginPage() {
               disabled={isSubmitting}
               className="w-full px-4 py-2 bg-primary text-primary-foreground rounded font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
-              {isSubmitting ? 'Signing in...' : 'Sign In'}
+              {isSubmitting ? "Signing in..." : "Sign In"}
             </button>
           </form>
         </div>
@@ -169,18 +171,30 @@ export default function LoginPage() {
             <div className="p-2 bg-background border border-border rounded">
               <p className="font-semibold text-foreground mb-1">Super Admin</p>
               <div className="space-y-0.5">
-                <p><strong>Email:</strong> super@cropnest.dev</p>
-                <p><strong>Login ID:</strong> CN-000001</p>
-                <p><strong>Password:</strong> SuperAdmin123!</p>
+                <p>
+                  <strong>Email:</strong> super@cropnest.dev
+                </p>
+                <p>
+                  <strong>Login ID:</strong> CN-000001
+                </p>
+                <p>
+                  <strong>Password:</strong> SuperAdmin123!
+                </p>
               </div>
             </div>
 
             <div className="p-2 bg-background border border-border rounded">
               <p className="font-semibold text-foreground mb-1">Admin</p>
               <div className="space-y-0.5">
-                <p><strong>Email:</strong> admin@cropnest.dev</p>
-                <p><strong>Login ID:</strong> CN-000002</p>
-                <p><strong>Password:</strong> Admin123!</p>
+                <p>
+                  <strong>Email:</strong> admin@cropnest.dev
+                </p>
+                <p>
+                  <strong>Login ID:</strong> CN-000002
+                </p>
+                <p>
+                  <strong>Password:</strong> Admin123!
+                </p>
               </div>
             </div>
           </div>
@@ -192,5 +206,5 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
-  )
+  );
 }

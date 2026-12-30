@@ -28,7 +28,10 @@ export function Breadcrumbs({ extra = [] }: { extra?: Crumb[] }) {
   );
 
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[11.5px] font-semibold text-muted">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex flex-wrap items-center gap-1 text-[11.5px] font-semibold text-muted"
+    >
       {deduped.map((crumb, index) => (
         <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1">
           {index > 0 ? <ChevronRight className="h-3 w-3 text-muted/70" aria-hidden="true" /> : null}
@@ -72,7 +75,9 @@ export function Page({
             <h1 className="font-display text-[22px] font-extrabold leading-tight tracking-tight text-balance lg:text-[27px]">
               {title}
             </h1>
-            {subtitle ? <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{subtitle}</p>
+            ) : null}
           </div>
           {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
         </div>

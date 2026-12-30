@@ -12,7 +12,10 @@ function ensureAdminOrThrow(actor: { userId: string; role: string }) {
 }
 
 export class AuditLogService {
-  async list(actor: { userId: string; role: string }, params: AuditLogListParams & { pageSize?: number } = {}) {
+  async list(
+    actor: { userId: string; role: string },
+    params: AuditLogListParams & { pageSize?: number } = {},
+  ) {
     ensureAdminOrThrow(actor);
     return auditLogRepository.list(params);
   }

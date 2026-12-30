@@ -10,7 +10,9 @@ describe("farmer storage components", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dry warehouse" }));
 
     expect(screen.getByRole("heading", { name: "Braj Grain Warehouse" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Mathura Agri Cold Hub" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Mathura Agri Cold Hub" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("1 facility found")).toBeInTheDocument();
   });
 

@@ -66,7 +66,11 @@ export function AuthLayout({
 
       <div className="flex min-h-dvh flex-col">
         <header className="flex items-center justify-between px-5 pt-5 lg:px-10">
-          <Link to="/" className="inline-flex items-center gap-2 lg:hidden" aria-label="CropNest home">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 lg:hidden"
+            aria-label="CropNest home"
+          >
             <BrandMark className="h-8 w-8 text-brand" />
             <WordMark className="font-display text-[18px]" />
           </Link>
@@ -78,7 +82,11 @@ export function AuthLayout({
             tone="plain"
             onClick={toggleTheme}
           >
-            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            {theme === "dark" ? (
+              <Sun className="h-[18px] w-[18px]" />
+            ) : (
+              <Moon className="h-[18px] w-[18px]" />
+            )}
           </IconButton>
         </header>
 
@@ -87,7 +95,9 @@ export function AuthLayout({
             <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-balance lg:text-[32px]">
               {title}
             </h1>
-            {subtitle ? <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{subtitle}</p>
+            ) : null}
             <p className="mt-3 inline-flex rounded-full border border-warning/30 bg-warning/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-warning">
               Demo only · no production authentication
             </p>

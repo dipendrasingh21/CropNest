@@ -1,18 +1,16 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function AccessDeniedPage() {
-  const router = useRouter()
+  const router = useRouter();
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] gap-6">
       <div className="text-center space-y-2">
         <h1 className="text-4xl font-bold text-foreground">Access Denied</h1>
-        <p className="text-muted-foreground">
-          You don't have permission to access this page.
-        </p>
+        <p className="text-muted-foreground">You don't have permission to access this page.</p>
       </div>
 
       <div className="flex gap-3">
@@ -30,5 +28,5 @@ export default function AccessDeniedPage() {
         </Link>
       </div>
     </div>
-  )
+  );
 }

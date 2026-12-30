@@ -77,44 +77,23 @@ export function FarmerHomeScreen({ navigation }: Props): React.ReactElement {
       {/* Stats Metrics */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Your stats</Text>
-        <Metric
-          label="Active Bookings"
-          value="2"
-          icon="📅"
-          color={colors.primary}
-        />
-        <Metric
-          label="Total Revenue"
-          value="₹45,000"
-          icon="💰"
-          color={colors.success}
-        />
-        <Metric
-          label="Stored Produce"
-          value="12T"
-          icon="🏢"
-          color={colors.info}
-        />
+        <Metric label="Active Bookings" value="2" icon="📅" color={colors.primary} />
+        <Metric label="Total Revenue" value="₹45,000" icon="💰" color={colors.success} />
+        <Metric label="Stored Produce" value="12T" icon="🏢" color={colors.info} />
       </View>
 
       {/* Activity Section - Figma Design */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Your activity</Text>
-        
-        <InfoCard
-          label="Wheat lot - 1,250 kg"
-          value="Quality verification is underway"
-          icon="📦"
-        />
-        
+
+        <InfoCard label="Wheat lot - 1,250 kg" value="Quality verification is underway" icon="📦" />
+
         <View style={styles.insight}>
           <Text style={styles.insightIcon}>📊</Text>
           <View style={styles.insightContent}>
             <Text style={styles.insightLabel}>Today's market insight</Text>
             <Text style={styles.insightTitle}>Wheat is trending up</Text>
-            <Text style={styles.insightSubtitle}>
-              Nearby mandi average +₹85/quintal
-            </Text>
+            <Text style={styles.insightSubtitle}>Nearby mandi average +₹85/quintal</Text>
           </View>
         </View>
       </View>

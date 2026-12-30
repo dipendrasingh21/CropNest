@@ -45,7 +45,9 @@ export function FpoBids() {
   const openCounter = (bid: Bid) => {
     const lot = fpoLots.find((item) => item.id === bid.lotId);
     setCountering(bid);
-    setCounterPrice(String(Math.max(bid.pricePerQuintal + 30, lot?.pricePerQuintal ?? bid.pricePerQuintal)));
+    setCounterPrice(
+      String(Math.max(bid.pricePerQuintal + 30, lot?.pricePerQuintal ?? bid.pricePerQuintal)),
+    );
     setError("");
   };
 
@@ -123,7 +125,8 @@ export function FpoBids() {
                       <span className="text-[11.5px] font-medium text-muted">/qtl</span>
                     </p>
                     <p className="tnum mt-1.5 text-[11.5px] font-medium text-muted">
-                      {formatQty(bid.qtyQuintal)} · {formatINR(bid.qtyQuintal * bid.pricePerQuintal)}
+                      {formatQty(bid.qtyQuintal)} ·{" "}
+                      {formatINR(bid.qtyQuintal * bid.pricePerQuintal)}
                     </p>
                   </div>
                   {lot ? (
@@ -131,7 +134,9 @@ export function FpoBids() {
                       <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
                         Lot ask
                       </p>
-                      <p className="tnum text-[12.5px] font-bold">{formatINR(lot.pricePerQuintal)}/qtl</p>
+                      <p className="tnum text-[12.5px] font-bold">
+                        {formatINR(lot.pricePerQuintal)}/qtl
+                      </p>
                       <p className="text-[11px] font-medium text-muted">{lot.id}</p>
                     </div>
                   ) : null}

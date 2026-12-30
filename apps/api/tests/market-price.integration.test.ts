@@ -87,7 +87,8 @@ describe("Market price government-data PostgreSQL and HTTP integration", () => {
     server = app.listen(0);
     await new Promise<void>((resolve) => server.once("listening", resolve));
     const address = server.address();
-    if (!address || typeof address === "string") throw new Error("Market-price test server did not start");
+    if (!address || typeof address === "string")
+      throw new Error("Market-price test server did not start");
     port = address.port;
 
     await prisma.user.createMany({
@@ -117,7 +118,12 @@ describe("Market price government-data PostgreSQL and HTTP integration", () => {
     await prisma.cropVariety.createMany({
       data: [
         { id: ids.varietyA, cropId: ids.crop, name: `Kufri Jyoti ${suffix}`, isActive: true },
-        { id: ids.varietyB, cropId: ids.crop, name: `Kufri Chandramukhi ${suffix}`, isActive: true },
+        {
+          id: ids.varietyB,
+          cropId: ids.crop,
+          name: `Kufri Chandramukhi ${suffix}`,
+          isActive: true,
+        },
       ],
     });
     await prisma.marketPrice.createMany({
@@ -153,7 +159,10 @@ describe("Market price government-data PostgreSQL and HTTP integration", () => {
   });
 
   afterAll(async () => {
-    if (server) await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    if (server)
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
     await prisma.marketPrice.deleteMany({ where: { cropId: ids.crop } });
     await prisma.cropVariety.deleteMany({ where: { cropId: ids.crop } });
     await prisma.crop.deleteMany({ where: { id: ids.crop } });
@@ -171,8 +180,20 @@ describe("Market price government-data PostgreSQL and HTTP integration", () => {
       priceDate: "2026-09-12",
       source: "Manual Entry",
     };
-    const createAdmin = await request(port, "/api/v1/market-prices", "POST", adminToken, validCreate);
-    const createFarmer = await request(port, "/api/v1/market-prices", "POST", farmerToken, validCreate);
+    const createAdmin = await request(
+      port,
+      "/api/v1/market-prices",
+      "POST",
+      adminToken,
+      validCreate,
+    );
+    const createFarmer = await request(
+      port,
+      "/api/v1/market-prices",
+      "POST",
+      farmerToken,
+      validCreate,
+    );
     const update = await request(port, `/api/v1/market-prices/${ids.latest}`, "PATCH", adminToken, {
       modalPrice: 9999,
     });
@@ -253,7 +274,10 @@ describe("Market price government-data PostgreSQL and HTTP integration", () => {
       "GET",
       farmerToken,
     );
-    const data = response.body.data as { items: Array<{ id: string; isGovernmentData: boolean }>; total: number };
+    const data = response.body.data as {
+      items: Array<{ id: string; isGovernmentData: boolean }>;
+      total: number;
+    };
 
     expect(response.statusCode).toBe(200);
     expect(data.total).toBe(1);

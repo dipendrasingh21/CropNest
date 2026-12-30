@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import { FileText, ScanLine } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { Card, CardHeader, EmptyState, StatusBadge, type Tone } from '@/components/kit/primitives'
-import { Modal } from '@/components/kit/overlays'
-import { formatDate, formatDateTime } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { FileText, ScanLine } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Card, CardHeader, EmptyState, StatusBadge, type Tone } from "@/components/kit/primitives";
+import { Modal } from "@/components/kit/overlays";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export function SectionCard({
   title,
@@ -14,65 +14,113 @@ export function SectionCard({
   children,
   className,
 }: {
-  title: string
-  description?: string
-  action?: ReactNode
-  children: ReactNode
-  className?: string
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
 }) {
   return (
     <Card className={className}>
       <CardHeader title={title} description={description} action={action} />
       <div className="px-5 pb-5 sm:px-6">{children}</div>
     </Card>
-  )
+  );
 }
 
 export function DefinitionGrid({
   items,
   cols = 2,
 }: {
-  items: { label: string; value: ReactNode; mono?: boolean; full?: boolean }[]
-  cols?: 2 | 3
+  items: { label: string; value: ReactNode; mono?: boolean; full?: boolean }[];
+  cols?: 2 | 3;
 }) {
   return (
-    <dl className={cn('grid grid-cols-1 gap-x-8', cols === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2')}>
+    <dl
+      className={cn(
+        "grid grid-cols-1 gap-x-8",
+        cols === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2",
+      )}
+    >
       {items.map((item) => (
-        <div key={item.label} className={cn('border-b border-border/70 py-3', item.full && 'sm:col-span-2')}>
+        <div
+          key={item.label}
+          className={cn("border-b border-border/70 py-3", item.full && "sm:col-span-2")}
+        >
           <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className={cn('mt-0.5 text-[13px] font-medium break-words text-foreground', item.mono && 'font-mono text-xs')}>{item.value}</dd>
+          <dd
+            className={cn(
+              "mt-0.5 text-[13px] font-medium break-words text-foreground",
+              item.mono && "font-mono text-xs",
+            )}
+          >
+            {item.value}
+          </dd>
         </div>
       ))}
     </dl>
-  )
+  );
 }
 
-export type TimelineItem = { title: string; detail?: string; at: string; tone?: Tone; badge?: string }
+export type TimelineItem = {
+  title: string;
+  detail?: string;
+  at: string;
+  tone?: Tone;
+  badge?: string;
+};
 
 const TIMELINE_DOT: Record<Tone, string> = {
-  success: 'bg-brand',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
-  info: 'bg-info',
-  neutral: 'bg-muted-foreground/50',
-}
+  success: "bg-brand",
+  warning: "bg-warning",
+  danger: "bg-danger",
+  info: "bg-info",
+  neutral: "bg-muted-foreground/50",
+};
 
-export function Timeline({ items, emptyTitle = 'No activity recorded yet' }: { items: TimelineItem[]; emptyTitle?: string }) {
+export function Timeline({
+  items,
+  emptyTitle = "No activity recorded yet",
+}: {
+  items: TimelineItem[];
+  emptyTitle?: string;
+}) {
   if (items.length === 0) {
-    return <EmptyState title={emptyTitle} description="Events will appear here as the record is used across the platform." className="py-8" />
+    return (
+      <EmptyState
+        title={emptyTitle}
+        description="Events will appear here as the record is used across the platform."
+        className="py-8"
+      />
+    );
   }
   return (
     <ol>
       {items.map((item, idx) => (
         <li key={`${item.title}-${idx}`} className="relative flex gap-4 pb-5 last:pb-0">
-          {idx < items.length - 1 ? <span className="absolute top-2.5 left-[4px] h-[calc(100%-6px)] w-px bg-border" aria-hidden="true" /> : null}
-          <span className={cn('relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full ring-4 ring-card', TIMELINE_DOT[item.tone ?? 'neutral'])} aria-hidden="true" />
+          {idx < items.length - 1 ? (
+            <span
+              className="absolute top-2.5 left-[4px] h-[calc(100%-6px)] w-px bg-border"
+              aria-hidden="true"
+            />
+          ) : null}
+          <span
+            className={cn(
+              "relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full ring-4 ring-card",
+              TIMELINE_DOT[item.tone ?? "neutral"],
+            )}
+            aria-hidden="true"
+          />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <p className="text-[13px] font-medium text-foreground">{item.title}</p>
-              <p className="text-[11px] whitespace-nowrap text-muted-foreground">{formatDateTime(item.at)}</p>
+              <p className="text-[11px] whitespace-nowrap text-muted-foreground">
+                {formatDateTime(item.at)}
+              </p>
             </div>
-            {item.detail ? <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.detail}</p> : null}
+            {item.detail ? (
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
+            ) : null}
             {item.badge ? (
               <span className="mt-1.5 inline-block">
                 <StatusBadge status={item.badge} />
@@ -82,32 +130,33 @@ export function Timeline({ items, emptyTitle = 'No activity recorded yet' }: { i
         </li>
       ))}
     </ol>
-  )
+  );
 }
 
 export type ProfileDocument = {
-  id: string
-  name: string
-  category: string
-  status: 'Verified' | 'Pending' | 'Rejected' | 'Tampered'
-  uploadedOn: string
-  size: string
-}
+  id: string;
+  name: string;
+  category: string;
+  status: "Verified" | "Pending" | "Rejected" | "Tampered";
+  uploadedOn: string;
+  size: string;
+};
 
 export function buildDocuments(
   seed: number,
-  primaryStatus: 'Verified' | 'Pending' | 'In Review' | 'Rejected',
+  primaryStatus: "Verified" | "Pending" | "In Review" | "Rejected",
   uploadedOn: string,
   names: [string, string][],
 ): ProfileDocument[] {
   return names.map(([name, category], idx) => {
-    let status: ProfileDocument['status'] = 'Verified'
-    if (idx === 0 && primaryStatus === 'Pending') status = 'Pending'
-    if (idx === 0 && primaryStatus === 'In Review') status = 'Pending'
-    if (idx === 0 && primaryStatus === 'Rejected') status = 'Rejected'
-    if (idx > 0 && primaryStatus === 'Pending') status = status === 'Verified' && (seed + idx) % 3 === 0 ? 'Pending' : status
-    if (idx > 0 && primaryStatus === 'Rejected' && idx === 1) status = 'Verified'
-    if ((seed + idx) % 11 === 0 && status === 'Verified') status = 'Pending'
+    let status: ProfileDocument["status"] = "Verified";
+    if (idx === 0 && primaryStatus === "Pending") status = "Pending";
+    if (idx === 0 && primaryStatus === "In Review") status = "Pending";
+    if (idx === 0 && primaryStatus === "Rejected") status = "Rejected";
+    if (idx > 0 && primaryStatus === "Pending")
+      status = status === "Verified" && (seed + idx) % 3 === 0 ? "Pending" : status;
+    if (idx > 0 && primaryStatus === "Rejected" && idx === 1) status = "Verified";
+    if ((seed + idx) % 11 === 0 && status === "Verified") status = "Pending";
     return {
       id: `DOC-${seed}-${idx + 1}`,
       name,
@@ -115,14 +164,23 @@ export function buildDocuments(
       status,
       uploadedOn,
       size: `${(((seed * 37 + idx * 613) % 2400) + 180) / 1000} MB`,
-    }
-  })
+    };
+  });
 }
 
-export function DocumentsTab({ documents, ownerName }: { documents: ProfileDocument[]; ownerName: string }) {
-  const [preview, setPreview] = useState<ProfileDocument | null>(null)
+export function DocumentsTab({
+  documents,
+  ownerName,
+}: {
+  documents: ProfileDocument[];
+  ownerName: string;
+}) {
+  const [preview, setPreview] = useState<ProfileDocument | null>(null);
   return (
-    <SectionCard title="Documents" description={`Files uploaded by ${ownerName} for verification and compliance`}>
+    <SectionCard
+      title="Documents"
+      description={`Files uploaded by ${ownerName} for verification and compliance`}
+    >
       <ul className="divide-y divide-border">
         {documents.map((doc) => (
           <li key={doc.id} className="flex flex-wrap items-center gap-3 py-3.5 first:pt-0">
@@ -151,8 +209,12 @@ export function DocumentsTab({ documents, ownerName }: { documents: ProfileDocum
       <Modal
         open={preview !== null}
         onClose={() => setPreview(null)}
-        title={preview?.name ?? 'Document preview'}
-        description={preview ? `${preview.category} · ${preview.size} · uploaded ${formatDate(preview.uploadedOn)}` : undefined}
+        title={preview?.name ?? "Document preview"}
+        description={
+          preview
+            ? `${preview.category} · ${preview.size} · uploaded ${formatDate(preview.uploadedOn)}`
+            : undefined
+        }
         eyebrow="Document viewer"
         size="md"
       >
@@ -164,8 +226,9 @@ export function DocumentsTab({ documents, ownerName }: { documents: ProfileDocum
               </span>
               <p className="text-sm font-semibold text-foreground">{preview.name}</p>
               <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-                Demonstration preview — the secure file viewer is not connected in this UI prototype. In production this panel renders the uploaded scan with zoom and
-                rotation controls.
+                Demonstration preview — the secure file viewer is not connected in this UI
+                prototype. In production this panel renders the uploaded scan with zoom and rotation
+                controls.
               </p>
             </div>
             <dl className="grid grid-cols-2 gap-3 text-[13px]">
@@ -184,5 +247,5 @@ export function DocumentsTab({ documents, ownerName }: { documents: ProfileDocum
         ) : null}
       </Modal>
     </SectionCard>
-  )
+  );
 }

@@ -11,6 +11,7 @@ This admin panel runs on **port 5173**, which is **also used by the existing web
 ### How to run:
 
 **Option 1: Run this admin panel**
+
 ```bash
 cd admin-panel
 pnpm dev
@@ -18,6 +19,7 @@ pnpm dev
 ```
 
 **Option 2: Run the existing web-admin**
+
 ```bash
 npm run dev:web-admin
 # Opens on http://localhost:5173 (from root)

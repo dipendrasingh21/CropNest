@@ -29,10 +29,7 @@ export const platformSettingRepository = {
     return row ? toDto(row) : null;
   },
 
-  async getValueOrDefault<T extends SettingValue>(
-    key: string,
-    defaultValue: T,
-  ): Promise<T> {
+  async getValueOrDefault<T extends SettingValue>(key: string, defaultValue: T): Promise<T> {
     const row = await prisma.platformSetting.findUnique({ where: { key } });
     if (!row) return defaultValue;
     return (row.value as T | null) ?? defaultValue;
@@ -65,11 +62,13 @@ export const platformSettingRepository = {
   ): Promise<PlatformSettingDto[]> {
     const results: PlatformSettingDto[] = [];
     for (const entry of entries) {
-      results.push(await this.set(entry.key, entry.value, {
-        dataType: entry.dataType,
-        isPublic: entry.isPublic,
-        category: entry.category,
-      }));
+      results.push(
+        await this.set(entry.key, entry.value, {
+          dataType: entry.dataType,
+          isPublic: entry.isPublic,
+          category: entry.category,
+        }),
+      );
     }
     return results;
   },
@@ -93,12 +92,17 @@ export const platformSettingRepository = {
     }
   },
 
-  async resetToDefaults(defaultsMap: Record<string, {
-    value: SettingValue;
-    dataType?: PlatformSettingDto["dataType"];
-    isPublic?: boolean;
-    category?: string;
-  }>): Promise<{ changed: number; deleted: number }> {
+  async resetToDefaults(
+    defaultsMap: Record<
+      string,
+      {
+        value: SettingValue;
+        dataType?: PlatformSettingDto["dataType"];
+        isPublic?: boolean;
+        category?: string;
+      }
+    >,
+  ): Promise<{ changed: number; deleted: number }> {
     const wantedKeys = Object.keys(defaultsMap);
     const existing = await prisma.platformSetting.findMany({
       select: { key: true },

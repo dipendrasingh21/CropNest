@@ -133,9 +133,7 @@ export const bookingService = {
       facilityAvailableQuantity,
       chamberAvailableQuantity,
     );
-    const reservedQuantity = input.chamberId
-      ? chamberReservedQuantity
-      : facilityReservedQuantity;
+    const reservedQuantity = input.chamberId ? chamberReservedQuantity : facilityReservedQuantity;
     const availabilityStatus = availableQuantity.gte(requestedQuantity)
       ? "AVAILABLE"
       : "UNAVAILABLE";
@@ -149,9 +147,7 @@ export const bookingService = {
       availableQuantityKg: availableQuantity.toString(),
       facilityReservedQuantityKg: facilityReservedQuantity.toString(),
       facilityAvailableQuantityKg: facilityAvailableQuantity.toString(),
-      chamberReservedQuantityKg: input.chamberId
-        ? chamberReservedQuantity.toString()
-        : null,
+      chamberReservedQuantityKg: input.chamberId ? chamberReservedQuantity.toString() : null,
       requestedStart: startDate.toISOString(),
       requestedEnd: endDate.toISOString(),
       availabilityStatus,

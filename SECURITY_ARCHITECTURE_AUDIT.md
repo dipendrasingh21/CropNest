@@ -6,24 +6,24 @@
 
 ## Gap Analysis
 
-| Feature | Status | File/Table Found | Notes |
-|---|---|---|---|
-| Multi-role account and role switching | Partial | `UserRoleAssignment`, auth services/routes | Scoped role switching is implemented; external SSO/OIDC federation remains out of scope |
-| Admin endpoint RBAC | Done | `admin-permission.middleware.ts`, `admin.routes.ts`, FPO/privacy admin routers | Every `/api/v1/admin/*` route resolves a granular permission; generic `ADMIN` no longer bypasses assignments |
-| Resource-scoped admin ABAC | Partial | `AdminPermissionAssignment`, `UserRoleAssignment` | Role/scope assignments exist, but per-resource scope filtering is not implemented for every admin query |
-| Sensitive admin MFA and audit reason | Done | `UserMFA`, `sensitive-admin-action.middleware.ts`, `ImmutableAuditLog` | Sensitive/destructive admin mutations require enabled MFA and a 10-1000 character audit reason, recorded immutably |
-| Verification lifecycle | Done | `VerificationStatus`, `VerificationRequest`, verification service/routes | Lifecycle transitions, verified evidence, expiry, and 1-30 day Super Admin overrides are enforced |
-| Graduated enforcement and handoff | Done | `EnforcementTier`, `EnforcementAction`, `OperationsHandoff` | Tiers, blacklist, session revocation, evidence-based reactivation, and active trip/booking Operations handoffs are implemented |
-| Permanent-ban identity blacklist | Done | `Blacklist`, blacklist utility | Phone/PAN/GST/vehicle RC values are HMAC-hashed before storage |
-| Dynamic SaaS fee configuration | Done | `FeeSchedule`, `FPODiscountTier`, order/cart/booking services | Configured service/convenience fees, cancellation fees, and eligible FPO volume discounts are applied; no active schedule means no fee |
-| Immutable audit log | Done | `ImmutableAuditLog`, PostgreSQL trigger | SHA-256 hash and database update/delete trigger protect newly written records |
-| Internal escrow hold receipt | Partial | `EscrowAccount`, Razorpay capture logic, `ESCROW_LEDGER_MODE` | Internal hold is gated by `ESCROW_LEDGER_MODE=internal`; it is not regulated custody |
-| Dispatch Pass / ePOD | Done | `DispatchPass`, `ElectronicPOD`, transport routes | QR/hash OTP, dual weights, buyer confirmation, server timestamp, geolocation, and evidence are handled |
-| Escrow variance/dispute freeze | Done | ePOD logic, dispute service | 2% weight, 3% moisture, and 24-hour buyer dispute thresholds freeze escrow; current freeze is conservative at whole-account level |
-| Payout split ledger and scheduling | Partial | `PayoutSplit`, `PayoutMilestone`, custody service | T+1/T+2 entries become `READY_FOR_PSP`; no payout is marked paid or transferred without a regulated PSP |
-| Commodity-specific IoT bands | Done | `CommoditySafeBand`, IoT service, security migration | Active booking crops use seeded Potato/Tomato/Onion/Apple bands; chamber/facility limits remain fallback |
-| DPDP consent and re-consent | Done | `ConsentRecord`, `TermsVersion`, privacy routes/middleware | Consent, withdrawal, access summary, and HTTP 451 re-consent are implemented |
-| Admin-approved correction/erasure | Done | `DataRequest`, privacy service/admin routes | Separate approval/execution; editable identity fields are allowlisted, account is disabled/anonymized, and financial/audit/tax identifiers are retained |
+| Feature                               | Status  | File/Table Found                                                               | Notes                                                                                                                                                   |
+| ------------------------------------- | ------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Multi-role account and role switching | Partial | `UserRoleAssignment`, auth services/routes                                     | Scoped role switching is implemented; external SSO/OIDC federation remains out of scope                                                                 |
+| Admin endpoint RBAC                   | Done    | `admin-permission.middleware.ts`, `admin.routes.ts`, FPO/privacy admin routers | Every `/api/v1/admin/*` route resolves a granular permission; generic `ADMIN` no longer bypasses assignments                                            |
+| Resource-scoped admin ABAC            | Partial | `AdminPermissionAssignment`, `UserRoleAssignment`                              | Role/scope assignments exist, but per-resource scope filtering is not implemented for every admin query                                                 |
+| Sensitive admin MFA and audit reason  | Done    | `UserMFA`, `sensitive-admin-action.middleware.ts`, `ImmutableAuditLog`         | Sensitive/destructive admin mutations require enabled MFA and a 10-1000 character audit reason, recorded immutably                                      |
+| Verification lifecycle                | Done    | `VerificationStatus`, `VerificationRequest`, verification service/routes       | Lifecycle transitions, verified evidence, expiry, and 1-30 day Super Admin overrides are enforced                                                       |
+| Graduated enforcement and handoff     | Done    | `EnforcementTier`, `EnforcementAction`, `OperationsHandoff`                    | Tiers, blacklist, session revocation, evidence-based reactivation, and active trip/booking Operations handoffs are implemented                          |
+| Permanent-ban identity blacklist      | Done    | `Blacklist`, blacklist utility                                                 | Phone/PAN/GST/vehicle RC values are HMAC-hashed before storage                                                                                          |
+| Dynamic SaaS fee configuration        | Done    | `FeeSchedule`, `FPODiscountTier`, order/cart/booking services                  | Configured service/convenience fees, cancellation fees, and eligible FPO volume discounts are applied; no active schedule means no fee                  |
+| Immutable audit log                   | Done    | `ImmutableAuditLog`, PostgreSQL trigger                                        | SHA-256 hash and database update/delete trigger protect newly written records                                                                           |
+| Internal escrow hold receipt          | Partial | `EscrowAccount`, Razorpay capture logic, `ESCROW_LEDGER_MODE`                  | Internal hold is gated by `ESCROW_LEDGER_MODE=internal`; it is not regulated custody                                                                    |
+| Dispatch Pass / ePOD                  | Done    | `DispatchPass`, `ElectronicPOD`, transport routes                              | QR/hash OTP, dual weights, buyer confirmation, server timestamp, geolocation, and evidence are handled                                                  |
+| Escrow variance/dispute freeze        | Done    | ePOD logic, dispute service                                                    | 2% weight, 3% moisture, and 24-hour buyer dispute thresholds freeze escrow; current freeze is conservative at whole-account level                       |
+| Payout split ledger and scheduling    | Partial | `PayoutSplit`, `PayoutMilestone`, custody service                              | T+1/T+2 entries become `READY_FOR_PSP`; no payout is marked paid or transferred without a regulated PSP                                                 |
+| Commodity-specific IoT bands          | Done    | `CommoditySafeBand`, IoT service, security migration                           | Active booking crops use seeded Potato/Tomato/Onion/Apple bands; chamber/facility limits remain fallback                                                |
+| DPDP consent and re-consent           | Done    | `ConsentRecord`, `TermsVersion`, privacy routes/middleware                     | Consent, withdrawal, access summary, and HTTP 451 re-consent are implemented                                                                            |
+| Admin-approved correction/erasure     | Done    | `DataRequest`, privacy service/admin routes                                    | Separate approval/execution; editable identity fields are allowlisted, account is disabled/anonymized, and financial/audit/tax identifiers are retained |
 
 ## Implemented Architecture
 
@@ -37,27 +37,27 @@
 
 ### Admin verification and enforcement
 
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/api/v1/admin/users/:userId/enforcement` | POST | Apply a graduated enforcement tier |
-| `/api/v1/admin/users/:userId/reactivate` | POST | Reactivate using verified corrective evidence |
-| `/api/v1/admin/users/:userId/restore` | POST | Legacy evidence-based alias for reactivation |
-| `/api/v1/admin/users/:userId/appeal/review` | POST | Evidence-required appeal approval |
-| `/api/v1/admin/users/:userId/verification` | POST | Verification Officer lifecycle review |
-| `/api/v1/admin/users/:userId/verification/override` | POST | Super Admin 1-30 day verification override |
-| `/api/v1/admin/settings/fees` | GET/PUT | Fee schedule configuration |
-| `/api/v1/admin/settings/fpo-discount-tiers` | GET/PUT | FPO bulk-discount configuration |
-| `/api/v1/admin/users/:userId/roles` | POST/DELETE | Grant or revoke scoped roles |
+| Endpoint                                            | Method      | Purpose                                       |
+| --------------------------------------------------- | ----------- | --------------------------------------------- |
+| `/api/v1/admin/users/:userId/enforcement`           | POST        | Apply a graduated enforcement tier            |
+| `/api/v1/admin/users/:userId/reactivate`            | POST        | Reactivate using verified corrective evidence |
+| `/api/v1/admin/users/:userId/restore`               | POST        | Legacy evidence-based alias for reactivation  |
+| `/api/v1/admin/users/:userId/appeal/review`         | POST        | Evidence-required appeal approval             |
+| `/api/v1/admin/users/:userId/verification`          | POST        | Verification Officer lifecycle review         |
+| `/api/v1/admin/users/:userId/verification/override` | POST        | Super Admin 1-30 day verification override    |
+| `/api/v1/admin/settings/fees`                       | GET/PUT     | Fee schedule configuration                    |
+| `/api/v1/admin/settings/fpo-discount-tiers`         | GET/PUT     | FPO bulk-discount configuration               |
+| `/api/v1/admin/users/:userId/roles`                 | POST/DELETE | Grant or revoke scoped roles                  |
 
 All routed sensitive/destructive admin mutations require enabled MFA and a meaningful audit reason. Admin roles can enroll MFA after receiving `FULL_CONTROL`.
 
 ### Dispatch and ePOD
 
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/api/v1/transporter/transports/:transportId/dispatch-pass` | POST | Issue QR/hashed OTP pass and capture gross/tare weights |
-| `/api/v1/buyer/transports/:transportId/epod` | POST | Confirm destination weights and buyer QR/OTP evidence |
-| `/api/v1/disputes` | POST | Buyer quality/weight dispute within 24 hours freezes escrow |
+| Endpoint                                                    | Method | Purpose                                                     |
+| ----------------------------------------------------------- | ------ | ----------------------------------------------------------- |
+| `/api/v1/transporter/transports/:transportId/dispatch-pass` | POST   | Issue QR/hashed OTP pass and capture gross/tare weights     |
+| `/api/v1/buyer/transports/:transportId/epod`                | POST   | Confirm destination weights and buyer QR/OTP evidence       |
+| `/api/v1/disputes`                                          | POST   | Buyer quality/weight dispute within 24 hours freezes escrow |
 
 The QR code is returned once. The six-digit OTP is stored only as a SHA-256 hash. ePOD compares destination net weight and moisture against configurable variance thresholds. Default thresholds are 2% weight variance and 3% moisture variance.
 
@@ -160,19 +160,19 @@ Validation:
 
 ## Post-Audit Security Fixes
 
-| Area | Verification/result |
-|---|---|
-| Refund and retry ownership | Refund and retry already resolve payment through `findBuyerPayment(userId, paymentId)`; this ownership path is now covered by focused regression tests |
-| Razorpay order/payment matching | The verify endpoint now checks the persisted `providerOrderId` before provider verification and processing |
-| Payment failure webhook matching | Failed-payment processing now rejects mismatched provider order IDs |
-| Razorpay webhook body/signature | Webhook route now receives raw JSON before `express.json()`; signatures are verified against raw bytes instead of re-serialized JSON |
-| Captured and failed payment payload parsing | Captured/failed handlers now read `payload.payment.entity` directly instead of looking for a nested `payment` property |
-| Refund payload parsing | Refund handler now reads `payload.refund.entity` directly |
-| GPS tracking ownership | Tracking, current location, ETA and route endpoints require the authenticated buyer/farmer/transporter to participate in the transport |
-| Proof-of-delivery ownership | POD submission now requires the authenticated assigned transporter |
-| Automatic delivered status | 100-meter proximity no longer changes transport status to DELIVERED |
-| Delivered status guard | Normal status updates require either submitted POD evidence or a confirmed ePOD |
-| IoT device ownership | MQTT commands, configuration and firmware updates require admin access or ownership of the device's storage facility |
+| Area                                        | Verification/result                                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Refund and retry ownership                  | Refund and retry already resolve payment through `findBuyerPayment(userId, paymentId)`; this ownership path is now covered by focused regression tests |
+| Razorpay order/payment matching             | The verify endpoint now checks the persisted `providerOrderId` before provider verification and processing                                             |
+| Payment failure webhook matching            | Failed-payment processing now rejects mismatched provider order IDs                                                                                    |
+| Razorpay webhook body/signature             | Webhook route now receives raw JSON before `express.json()`; signatures are verified against raw bytes instead of re-serialized JSON                   |
+| Captured and failed payment payload parsing | Captured/failed handlers now read `payload.payment.entity` directly instead of looking for a nested `payment` property                                 |
+| Refund payload parsing                      | Refund handler now reads `payload.refund.entity` directly                                                                                              |
+| GPS tracking ownership                      | Tracking, current location, ETA and route endpoints require the authenticated buyer/farmer/transporter to participate in the transport                 |
+| Proof-of-delivery ownership                 | POD submission now requires the authenticated assigned transporter                                                                                     |
+| Automatic delivered status                  | 100-meter proximity no longer changes transport status to DELIVERED                                                                                    |
+| Delivered status guard                      | Normal status updates require either submitted POD evidence or a confirmed ePOD                                                                        |
+| IoT device ownership                        | MQTT commands, configuration and firmware updates require admin access or ownership of the device's storage facility                                   |
 
 Payment, auth and RBAC regression tests are included in the final passing non-integration run.
 

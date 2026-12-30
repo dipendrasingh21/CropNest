@@ -1,13 +1,5 @@
 import { motion } from "framer-motion";
-import {
-  BadgeCheck,
-  Clock,
-  MapPin,
-  Package,
-  Route,
-  Share2,
-  Truck,
-} from "lucide-react";
+import { BadgeCheck, Clock, MapPin, Package, Route, Share2, Truck } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Badge,
@@ -30,15 +22,7 @@ const statusMeta: Record<LoadStatus, { label: string; tone: BadgeTone }> = {
   delivered: { label: "Delivered", tone: "success" },
 };
 
-function RouteTrack({
-  from,
-  to,
-  progress,
-}: {
-  from: string;
-  to: string;
-  progress: number;
-}) {
+function RouteTrack({ from, to, progress }: { from: string; to: string; progress: number }) {
   const pct = Math.min(100, Math.max(4, progress));
   return (
     <div>
@@ -171,7 +155,9 @@ export function TransporterJobDetails() {
                   {milestone.done ? <BadgeCheck className="h-3.5 w-3.5" /> : index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[13px] font-semibold ${milestone.done ? "text-ink" : "text-muted"}`}>
+                  <p
+                    className={`text-[13px] font-semibold ${milestone.done ? "text-ink" : "text-muted"}`}
+                  >
                     {milestone.label}
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-muted">

@@ -36,11 +36,7 @@ marketPriceRouter.get(
 
 marketPriceRouter.get("/markets", listMarketsController);
 
-marketPriceRouter.get(
-  "/",
-  validateQuery(marketPriceQuerySchema),
-  listMarketPricesController,
-);
+marketPriceRouter.get("/", validateQuery(marketPriceQuerySchema), listMarketPricesController);
 
 marketPriceRouter.get("/:id", getMarketPriceByIdController);
 

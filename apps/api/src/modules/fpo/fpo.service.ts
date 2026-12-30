@@ -6,7 +6,10 @@ function notFound(resource: string): AppError {
   return new AppError(`${resource} not found`, { code: "NOT_FOUND", statusCode: 404 });
 }
 
-async function getManagedFpo(userId: string, tx: Prisma.TransactionClient | typeof prisma = prisma) {
+async function getManagedFpo(
+  userId: string,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) {
   const membership = await tx.fPOMembership.findFirst({
     where: { userId, status: "APPROVED", fpo: { verificationStatus: "VERIFIED" } },
     include: { fpo: true },
@@ -123,7 +126,10 @@ export const fpoService = {
     return payouts.map(mapPayout);
   },
 
-  async requestPayout(managerId: string, input: { memberUserId: string; amount: number; reason: string }) {
+  async requestPayout(
+    managerId: string,
+    input: { memberUserId: string; amount: number; reason: string },
+  ) {
     const fpo = await getManagedFpo(managerId);
     const member = await prisma.fPOMembership.findFirst({
       where: { fpoId: fpo.id, userId: input.memberUserId, status: "APPROVED" },
@@ -158,7 +164,12 @@ export const fpoService = {
     return payouts.map(mapPayout);
   },
 
-  async reviewPayout(adminId: string, payoutId: string, status: "APPROVED" | "REJECTED", reviewNote: string) {
+  async reviewPayout(
+    adminId: string,
+    payoutId: string,
+    status: "APPROVED" | "REJECTED",
+    reviewNote: string,
+  ) {
     return prisma.$transaction(async (tx) => {
       const payout = await tx.fPOPayout.findUnique({ where: { id: payoutId } });
       if (!payout) throw notFound("Payout request");
@@ -280,7 +291,10 @@ export const fpoService = {
     });
   },
 
-  async updateOrganizationVerification(fpoId: string, verificationStatus: "PENDING" | "VERIFIED" | "REJECTED") {
+  async updateOrganizationVerification(
+    fpoId: string,
+    verificationStatus: "PENDING" | "VERIFIED" | "REJECTED",
+  ) {
     const updated = await prisma.fPO.updateMany({
       where: { id: fpoId },
       data: { verificationStatus },

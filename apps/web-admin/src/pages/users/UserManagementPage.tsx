@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import type { PublicUserDto, UserListResponse, UserRole, UserStatus } from "@scs/shared-types";
-import { blockUserAdmin, createAdminUser, fetchUsersFiltered, restoreUserAdmin, reviewUserAppealAdmin, revokeManagedAdminSessions, updateManagedUserAdmin, verifySuperAdminPassword } from "@/api/client";
+import {
+  blockUserAdmin,
+  createAdminUser,
+  fetchUsersFiltered,
+  restoreUserAdmin,
+  reviewUserAppealAdmin,
+  revokeManagedAdminSessions,
+  updateManagedUserAdmin,
+  verifySuperAdminPassword,
+} from "@/api/client";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
@@ -36,35 +45,35 @@ const verificationLabels: Record<string, string> = {
 
 function getRoleChipClass(role: string): string {
   const roleColors: Record<string, string> = {
-    FARMER: 'status-badge--success',
-    BUYER: 'status-badge--info',
-    STORAGE_OWNER: 'status-badge--warning',
-    TRANSPORTER: 'status-badge--info',
-    FPO: 'status-badge--success',
-    ADMIN: 'status-badge--danger',
-    SUPER_ADMIN: 'status-badge--danger',
+    FARMER: "status-badge--success",
+    BUYER: "status-badge--info",
+    STORAGE_OWNER: "status-badge--warning",
+    TRANSPORTER: "status-badge--info",
+    FPO: "status-badge--success",
+    ADMIN: "status-badge--danger",
+    SUPER_ADMIN: "status-badge--danger",
   };
-  return roleColors[role] || 'status-badge--muted';
+  return roleColors[role] || "status-badge--muted";
 }
 
 function getStatusBadgeClass(status: string): string {
   const statusColors: Record<string, string> = {
-    ACTIVE: 'status-badge--success',
-    INACTIVE: 'status-badge--muted',
-    SUSPENDED: 'status-badge--danger',
-    PENDING: 'status-badge--warning',
-    PERMANENTLY_BANNED: 'status-badge--danger',
+    ACTIVE: "status-badge--success",
+    INACTIVE: "status-badge--muted",
+    SUSPENDED: "status-badge--danger",
+    PENDING: "status-badge--warning",
+    PERMANENTLY_BANNED: "status-badge--danger",
   };
-  return statusColors[status] || 'status-badge--muted';
+  return statusColors[status] || "status-badge--muted";
 }
 
 function getVerificationBadgeClass(status: string): string {
   const verificationColors: Record<string, string> = {
-    PENDING: 'status-badge--warning',
-    VERIFIED: 'status-badge--success',
-    REJECTED: 'status-badge--danger',
+    PENDING: "status-badge--warning",
+    VERIFIED: "status-badge--success",
+    REJECTED: "status-badge--danger",
   };
-  return verificationColors[status] || 'status-badge--muted';
+  return verificationColors[status] || "status-badge--muted";
 }
 
 export function UserManagementPage() {
@@ -74,7 +83,9 @@ export function UserManagementPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "ALL">("ALL");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "SUSPENDED" | "PENDING">("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "SUSPENDED" | "PENDING">(
+    "ALL",
+  );
   const [pendingAppeals, setPendingAppeals] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +119,10 @@ export function UserManagementPage() {
       setBlockReason("");
       reload();
     } catch (error) {
-      toast.showError("Block failed", error instanceof Error ? error.message : "Unable to block user.");
+      toast.showError(
+        "Block failed",
+        error instanceof Error ? error.message : "Unable to block user.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -121,7 +135,10 @@ export function UserManagementPage() {
       toast.showSuccess("User reactivated", `${user.name} is active again.`);
       reload();
     } catch (error) {
-      toast.showError("Reactivation failed", error instanceof Error ? error.message : "Unable to reactivate user.");
+      toast.showError(
+        "Reactivation failed",
+        error instanceof Error ? error.message : "Unable to reactivate user.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -141,7 +158,10 @@ export function UserManagementPage() {
       setAppealTarget(null);
       reload();
     } catch (error) {
-      toast.showError("Appeal review failed", error instanceof Error ? error.message : "Unable to review appeal.");
+      toast.showError(
+        "Appeal review failed",
+        error instanceof Error ? error.message : "Unable to review appeal.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -153,7 +173,10 @@ export function UserManagementPage() {
       await verifySuperAdminPassword(superAdminPassword);
       setAdminDialog("create");
     } catch (error) {
-      toast.showError("Verification failed", error instanceof Error ? error.message : "Password verification failed.");
+      toast.showError(
+        "Verification failed",
+        error instanceof Error ? error.message : "Password verification failed.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -183,7 +206,10 @@ export function UserManagementPage() {
       setNewAdminPasswordConfirm("");
       reload();
     } catch (error) {
-      toast.showError("Admin creation failed", error instanceof Error ? error.message : "Unable to create admin.");
+      toast.showError(
+        "Admin creation failed",
+        error instanceof Error ? error.message : "Unable to create admin.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -222,7 +248,10 @@ export function UserManagementPage() {
       setEditTarget(null);
       reload();
     } catch (error) {
-      toast.showError("Admin update failed", error instanceof Error ? error.message : "Unable to update admin.");
+      toast.showError(
+        "Admin update failed",
+        error instanceof Error ? error.message : "Unable to update admin.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -233,9 +262,15 @@ export function UserManagementPage() {
     setActionLoading(true);
     try {
       const result = await revokeManagedAdminSessions(target.id);
-      toast.showSuccess("Sessions revoked", `${result.revoked} session(s) revoked for ${target.name}.`);
+      toast.showSuccess(
+        "Sessions revoked",
+        `${result.revoked} session(s) revoked for ${target.name}.`,
+      );
     } catch (error) {
-      toast.showError("Session revocation failed", error instanceof Error ? error.message : "Unable to revoke sessions.");
+      toast.showError(
+        "Session revocation failed",
+        error instanceof Error ? error.message : "Unable to revoke sessions.",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -316,7 +351,9 @@ export function UserManagementPage() {
             placeholder="Search by name or email..."
           />
         </div>
-        <label className="sr-only" htmlFor="user-role-filter">Role</label>
+        <label className="sr-only" htmlFor="user-role-filter">
+          Role
+        </label>
         <select
           id="user-role-filter"
           className="form-select"
@@ -325,14 +362,18 @@ export function UserManagementPage() {
             setRoleFilter(event.target.value as UserRole | "ALL");
             setPage(1);
           }}
-          style={{ minWidth: '160px' }}
+          style={{ minWidth: "160px" }}
         >
           <option value="ALL">All roles</option>
           {Object.entries(roleLabels).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
+            <option key={value} value={value}>
+              {label}
+            </option>
           ))}
         </select>
-        <label className="sr-only" htmlFor="user-status-filter">Status</label>
+        <label className="sr-only" htmlFor="user-status-filter">
+          Status
+        </label>
         <select
           id="user-status-filter"
           className="form-select"
@@ -341,7 +382,7 @@ export function UserManagementPage() {
             setStatusFilter(event.target.value as typeof statusFilter);
             setPage(1);
           }}
-          style={{ minWidth: '140px' }}
+          style={{ minWidth: "140px" }}
         >
           <option value="ALL">All statuses</option>
           <option value="ACTIVE">Active</option>
@@ -358,7 +399,7 @@ export function UserManagementPage() {
             }}
           />
           <span className="toggle-slider"></span>
-          <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>Pending Appeals</span>
+          <span style={{ fontSize: "0.9rem", color: "var(--text-primary)" }}>Pending Appeals</span>
         </label>
       </div>
 
@@ -369,88 +410,174 @@ export function UserManagementPage() {
           onRetry={() => setReloadKey((value) => value + 1)}
         />
       ) : isLoading ? (
-        <LoadingState title="Loading User Management" message="Fetching users from the admin API…" />
+        <LoadingState
+          title="Loading User Management"
+          message="Fetching users from the admin API…"
+        />
       ) : users.length === 0 ? (
-        <EmptyState title="No users found" message="No users match the current search and filters." />
+        <EmptyState
+          title="No users found"
+          message="No users match the current search and filters."
+        />
       ) : (
-      <div className="data-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style={{ width: '20%' }}>User</th>
-              <th style={{ width: '12%' }}>Role</th>
-              <th style={{ width: '12%' }}>Status</th>
-              <th style={{ width: '12%' }}>Verification</th>
-              <th style={{ width: '18%' }}>Email</th>
-              <th style={{ width: '14%' }}>Phone</th>
-              <th style={{ width: '12%' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user) => (
-              <tr key={user.id}>
-                <td>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span className="avatar" style={{ width: '36px', height: '36px', fontSize: '0.85rem' }}>
-                      {user.name.charAt(0).toUpperCase()}
-                    </span>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{user.name}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>ID: {user.id.slice(0, 8)}</div>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <span className={`badge-chip ${getRoleChipClass(user.role)}`}>
-                    {roleLabels[user.role] ?? user.role}
-                  </span>
-                </td>
-                <td>
-                  <span className={`status-badge ${getStatusBadgeClass(user.status)}`}>
-                    <span className="status-badge-dot"></span>
-                    {statusLabels[user.status] ?? user.status}
-                  </span>
-                </td>
-                <td>
-                  <span className={`status-badge ${getVerificationBadgeClass(user.verificationStatus)}`}>
-                    {verificationLabels[user.verificationStatus] ?? user.verificationStatus}
-                  </span>
-                </td>
-                <td style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{user.email ?? "—"}</td>
-                <td style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{user.phone ?? "—"}</td>
-                <td>
-                  {user.role === "SUPER_ADMIN" ? (
-                    <span style={{ color: "var(--muted)", fontSize: '0.85rem' }}>Protected</span>
-                  ) : pendingAppeals && user.appealText ? (
-                    <button className="primary-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => setAppealTarget(user)}>
-                      Review Appeal
-                    </button>
-                  ) : user.status === "SUSPENDED" ? (
-                    user.role !== "ADMIN" || canManageAdmin(user) ? (
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                        <button className="secondary-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => void unblock(user)}>Unblock</button>
-                        {canManageAdmin(user) && <button className="ghost-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => void revokeAdminSessions(user)}>Revoke Sessions</button>}
-                      </div>
-                    ) : <span style={{ color: "var(--muted)", fontSize: '0.85rem' }}>Protected</span>
-                  ) : user.role === "ADMIN" ? (
-                    canManageAdmin(user) ? (
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                        <button className="secondary-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => openEditAdmin(user)}>Edit</button>
-                        <button className="danger-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => { setBlockTarget(user); setBlockReason(""); }}>Block</button>
-                        <button className="ghost-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => void revokeAdminSessions(user)}>Revoke Sessions</button>
-                      </div>
-                    ) : <span style={{ color: "var(--muted)", fontSize: '0.85rem' }}>Protected</span>
-                  ) : (
-                    <button className="danger-button" style={{ padding: '6px 12px', fontSize: '0.85rem' }} disabled={actionLoading} onClick={() => { setBlockTarget(user); setBlockReason(""); }}>
-                      Block
-                    </button>
-                  )}
-                </td>
+        <div className="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style={{ width: "20%" }}>User</th>
+                <th style={{ width: "12%" }}>Role</th>
+                <th style={{ width: "12%" }}>Status</th>
+                <th style={{ width: "12%" }}>Verification</th>
+                <th style={{ width: "18%" }}>Email</th>
+                <th style={{ width: "14%" }}>Phone</th>
+                <th style={{ width: "12%" }}>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                      <span
+                        className="avatar"
+                        style={{ width: "36px", height: "36px", fontSize: "0.85rem" }}
+                      >
+                        {user.name.charAt(0).toUpperCase()}
+                      </span>
+                      <div>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: "0.9rem",
+                            color: "var(--text-primary)",
+                          }}
+                        >
+                          {user.name}
+                        </div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                          ID: {user.id.slice(0, 8)}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`badge-chip ${getRoleChipClass(user.role)}`}>
+                      {roleLabels[user.role] ?? user.role}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`status-badge ${getStatusBadgeClass(user.status)}`}>
+                      <span className="status-badge-dot"></span>
+                      {statusLabels[user.status] ?? user.status}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      className={`status-badge ${getVerificationBadgeClass(user.verificationStatus)}`}
+                    >
+                      {verificationLabels[user.verificationStatus] ?? user.verificationStatus}
+                    </span>
+                  </td>
+                  <td style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                    {user.email ?? "—"}
+                  </td>
+                  <td style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                    {user.phone ?? "—"}
+                  </td>
+                  <td>
+                    {user.role === "SUPER_ADMIN" ? (
+                      <span style={{ color: "var(--muted)", fontSize: "0.85rem" }}>Protected</span>
+                    ) : pendingAppeals && user.appealText ? (
+                      <button
+                        className="primary-button"
+                        style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                        disabled={actionLoading}
+                        onClick={() => setAppealTarget(user)}
+                      >
+                        Review Appeal
+                      </button>
+                    ) : user.status === "SUSPENDED" ? (
+                      user.role !== "ADMIN" || canManageAdmin(user) ? (
+                        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                          <button
+                            className="secondary-button"
+                            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                            disabled={actionLoading}
+                            onClick={() => void unblock(user)}
+                          >
+                            Unblock
+                          </button>
+                          {canManageAdmin(user) && (
+                            <button
+                              className="ghost-button"
+                              style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                              disabled={actionLoading}
+                              onClick={() => void revokeAdminSessions(user)}
+                            >
+                              Revoke Sessions
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
+                          Protected
+                        </span>
+                      )
+                    ) : user.role === "ADMIN" ? (
+                      canManageAdmin(user) ? (
+                        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                          <button
+                            className="secondary-button"
+                            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                            disabled={actionLoading}
+                            onClick={() => openEditAdmin(user)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="danger-button"
+                            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                            disabled={actionLoading}
+                            onClick={() => {
+                              setBlockTarget(user);
+                              setBlockReason("");
+                            }}
+                          >
+                            Block
+                          </button>
+                          <button
+                            className="ghost-button"
+                            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                            disabled={actionLoading}
+                            onClick={() => void revokeAdminSessions(user)}
+                          >
+                            Revoke Sessions
+                          </button>
+                        </div>
+                      ) : (
+                        <span style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
+                          Protected
+                        </span>
+                      )
+                    ) : (
+                      <button
+                        className="danger-button"
+                        style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                        disabled={actionLoading}
+                        onClick={() => {
+                          setBlockTarget(user);
+                          setBlockReason("");
+                        }}
+                      >
+                        Block
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {!error && totalPages > 1 && (
@@ -471,22 +598,49 @@ export function UserManagementPage() {
         title={`Edit ${editTarget?.role === "ADMIN" ? "Admin" : "User"}`}
         description="Update the account identity details. Changes are recorded in the audit log."
         confirmLabel={actionLoading ? "Saving…" : "Save changes"}
-        confirmDisabled={actionLoading || !editName.trim() || !editTarget || !canManageAdmin(editTarget)}
-        onCancel={() => { if (!actionLoading) setEditTarget(null); }}
+        confirmDisabled={
+          actionLoading || !editName.trim() || !editTarget || !canManageAdmin(editTarget)
+        }
+        onCancel={() => {
+          if (!actionLoading) setEditTarget(null);
+        }}
         onConfirm={() => void saveManagedUser()}
       >
         <div className="form-stack">
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="managed-user-name">Name <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <input id="managed-user-name" className="form-input" value={editName} onChange={(event) => setEditName(event.target.value)} />
+            <label className="form-label" htmlFor="managed-user-name">
+              Name <span style={{ color: "var(--danger)" }}>*</span>
+            </label>
+            <input
+              id="managed-user-name"
+              className="form-input"
+              value={editName}
+              onChange={(event) => setEditName(event.target.value)}
+            />
           </div>
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="managed-user-email">Email</label>
-            <input id="managed-user-email" className="form-input" type="email" value={editEmail} onChange={(event) => setEditEmail(event.target.value)} />
+            <label className="form-label" htmlFor="managed-user-email">
+              Email
+            </label>
+            <input
+              id="managed-user-email"
+              className="form-input"
+              type="email"
+              value={editEmail}
+              onChange={(event) => setEditEmail(event.target.value)}
+            />
           </div>
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="managed-user-phone">Phone</label>
-            <input id="managed-user-phone" className="form-input" type="tel" value={editPhone} onChange={(event) => setEditPhone(event.target.value)} />
+            <label className="form-label" htmlFor="managed-user-phone">
+              Phone
+            </label>
+            <input
+              id="managed-user-phone"
+              className="form-input"
+              type="tel"
+              value={editPhone}
+              onChange={(event) => setEditPhone(event.target.value)}
+            />
           </div>
         </div>
       </ConfirmDialog>
@@ -500,8 +654,17 @@ export function UserManagementPage() {
         onConfirm={() => void verifySuperAdmin()}
       >
         <div className="form-field-2x">
-          <label className="form-label" htmlFor="super-admin-password">Super Admin password <span style={{ color: 'var(--danger)' }}>*</span></label>
-          <input id="super-admin-password" className="form-input" type="password" autoComplete="current-password" value={superAdminPassword} onChange={(event) => setSuperAdminPassword(event.target.value)} />
+          <label className="form-label" htmlFor="super-admin-password">
+            Super Admin password <span style={{ color: "var(--danger)" }}>*</span>
+          </label>
+          <input
+            id="super-admin-password"
+            className="form-input"
+            type="password"
+            autoComplete="current-password"
+            value={superAdminPassword}
+            onChange={(event) => setSuperAdminPassword(event.target.value)}
+          />
         </div>
       </ConfirmDialog>
       <ConfirmDialog
@@ -509,31 +672,74 @@ export function UserManagementPage() {
         title="Create administrator"
         description="The new account will have administrator access."
         confirmLabel={actionLoading ? "Creating…" : "Create Admin"}
-        confirmDisabled={actionLoading || !newAdminName.trim() || !newAdminEmail.trim() || newAdminPassword.length < 8 || newAdminPassword !== newAdminPasswordConfirm}
+        confirmDisabled={
+          actionLoading ||
+          !newAdminName.trim() ||
+          !newAdminEmail.trim() ||
+          newAdminPassword.length < 8 ||
+          newAdminPassword !== newAdminPasswordConfirm
+        }
         onCancel={closeAdminDialog}
         onConfirm={() => void submitNewAdmin()}
       >
         <div className="form-stack">
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="new-admin-name">Name <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <input id="new-admin-name" className="form-input" autoComplete="name" value={newAdminName} onChange={(event) => setNewAdminName(event.target.value)} />
+            <label className="form-label" htmlFor="new-admin-name">
+              Name <span style={{ color: "var(--danger)" }}>*</span>
+            </label>
+            <input
+              id="new-admin-name"
+              className="form-input"
+              autoComplete="name"
+              value={newAdminName}
+              onChange={(event) => setNewAdminName(event.target.value)}
+            />
           </div>
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="new-admin-email">Email <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <input id="new-admin-email" className="form-input" type="email" autoComplete="email" value={newAdminEmail} onChange={(event) => setNewAdminEmail(event.target.value)} />
+            <label className="form-label" htmlFor="new-admin-email">
+              Email <span style={{ color: "var(--danger)" }}>*</span>
+            </label>
+            <input
+              id="new-admin-email"
+              className="form-input"
+              type="email"
+              autoComplete="email"
+              value={newAdminEmail}
+              onChange={(event) => setNewAdminEmail(event.target.value)}
+            />
           </div>
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="new-admin-role">Role <span style={{ color: 'var(--danger)' }}>*</span></label>
+            <label className="form-label" htmlFor="new-admin-role">
+              Role <span style={{ color: "var(--danger)" }}>*</span>
+            </label>
             <input id="new-admin-role" className="form-input" value="ADMIN" readOnly />
           </div>
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="new-admin-password">Temporary password <span style={{ color: 'var(--danger)' }}>*</span></label>
+            <label className="form-label" htmlFor="new-admin-password">
+              Temporary password <span style={{ color: "var(--danger)" }}>*</span>
+            </label>
             <p className="form-hint">At least 8 characters</p>
-            <input id="new-admin-password" className="form-input" type="password" autoComplete="new-password" value={newAdminPassword} onChange={(event) => setNewAdminPassword(event.target.value)} />
+            <input
+              id="new-admin-password"
+              className="form-input"
+              type="password"
+              autoComplete="new-password"
+              value={newAdminPassword}
+              onChange={(event) => setNewAdminPassword(event.target.value)}
+            />
           </div>
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="new-admin-password-confirm">Confirm password <span style={{ color: 'var(--danger)' }}>*</span></label>
-            <input id="new-admin-password-confirm" className="form-input" type="password" autoComplete="new-password" value={newAdminPasswordConfirm} onChange={(event) => setNewAdminPasswordConfirm(event.target.value)} />
+            <label className="form-label" htmlFor="new-admin-password-confirm">
+              Confirm password <span style={{ color: "var(--danger)" }}>*</span>
+            </label>
+            <input
+              id="new-admin-password-confirm"
+              className="form-input"
+              type="password"
+              autoComplete="new-password"
+              value={newAdminPasswordConfirm}
+              onChange={(event) => setNewAdminPasswordConfirm(event.target.value)}
+            />
           </div>
         </div>
       </ConfirmDialog>
@@ -544,11 +750,15 @@ export function UserManagementPage() {
         confirmLabel={actionLoading ? "Blocking…" : "Block user"}
         danger
         confirmDisabled={actionLoading || blockReason.trim().length < 10}
-        onCancel={() => { if (!actionLoading) setBlockTarget(null); }}
+        onCancel={() => {
+          if (!actionLoading) setBlockTarget(null);
+        }}
         onConfirm={() => void submitBlock()}
       >
         <div className="form-field-2x">
-          <label className="form-label" htmlFor="block-reason">Reason <span style={{ color: 'var(--danger)' }}>*</span></label>
+          <label className="form-label" htmlFor="block-reason">
+            Reason <span style={{ color: "var(--danger)" }}>*</span>
+          </label>
           <p className="form-hint">{blockReason.trim().length}/10 minimum characters</p>
           <textarea
             id="block-reason"
@@ -565,23 +775,36 @@ export function UserManagementPage() {
         title={`Review appeal from ${appealTarget?.name ?? "user"}`}
         confirmLabel={actionLoading ? "Processing…" : "Reactivate Account"}
         confirmDisabled={actionLoading}
-        onCancel={() => { if (!actionLoading) setAppealTarget(null); }}
+        onCancel={() => {
+          if (!actionLoading) setAppealTarget(null);
+        }}
         onConfirm={() => void reviewAppeal("APPROVE")}
       >
-        <div className="form-stack" style={{ gap: '16px' }}>
+        <div className="form-stack" style={{ gap: "16px" }}>
           <div>
-            <strong style={{ color: 'var(--text-primary)' }}>User:</strong>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)' }}>{appealTarget?.name}</p>
+            <strong style={{ color: "var(--text-primary)" }}>User:</strong>
+            <p style={{ margin: "4px 0 0", color: "var(--text-secondary)" }}>
+              {appealTarget?.name}
+            </p>
           </div>
           <div>
-            <strong style={{ color: 'var(--text-primary)' }}>Reason for block:</strong>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)' }}>{appealTarget?.suspensionReason ?? "Not recorded"}</p>
+            <strong style={{ color: "var(--text-primary)" }}>Reason for block:</strong>
+            <p style={{ margin: "4px 0 0", color: "var(--text-secondary)" }}>
+              {appealTarget?.suspensionReason ?? "Not recorded"}
+            </p>
           </div>
           <div>
-            <strong style={{ color: 'var(--text-primary)' }}>Appeal:</strong>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)' }}>{appealTarget?.appealText ?? "No appeal text"}</p>
+            <strong style={{ color: "var(--text-primary)" }}>Appeal:</strong>
+            <p style={{ margin: "4px 0 0", color: "var(--text-secondary)" }}>
+              {appealTarget?.appealText ?? "No appeal text"}
+            </p>
           </div>
-          <button className="danger-button" style={{ width: '100%' }} disabled={actionLoading} onClick={() => void reviewAppeal("REJECT")}>
+          <button
+            className="danger-button"
+            style={{ width: "100%" }}
+            disabled={actionLoading}
+            onClick={() => void reviewAppeal("REJECT")}
+          >
             Reject &amp; Permanent Ban
           </button>
         </div>

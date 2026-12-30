@@ -7,10 +7,7 @@ import { AppError } from "../../common/errors";
 /**
  * Verify Razorpay webhook signature
  */
-function verifyWebhookSignature(
-  body: string | Buffer,
-  signature: string,
-): boolean {
+function verifyWebhookSignature(body: string | Buffer, signature: string): boolean {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
   if (!webhookSecret) {
@@ -20,9 +17,7 @@ function verifyWebhookSignature(
     });
   }
 
-  const expectedSignature = createHmac("sha256", webhookSecret)
-    .update(body)
-    .digest("hex");
+  const expectedSignature = createHmac("sha256", webhookSecret).update(body).digest("hex");
 
   return expectedSignature === signature;
 }

@@ -1,14 +1,7 @@
 export type RoleKey = "farmer" | "buyer" | "transporter" | "storage" | "fpo";
 
 export type CropKey =
-  | "wheat"
-  | "rice"
-  | "mustard"
-  | "potato"
-  | "onion"
-  | "tomato"
-  | "maize"
-  | "sugarcane";
+  "wheat" | "rice" | "mustard" | "potato" | "onion" | "tomato" | "maize" | "sugarcane";
 
 export type Grade = "A+" | "A" | "B" | "C";
 export type LotStatus = "ready" | "in_storage" | "listed" | "sold";

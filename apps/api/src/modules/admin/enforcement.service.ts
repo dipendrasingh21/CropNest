@@ -106,7 +106,11 @@ export const enforcementService = {
     }
 
     const identities = tier === "PERMANENT_BAN" ? [...(input.blacklistIdentities ?? [])] : [];
-    if (tier === "PERMANENT_BAN" && target.phone && !identities.some(({ type }) => type === "PHONE")) {
+    if (
+      tier === "PERMANENT_BAN" &&
+      target.phone &&
+      !identities.some(({ type }) => type === "PHONE")
+    ) {
       identities.push({ type: "PHONE", value: target.phone });
     }
     const blacklistedIdentityHashes = identities.map(({ type, value }) => ({
@@ -229,7 +233,8 @@ export const enforcementService = {
               userId: manager.id,
               type: "SYSTEM",
               title: "Enforcement operations handoff",
-              message: "An operator was suspended or banned; active trips or storage bookings need review.",
+              message:
+                "An operator was suspended or banned; active trips or storage bookings need review.",
               data: {
                 handoffId: handoff.id,
                 affectedUserId: userId,
@@ -245,14 +250,21 @@ export const enforcementService = {
       if (tier === "PERMANENT_BAN") {
         for (const identity of blacklistedIdentityHashes) {
           await tx.blacklist.upsert({
-            where: { entityType_entityValue: { entityType: identity.type, entityValue: identity.hash } },
+            where: {
+              entityType_entityValue: { entityType: identity.type, entityValue: identity.hash },
+            },
             create: {
               entityType: identity.type,
               entityValue: identity.hash,
               reason: input.reason,
               addedBy: actor.userId,
             },
-            update: { reason: input.reason, addedBy: actor.userId, isActive: true, expiresAt: null },
+            update: {
+              reason: input.reason,
+              addedBy: actor.userId,
+              isActive: true,
+              expiresAt: null,
+            },
           });
         }
       }
@@ -415,7 +427,12 @@ export const enforcementService = {
         ? details.disabledVehicleIds.filter((id): id is string => typeof id === "string")
         : [];
       const activePermanentBan = await prisma.enforcementAction.findFirst({
-        where: { userId: action.userId, isActive: true, tier: "PERMANENT_BAN", id: { not: action.id } },
+        where: {
+          userId: action.userId,
+          isActive: true,
+          tier: "PERMANENT_BAN",
+          id: { not: action.id },
+        },
         select: { id: true },
       });
       await prisma.$transaction(async (tx) => {

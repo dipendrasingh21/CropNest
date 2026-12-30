@@ -41,26 +41,40 @@ describe("FPO membership and manual payout workflows", () => {
   afterAll(async () => {
     const fpoIds = [fpoId, otherFpoId, ...createdOrgIds];
     await prisma.fPOPayout.deleteMany({ where: { fpoId: { in: fpoIds } } });
-    await prisma.fPOMembership.deleteMany({ where: { OR: [{ fpoId: { in: fpoIds } }, { userId: farmerId }, { userId: otherFarmerId }, { userId: newManagerId }] } });
+    await prisma.fPOMembership.deleteMany({
+      where: {
+        OR: [
+          { fpoId: { in: fpoIds } },
+          { userId: farmerId },
+          { userId: otherFarmerId },
+          { userId: newManagerId },
+        ],
+      },
+    });
     await prisma.fPO.deleteMany({ where: { id: { in: fpoIds } } });
-    await prisma.user.deleteMany({ where: { id: { in: [managerId, farmerId, otherFarmerId, newManagerId, adminId] } } });
+    await prisma.user.deleteMany({
+      where: { id: { in: [managerId, farmerId, otherFarmerId, newManagerId, adminId] } },
+    });
   });
 
   it("approves a farmer membership and only permits payouts for approved members", async () => {
     const request = await fpoService.requestMembership(farmerId, fpoId);
     expect(request.status).toBe("PENDING");
-    await expect(fpoService.requestPayout(managerId, {
-      memberUserId: farmerId,
-      amount: 125.5,
-      reason: "Produce settlement",
-    })).rejects.toMatchObject({ statusCode: 404 });
+    await expect(
+      fpoService.requestPayout(managerId, {
+        memberUserId: farmerId,
+        amount: 125.5,
+        reason: "Produce settlement",
+      }),
+    ).rejects.toMatchObject({ statusCode: 404 });
 
     const members = await fpoService.listMembers(managerId);
     const pending = members.find((member) => member.userId === farmerId);
     expect(pending?.status).toBe("PENDING");
     await fpoService.reviewMembership(managerId, request.id, "APPROVED");
-    await expect(fpoService.reviewMembership(managerId, request.id, "REJECTED"))
-      .rejects.toMatchObject({ statusCode: 409 });
+    await expect(
+      fpoService.reviewMembership(managerId, request.id, "REJECTED"),
+    ).rejects.toMatchObject({ statusCode: 409 });
 
     const payout = await fpoService.requestPayout(managerId, {
       memberUserId: farmerId,
@@ -77,10 +91,16 @@ describe("FPO membership and manual payout workflows", () => {
       amount: 80,
       reason: "Additional produce settlement",
     });
-    await expect(fpoService.recordManualPayout(adminId, payout.id, "bank-ref-123"))
-      .rejects.toMatchObject({ statusCode: 409 });
+    await expect(
+      fpoService.recordManualPayout(adminId, payout.id, "bank-ref-123"),
+    ).rejects.toMatchObject({ statusCode: 409 });
 
-    const approved = await fpoService.reviewPayout(adminId, payout.id, "APPROVED", "Verified by finance");
+    const approved = await fpoService.reviewPayout(
+      adminId,
+      payout.id,
+      "APPROVED",
+      "Verified by finance",
+    );
     expect(approved.status).toBe("APPROVED");
     const paid = await fpoService.recordManualPayout(adminId, payout.id, "bank-ref-123");
     expect(paid).toMatchObject({
@@ -92,8 +112,9 @@ describe("FPO membership and manual payout workflows", () => {
 
   it("prevents managers from reviewing memberships belonging to another FPO", async () => {
     const request = await fpoService.requestMembership(otherFarmerId, otherFpoId);
-    await expect(fpoService.reviewMembership(managerId, request.id, "APPROVED"))
-      .rejects.toMatchObject({ statusCode: 404 });
+    await expect(
+      fpoService.reviewMembership(managerId, request.id, "APPROVED"),
+    ).rejects.toMatchObject({ statusCode: 404 });
   });
 
   it("creates FPOs in pending verification and enables their manager after admin verification", async () => {

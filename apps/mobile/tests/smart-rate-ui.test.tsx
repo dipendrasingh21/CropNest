@@ -75,10 +75,19 @@ function analysisResult(
         medianPerQuintal: recommendation === "INSUFFICIENT_DATA" ? null : "1370.00",
         trendPerDayPerQuintal: recommendation === "INSUFFICIENT_DATA" ? null : "2.00000",
         observations: recommendation === "INSUFFICIENT_DATA" ? 2 : 12,
-        basis: recommendation === "INSUFFICIENT_DATA" ? "At least 5 days required." : "Historical trend estimate; not guaranteed.",
+        basis:
+          recommendation === "INSUFFICIENT_DATA"
+            ? "At least 5 days required."
+            : "Historical trend estimate; not guaranteed.",
       },
       storageCost: { status: "AVAILABLE", value: "200.00", unit: "PER_KG_PER_MONTH", reason: null },
-      transportCost: { status: "AVAILABLE", value: "100.00", distanceKm: "40.00", vehicleType: "Truck", reason: null },
+      transportCost: {
+        status: "AVAILABLE",
+        value: "100.00",
+        distanceKm: "40.00",
+        vehicleType: "Truck",
+        reason: null,
+      },
       selectedFacility: {
         id: "facility-1",
         name: "North Cold Store",
@@ -108,7 +117,10 @@ function analysisResult(
         recommendation === "INSUFFICIENT_DATA" ? null : { low: "250.00", high: "600.00" },
       breakEvenDuration: { status: "ESTIMATED", days: 22, reason: "Estimated crossover." },
     },
-    decision: { recommendation, reasoning: ["The estimated store range clears the comparison threshold."] },
+    decision: {
+      recommendation,
+      reasoning: ["The estimated store range clears the comparison threshold."],
+    },
     generatedAt: "2026-09-27T08:00:00.000Z",
   };
 }
@@ -124,7 +136,12 @@ function renderScreen(lotId = "lot-1") {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockLotsQuery = { data: { items: [produceLot] }, isLoading: false, isError: false, refetch: jest.fn() };
+  mockLotsQuery = {
+    data: { items: [produceLot] },
+    isLoading: false,
+    isError: false,
+    refetch: jest.fn(),
+  };
   mockFacilitiesQuery = { data: { items: [facility] }, isLoading: false, isError: false };
   mockMutation = {
     mutate: mockMutate,
@@ -196,7 +213,9 @@ describe("Smart Rate mobile UI", () => {
     mockMutation = { ...mockMutation, isPending: true };
     const screen = renderScreen();
 
-    expect(screen.getByText("Calculating using market, storage and transport data...")).toBeTruthy();
+    expect(
+      screen.getByText("Calculating using market, storage and transport data..."),
+    ).toBeTruthy();
     expect(screen.getByRole("progressbar")).toBeTruthy();
   });
 
@@ -233,7 +252,9 @@ describe("Smart Rate mobile UI", () => {
     };
     const screen = renderScreen();
 
-    expect(screen.getByText("Unable to connect. Check your connection and try again.")).toBeTruthy();
+    expect(
+      screen.getByText("Unable to connect. Check your connection and try again."),
+    ).toBeTruthy();
     fireEvent.changeText(screen.getByLabelText("Storage duration in days"), "30");
     fireEvent.press(screen.getByRole("button", { name: "Retry analysis" }));
     expect(mockMutate).toHaveBeenCalledWith({ lotId: "lot-1", durationDays: 30 });
@@ -247,12 +268,18 @@ describe("Smart Rate mobile UI", () => {
     };
     const screen = renderScreen();
 
-    expect(screen.getByText("The server could not validate this analysis. Check the selected lot and duration.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "The server could not validate this analysis. Check the selected lot and duration.",
+      ),
+    ).toBeTruthy();
   });
 
   it("renders the empty selection state when no owned lots are available", () => {
     mockLotsQuery = { data: { items: [] }, isLoading: false, isError: false, refetch: jest.fn() };
     const screen = renderScreen("");
-    expect(screen.getByText("Select a produce lot to analyze. Add a lot first to continue.")).toBeTruthy();
+    expect(
+      screen.getByText("Select a produce lot to analyze. Add a lot first to continue."),
+    ).toBeTruthy();
   });
 });

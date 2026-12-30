@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { MapPin, Plus, Snowflake, Star, Wind } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {
-  Badge,
-  Button,
-  Card,
-  Field,
-  Progress,
-  Sheet,
-  TextInput,
-} from "../../components/ui";
+import { Badge, Button, Card, Field, Progress, Sheet, TextInput } from "../../components/ui";
 import { pricingRows } from "../../data/mock";
 import { formatINR, formatQty } from "../../lib/format";
 import { useStore } from "../../store/store";
@@ -98,18 +90,26 @@ export function StorageFacilities() {
                         <Progress value={chamberPct} tone={chamberPct >= 90 ? "accent" : "brand"} />
                       </div>
                       <p className="tnum mt-1 text-[11px] text-muted">
-                        {formatQty(chamber.occupiedQuintal)} of {formatQty(chamber.capacityQuintal)} ·{" "}
-                        {chamber.tempC}°C
+                        {formatQty(chamber.occupiedQuintal)} of {formatQty(chamber.capacityQuintal)}{" "}
+                        · {chamber.tempC}°C
                       </p>
                     </div>
                   );
                 })}
               </div>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3.5">
-                <Button size="sm" variant="outline" onClick={() => navigate(`/storage/facilities/${facility.id}/layout`)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate(`/storage/facilities/${facility.id}/layout`)}
+                >
                   Warehouse layout
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => navigate(`/storage/facilities/${facility.id}`)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`/storage/facilities/${facility.id}`)}
+                >
                   Manage facility
                 </Button>
               </div>

@@ -61,21 +61,48 @@ export function OrderTrackingScreen() {
     <Page
       title={`Order tracking ${order.id}`}
       subtitle={`${crops[order.crop].label} · ${formatQty(order.qtyQuintal)} · ${order.buyerOrg}`}
-      extraCrumbs={[{ label: "Orders", to: "/buyer/orders" }, { label: order.id }, { label: "Tracking" }]}
+      extraCrumbs={[
+        { label: "Orders", to: "/buyer/orders" },
+        { label: order.id },
+        { label: "Tracking" },
+      ]}
       action={<Badge tone={orderTone[order.status]}>{orderLabel[order.status]}</Badge>}
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Order value" value={formatINR(order.qtyQuintal * order.pricePerQuintal)} hint={`${formatINR(order.pricePerQuintal)}/qtl`} />
-        <StatTile label="Quantity" value={formatQty(order.qtyQuintal)} hint={crops[order.crop].label} tone="info" icon={<PackageCheck className="h-4 w-4" />} />
-        <StatTile label="Progress" value={`${order.progress}%`} hint={order.eta} tone="accent" icon={<Truck className="h-4 w-4" />} />
-        <StatTile label="Seller" value={order.farmerName.split(" ")[0]} hint={order.farmerName} tone="success" />
+        <StatTile
+          label="Order value"
+          value={formatINR(order.qtyQuintal * order.pricePerQuintal)}
+          hint={`${formatINR(order.pricePerQuintal)}/qtl`}
+        />
+        <StatTile
+          label="Quantity"
+          value={formatQty(order.qtyQuintal)}
+          hint={crops[order.crop].label}
+          tone="info"
+          icon={<PackageCheck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Progress"
+          value={`${order.progress}%`}
+          hint={order.eta}
+          tone="accent"
+          icon={<Truck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Seller"
+          value={order.farmerName.split(" ")[0]}
+          hint={order.farmerName}
+          tone="success"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Shipment progress</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Shipment progress
+              </p>
               <p className="mt-1 text-[15px] font-bold">
                 {order.farmerName} → {order.buyerOrg}
               </p>
@@ -85,7 +112,10 @@ export function OrderTrackingScreen() {
           </div>
 
           <div className="mt-4">
-            <Progress value={order.progress} tone={order.status === "delivered" ? "brand" : "accent"} />
+            <Progress
+              value={order.progress}
+              tone={order.status === "delivered" ? "brand" : "accent"}
+            />
           </div>
 
           <div className="mt-5 flex items-center gap-3 rounded-2xl bg-surface2/70 p-4">
@@ -123,7 +153,10 @@ export function OrderTrackingScreen() {
               columns={1}
               items={[
                 { label: "Order ID", value: order.id },
-                { label: "Produce", value: `${crops[order.crop].label} · ${formatQty(order.qtyQuintal)}` },
+                {
+                  label: "Produce",
+                  value: `${crops[order.crop].label} · ${formatQty(order.qtyQuintal)}`,
+                },
                 { label: "Price", value: `${formatINR(order.pricePerQuintal)} / qtl` },
                 { label: "Seller", value: order.farmerName },
                 { label: "Buyer", value: order.buyerOrg },
@@ -175,8 +208,20 @@ export function DeliveryConfirmationsScreen() {
       subtitle="Confirm produce received against each order. Confirmation releases the simulated escrow payment to the seller."
     >
       <div className="grid grid-cols-3 gap-3">
-        <StatTile label="Awaiting delivery" value={String(pending.length)} hint="Confirmed or in transit" tone="accent" icon={<Truck className="h-4 w-4" />} />
-        <StatTile label="Delivered" value={String(delivered.length)} hint="Confirmed received" tone="success" icon={<CheckCircle2 className="h-4 w-4" />} />
+        <StatTile
+          label="Awaiting delivery"
+          value={String(pending.length)}
+          hint="Confirmed or in transit"
+          tone="accent"
+          icon={<Truck className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Delivered"
+          value={String(delivered.length)}
+          hint="Confirmed received"
+          tone="success"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+        />
         <StatTile label="Total orders" value={String(orders.length)} hint="All time in demo" />
       </div>
 
@@ -201,7 +246,11 @@ export function DeliveryConfirmationsScreen() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" onClick={() => navigate(`/buyer/orders/${order.id}`)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => navigate(`/buyer/orders/${order.id}`)}
+                  >
                     View
                   </Button>
                   <Button size="sm" onClick={() => openConfirm(order.id)}>
@@ -251,9 +300,15 @@ export function DeliveryConfirmationsScreen() {
           <div className="flex flex-col gap-4">
             <InfoGrid
               items={[
-                { label: "Produce", value: `${crops[selected.crop].label} · ${formatQty(selected.qtyQuintal)}` },
+                {
+                  label: "Produce",
+                  value: `${crops[selected.crop].label} · ${formatQty(selected.qtyQuintal)}`,
+                },
                 { label: "Seller", value: selected.farmerName },
-                { label: "Order value", value: formatINR(selected.qtyQuintal * selected.pricePerQuintal) },
+                {
+                  label: "Order value",
+                  value: formatINR(selected.qtyQuintal * selected.pricePerQuintal),
+                },
                 { label: "Expected", value: selected.eta || formatDate("2026-03-30") },
               ]}
             />
@@ -269,7 +324,10 @@ export function DeliveryConfirmationsScreen() {
                 onChange={(event) => setConditionOk(event.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[rgb(var(--brand))]"
               />
-              <span>I confirm the produce was received in good condition, with quantity and grade matching the order.</span>
+              <span>
+                I confirm the produce was received in good condition, with quantity and grade
+                matching the order.
+              </span>
             </label>
             <div className="flex gap-2">
               <Button variant="outline" full onClick={() => setSelectedId(null)}>

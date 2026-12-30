@@ -48,7 +48,8 @@ export function Logout() {
           </div>
         ) : (
           <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">
-            You are not signed in right now. You can sign in with a demo account or your own account.
+            You are not signed in right now. You can sign in with a demo account or your own
+            account.
           </p>
         )}
 

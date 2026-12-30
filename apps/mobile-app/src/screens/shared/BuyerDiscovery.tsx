@@ -1,4 +1,14 @@
-import { BadgeCheck, Building2, Mail, MapPin, Phone, Search, Star, Store, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  Building2,
+  Mail,
+  MapPin,
+  Phone,
+  Search,
+  Star,
+  Store,
+  Users,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { Badge, Button, Card, Chip, EmptyState, TextInput } from "../../components/ui";
@@ -21,14 +31,18 @@ export function BuyerDiscoveryScreen({ basePath }: { basePath: string }) {
     const needle = query.trim().toLowerCase();
     return buyerOrgs.filter((org) => {
       const matchesType = type === "all" || org.type === type;
-      const haystack = `${org.name} ${org.city} ${org.state} ${org.type} ${org.categories.join(" ")}`.toLowerCase();
+      const haystack =
+        `${org.name} ${org.city} ${org.state} ${org.type} ${org.categories.join(" ")}`.toLowerCase();
       return matchesType && (!needle || haystack.includes(needle));
     });
   }, [buyerOrgs, query, type]);
 
   const togglePreferred = (id: string, name: string, current?: boolean) => {
     update("buyerOrgs", id, { preferredBuyer: !current });
-    toast(current ? `${name} removed from preferred buyers` : `${name} added to preferred buyers`, "info");
+    toast(
+      current ? `${name} removed from preferred buyers` : `${name} added to preferred buyers`,
+      "info",
+    );
   };
 
   return (
@@ -37,7 +51,10 @@ export function BuyerDiscoveryScreen({ basePath }: { basePath: string }) {
       subtitle="Verified mills, processors, retailers and exporters buying produce from Mathura, Agra and nearby mandis."
     >
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          aria-hidden="true"
+        />
         <TextInput
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -96,7 +113,11 @@ export function BuyerDiscoveryScreen({ basePath }: { basePath: string }) {
                   type="button"
                   onClick={() => togglePreferred(org.id, org.name, org.preferredBuyer)}
                   aria-pressed={Boolean(org.preferredBuyer)}
-                  aria-label={org.preferredBuyer ? `Remove ${org.name} from preferred buyers` : `Save ${org.name} as preferred buyer`}
+                  aria-label={
+                    org.preferredBuyer
+                      ? `Remove ${org.name} from preferred buyers`
+                      : `Save ${org.name} as preferred buyer`
+                  }
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 >
                   <Star
@@ -117,13 +138,17 @@ export function BuyerDiscoveryScreen({ basePath }: { basePath: string }) {
                 ))}
               </div>
 
-              <p className="mt-3 line-clamp-2 flex-1 text-[12px] leading-relaxed text-muted">{org.about}</p>
+              <p className="mt-3 line-clamp-2 flex-1 text-[12px] leading-relaxed text-muted">
+                {org.about}
+              </p>
 
               <div className="mt-3 flex items-center justify-between gap-2 text-[12px]">
                 <span className="inline-flex items-center gap-1 font-semibold text-ink">
                   <Star className="h-3.5 w-3.5 text-accent" /> {org.rating.toFixed(1)}
                 </span>
-                <span className="tnum text-muted">{formatQty(org.monthlyNeedQuintal)}/month need</span>
+                <span className="tnum text-muted">
+                  {formatQty(org.monthlyNeedQuintal)}/month need
+                </span>
               </div>
 
               <div className="mt-3 flex items-center justify-between gap-2 border-t border-line/60 pt-3">
@@ -134,7 +159,11 @@ export function BuyerDiscoveryScreen({ basePath }: { basePath: string }) {
                 ) : (
                   <Badge tone="warning">GST pending</Badge>
                 )}
-                <Button size="sm" variant="secondary" onClick={() => navigate(`${basePath}/buyers/${org.id}`)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`${basePath}/buyers/${org.id}`)}
+                >
                   View buyer
                 </Button>
               </div>
@@ -154,7 +183,10 @@ export function BuyerDetailsScreen({ basePath }: { basePath: string }) {
 
   if (!org) {
     return (
-      <Page title="Buyer not found" extraCrumbs={[{ label: "Buyer discovery", to: `${basePath}/buyers` }]}>
+      <Page
+        title="Buyer not found"
+        extraCrumbs={[{ label: "Buyer discovery", to: `${basePath}/buyers` }]}
+      >
         <EmptyState
           icon={<Store className="h-5 w-5" />}
           title="We couldn't find that buyer"
@@ -183,10 +215,15 @@ export function BuyerDetailsScreen({ basePath }: { basePath: string }) {
             variant={org.preferredBuyer ? "secondary" : "outline"}
             onClick={() => {
               update("buyerOrgs", org.id, { preferredBuyer: !org.preferredBuyer });
-              toast(org.preferredBuyer ? "Removed from preferred buyers" : "Saved as preferred buyer", "info");
+              toast(
+                org.preferredBuyer ? "Removed from preferred buyers" : "Saved as preferred buyer",
+                "info",
+              );
             }}
           >
-            <Star className={`h-4 w-4 ${org.preferredBuyer ? "fill-[rgb(var(--accent))] text-accent" : ""}`} />
+            <Star
+              className={`h-4 w-4 ${org.preferredBuyer ? "fill-[rgb(var(--accent))] text-accent" : ""}`}
+            />
             {org.preferredBuyer ? "Preferred buyer" : "Save buyer"}
           </Button>
           <a
@@ -269,7 +306,8 @@ export function BuyerDetailsScreen({ basePath }: { basePath: string }) {
         </div>
         {orgRequirements.length === 0 ? (
           <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
-            This buyer has no active requirements right now. You can still share lot availability by email.
+            This buyer has no active requirements right now. You can still share lot availability by
+            email.
           </p>
         ) : (
           <div className="flex flex-col gap-2.5">
@@ -281,7 +319,8 @@ export function BuyerDetailsScreen({ basePath }: { basePath: string }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-bold">{requirement.title}</p>
                   <p className="tnum mt-0.5 text-[11.5px] text-muted">
-                    {formatQty(requirement.qtyQuintal)} · up to {formatINR(requirement.maxPricePerQuintal)}/qtl · by{" "}
+                    {formatQty(requirement.qtyQuintal)} · up to{" "}
+                    {formatINR(requirement.maxPricePerQuintal)}/qtl · by{" "}
                     {formatDate(requirement.deliveryBy)}
                   </p>
                 </div>
@@ -296,7 +335,10 @@ export function BuyerDetailsScreen({ basePath }: { basePath: string }) {
           </div>
         )}
         {basePath === "/fpo" ? (
-          <Link to="/fpo/requirements" className="mt-3 inline-block text-[12.5px] font-semibold text-brand dark:text-mintStrong">
+          <Link
+            to="/fpo/requirements"
+            className="mt-3 inline-block text-[12.5px] font-semibold text-brand dark:text-mintStrong"
+          >
             See all buyer requirements
           </Link>
         ) : null}

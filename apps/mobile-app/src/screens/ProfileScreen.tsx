@@ -27,16 +27,8 @@ function initials(name: string): string {
 
 export function ProfileScreen() {
   const navigate = useNavigate();
-  const {
-    role,
-    profile,
-    sessionAccount,
-    theme,
-    toggleTheme,
-    resetDemo,
-    unreadCount,
-    toast,
-  } = useStore();
+  const { role, profile, sessionAccount, theme, toggleTheme, resetDemo, unreadCount, toast } =
+    useStore();
   if (!role || !profile) return null;
 
   const moduleCount = roleNav[role].reduce((sum, group) => sum + group.items.length, 0);
@@ -61,7 +53,9 @@ export function ProfileScreen() {
           </div>
           <BrandMark className="h-8 w-8 shrink-0 text-brandInk/50" />
         </div>
-        <p className="relative mt-4 text-[12px] leading-relaxed text-brandInk/80">{profile.blurb}</p>
+        <p className="relative mt-4 text-[12px] leading-relaxed text-brandInk/80">
+          {profile.blurb}
+        </p>
         {sessionAccount ? (
           <p className="relative mt-3 truncate text-[11.5px] text-brandInk/70">
             Signed in as {sessionAccount.email}
@@ -111,7 +105,9 @@ export function ProfileScreen() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-bold">Workspace settings</span>
-              <span className="block text-[11.5px] text-muted">Business profile, payouts, alerts and security</span>
+              <span className="block text-[11.5px] text-muted">
+                Business profile, payouts, alerts and security
+              </span>
             </span>
             <ChevronRight className="h-4 w-4 text-muted" />
           </button>
@@ -127,7 +123,11 @@ export function ProfileScreen() {
             className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-surface2 active:scale-[0.99]"
           >
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface2 text-muted">
-              {theme === "dark" ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
+              {theme === "dark" ? (
+                <Moon className="h-[18px] w-[18px]" />
+              ) : (
+                <Sun className="h-[18px] w-[18px]" />
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-bold">Appearance</span>
@@ -182,7 +182,9 @@ export function ProfileScreen() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-bold">Support &amp; help</span>
-              <span className="block text-[11.5px] text-muted">Find answers and demo guidance in Settings</span>
+              <span className="block text-[11.5px] text-muted">
+                Find answers and demo guidance in Settings
+              </span>
             </span>
             <ChevronRight className="h-4 w-4 text-muted" />
           </button>

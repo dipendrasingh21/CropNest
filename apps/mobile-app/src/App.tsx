@@ -40,11 +40,7 @@ import { FarmerBids } from "./screens/farmer/FarmerBids";
 import { FarmerHome } from "./screens/farmer/FarmerHome";
 import { FarmerLotDetails } from "./screens/farmer/FarmerLotDetails";
 import { FarmerLots } from "./screens/farmer/FarmerLots";
-import {
-  AIGradePreview,
-  MoistureRecords,
-  QualityReports,
-} from "./screens/farmer/FarmerQuality";
+import { AIGradePreview, MoistureRecords, QualityReports } from "./screens/farmer/FarmerQuality";
 import { FarmerStorage } from "./screens/farmer/FarmerStorage";
 import {
   AggregationDashboardScreen,
@@ -62,10 +58,7 @@ import { FpoBids } from "./screens/fpo/FpoBids";
 import { FpoHome } from "./screens/fpo/FpoHome";
 import { FpoLots } from "./screens/fpo/FpoLots";
 import { FpoMembers } from "./screens/fpo/FpoMembers";
-import {
-  BuyerDiscoveryScreen,
-  BuyerDetailsScreen,
-} from "./screens/shared/BuyerDiscovery";
+import { BuyerDiscoveryScreen, BuyerDetailsScreen } from "./screens/shared/BuyerDiscovery";
 import {
   InvoiceDetailsScreen,
   InvoicesScreen,

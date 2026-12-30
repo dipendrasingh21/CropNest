@@ -5,7 +5,15 @@ import { Badge, Button, Card, EmptyState, Sheet, StatTile } from "../../componen
 import { cropKeys, crops, TODAY } from "../../data/mock";
 import { addDays, formatDate, formatQty, gradeTone } from "../../lib/format";
 import { useStore } from "../../store/store";
-import type { CropKey, CropRecord, CropStage, Farm, HarvestRecord, Irrigation, Season } from "../../types";
+import type {
+  CropKey,
+  CropRecord,
+  CropStage,
+  Farm,
+  HarvestRecord,
+  Irrigation,
+  Season,
+} from "../../types";
 import { DataTable, type DataColumn } from "../shared/DataTable";
 import { DetailSection, InfoGrid } from "../shared/Detail";
 import { FormFields, useForm, type FormField } from "../shared/Form";
@@ -82,7 +90,9 @@ export function FarmManagement() {
       key: "crops",
       header: "Crops",
       render: (row) => (
-        <span className="text-[12.5px]">{row.crops.map((crop) => crops[crop].label).join(", ") || "—"}</span>
+        <span className="text-[12.5px]">
+          {row.crops.map((crop) => crops[crop].label).join(", ") || "—"}
+        </span>
       ),
       sortValue: (row) => row.crops.join(","),
     },
@@ -105,10 +115,32 @@ export function FarmManagement() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Farms" value={String(farms.length)} hint="Registered plots" icon={<Tractor className="h-4 w-4" />} />
-        <StatTile label="Total area" value={`${totalAcres.toFixed(1)} ac`} hint="Across all farms" tone="info" />
-        <StatTile label="Active crop cycles" value={String(activeCycles)} hint="Sown or growing" tone="accent" icon={<Sprout className="h-4 w-4" />} />
-        <StatTile label="Villages" value={String(villages)} hint="Coverage area" tone="success" icon={<MapPin className="h-4 w-4" />} />
+        <StatTile
+          label="Farms"
+          value={String(farms.length)}
+          hint="Registered plots"
+          icon={<Tractor className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Total area"
+          value={`${totalAcres.toFixed(1)} ac`}
+          hint="Across all farms"
+          tone="info"
+        />
+        <StatTile
+          label="Active crop cycles"
+          value={String(activeCycles)}
+          hint="Sown or growing"
+          tone="accent"
+          icon={<Sprout className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Villages"
+          value={String(villages)}
+          hint="Coverage area"
+          tone="success"
+          icon={<MapPin className="h-4 w-4" />}
+        />
       </div>
 
       <DataTable
@@ -151,14 +183,57 @@ export function FarmFormScreen({ mode }: { mode: "create" | "edit" }) {
 
   const fields = useMemo<FormField[]>(
     () => [
-      { name: "name", label: "Farm name", required: true, span: 2, placeholder: "e.g. Yadav Farm · Chhata" },
-      { name: "khasraNo", label: "Khasra / survey number", required: true, placeholder: "e.g. 212/4" },
+      {
+        name: "name",
+        label: "Farm name",
+        required: true,
+        span: 2,
+        placeholder: "e.g. Yadav Farm · Chhata",
+      },
+      {
+        name: "khasraNo",
+        label: "Khasra / survey number",
+        required: true,
+        placeholder: "e.g. 212/4",
+      },
       { name: "village", label: "Village", required: true, placeholder: "e.g. Chhata" },
-      { name: "district", label: "District", type: "select", required: true, options: districts.map((item) => ({ value: item, label: item })) },
-      { name: "areaAcres", label: "Area (acres)", type: "number", required: true, min: 0.1, step: "0.1", placeholder: "e.g. 6.5" },
-      { name: "soilType", label: "Soil type", type: "select", required: true, options: soils.map((item) => ({ value: item, label: item })) },
-      { name: "irrigation", label: "Irrigation source", type: "select", required: true, options: irrigations.map((item) => ({ value: item, label: item })) },
-      { name: "primaryCrop", label: "Primary crop", type: "select", required: true, options: cropOptions },
+      {
+        name: "district",
+        label: "District",
+        type: "select",
+        required: true,
+        options: districts.map((item) => ({ value: item, label: item })),
+      },
+      {
+        name: "areaAcres",
+        label: "Area (acres)",
+        type: "number",
+        required: true,
+        min: 0.1,
+        step: "0.1",
+        placeholder: "e.g. 6.5",
+      },
+      {
+        name: "soilType",
+        label: "Soil type",
+        type: "select",
+        required: true,
+        options: soils.map((item) => ({ value: item, label: item })),
+      },
+      {
+        name: "irrigation",
+        label: "Irrigation source",
+        type: "select",
+        required: true,
+        options: irrigations.map((item) => ({ value: item, label: item })),
+      },
+      {
+        name: "primaryCrop",
+        label: "Primary crop",
+        type: "select",
+        required: true,
+        options: cropOptions,
+      },
     ],
     [],
   );
@@ -179,7 +254,10 @@ export function FarmFormScreen({ mode }: { mode: "create" | "edit" }) {
 
   if (mode === "edit" && !existing) {
     return (
-      <Page title="Farm not found" extraCrumbs={[{ label: "Farm management", to: "/farmer/farms" }]}>
+      <Page
+        title="Farm not found"
+        extraCrumbs={[{ label: "Farm management", to: "/farmer/farms" }]}
+      >
         <EmptyState
           icon={<Tractor className="h-5 w-5" />}
           title="We couldn't find that farm"
@@ -216,7 +294,10 @@ export function FarmFormScreen({ mode }: { mode: "create" | "edit" }) {
 
     const farm: Farm = {
       ...payload,
-      id: makeId("FARM", farms.map((item) => item.id)),
+      id: makeId(
+        "FARM",
+        farms.map((item) => item.id),
+      ),
       ownerName: profile?.person ?? "Farmer",
       createdAt: TODAY,
     };
@@ -235,7 +316,9 @@ export function FarmFormScreen({ mode }: { mode: "create" | "edit" }) {
       }
       extraCrumbs={[
         { label: "Farm management", to: "/farmer/farms" },
-        ...(mode === "edit" && existing ? [{ label: existing.name, to: `/farmer/farms/${existing.id}` }] : []),
+        ...(mode === "edit" && existing
+          ? [{ label: existing.name, to: `/farmer/farms/${existing.id}` }]
+          : []),
         { label: mode === "edit" ? "Edit" : "Add" },
       ]}
     >
@@ -247,7 +330,12 @@ export function FarmFormScreen({ mode }: { mode: "create" | "edit" }) {
             submit();
           }}
         >
-          <FormFields fields={fields} values={form.values} errors={form.errors} onChange={form.setValue} />
+          <FormFields
+            fields={fields}
+            values={form.values}
+            errors={form.errors}
+            onChange={form.setValue}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg">
               {mode === "edit" ? "Save farm changes" : "Add farm"}
@@ -256,7 +344,11 @@ export function FarmFormScreen({ mode }: { mode: "create" | "edit" }) {
               type="button"
               size="lg"
               variant="outline"
-              onClick={() => navigate(mode === "edit" && existing ? `/farmer/farms/${existing.id}` : "/farmer/farms")}
+              onClick={() =>
+                navigate(
+                  mode === "edit" && existing ? `/farmer/farms/${existing.id}` : "/farmer/farms",
+                )
+              }
             >
               Cancel
             </Button>
@@ -277,7 +369,10 @@ export function FarmDetails() {
 
   if (!farm) {
     return (
-      <Page title="Farm not found" extraCrumbs={[{ label: "Farm management", to: "/farmer/farms" }]}>
+      <Page
+        title="Farm not found"
+        extraCrumbs={[{ label: "Farm management", to: "/farmer/farms" }]}
+      >
         <EmptyState
           icon={<Tractor className="h-5 w-5" />}
           title="We couldn't find that farm"
@@ -302,7 +397,11 @@ export function FarmDetails() {
       subtitle={`${farm.village}, ${farm.district} · Khasra ${farm.khasraNo}`}
       extraCrumbs={[{ label: "Farm management", to: "/farmer/farms" }, { label: farm.name }]}
       action={
-        <Button size="sm" variant="outline" onClick={() => navigate(`/farmer/farms/${farm.id}/edit`)}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => navigate(`/farmer/farms/${farm.id}/edit`)}
+        >
           <Pencil className="h-4 w-4" /> Edit farm
         </Button>
       }
@@ -311,45 +410,83 @@ export function FarmDetails() {
         <DetailSection title="Farm profile">
           <InfoGrid
             items={[
-              { label: "Area", value: `${farm.areaAcres} acres (${(farm.areaAcres * 0.4047).toFixed(2)} ha)` },
+              {
+                label: "Area",
+                value: `${farm.areaAcres} acres (${(farm.areaAcres * 0.4047).toFixed(2)} ha)`,
+              },
               { label: "Soil type", value: farm.soilType },
               { label: "Irrigation", value: farm.irrigation },
-              { label: "Primary crops", value: farm.crops.map((crop) => crops[crop].label).join(", ") },
+              {
+                label: "Primary crops",
+                value: farm.crops.map((crop) => crops[crop].label).join(", "),
+              },
               { label: "Owner", value: farm.ownerName },
               { label: "Added on", value: formatDate(farm.createdAt) },
             ]}
           />
         </DetailSection>
         <div className="grid grid-cols-2 gap-3">
-          <StatTile label="Crop cycles" value={String(cycles.length)} hint="All seasons" icon={<Sprout className="h-4 w-4" />} />
-          <StatTile label="Total harvested" value={formatQty(totalHarvested)} hint={`${harvests.length} harvests`} tone="success" icon={<Wheat className="h-4 w-4" />} />
-          <StatTile label="Active cycles" value={String(cycles.filter((item) => item.status === "active").length)} hint="Still in field" tone="accent" />
-          <StatTile label="Area under crop" value={`${cycles.filter((item) => item.status === "active").reduce((sum, item) => sum + item.areaAcres, 0).toFixed(1)} ac`} hint="Active cycles" tone="info" />
+          <StatTile
+            label="Crop cycles"
+            value={String(cycles.length)}
+            hint="All seasons"
+            icon={<Sprout className="h-4 w-4" />}
+          />
+          <StatTile
+            label="Total harvested"
+            value={formatQty(totalHarvested)}
+            hint={`${harvests.length} harvests`}
+            tone="success"
+            icon={<Wheat className="h-4 w-4" />}
+          />
+          <StatTile
+            label="Active cycles"
+            value={String(cycles.filter((item) => item.status === "active").length)}
+            hint="Still in field"
+            tone="accent"
+          />
+          <StatTile
+            label="Area under crop"
+            value={`${cycles
+              .filter((item) => item.status === "active")
+              .reduce((sum, item) => sum + item.areaAcres, 0)
+              .toFixed(1)} ac`}
+            hint="Active cycles"
+            tone="info"
+          />
         </div>
       </div>
 
       <DetailSection
         title="Crop cycles on this farm"
         action={
-          <Link to="/farmer/crops/new" className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+          <Link
+            to="/farmer/crops/new"
+            className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+          >
             Add crop
           </Link>
         }
       >
         {cycles.length === 0 ? (
           <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
-            No crop cycles recorded for this farm yet. Add a crop to start tracking its stage and expected harvest.
+            No crop cycles recorded for this farm yet. Add a crop to start tracking its stage and
+            expected harvest.
           </p>
         ) : (
           <div className="flex flex-col gap-2.5">
             {cycles.map((cycle) => (
-              <div key={cycle.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 p-3.5">
+              <div
+                key={cycle.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 p-3.5"
+              >
                 <div>
                   <p className="text-[13px] font-bold">
                     {crops[cycle.crop].label} · {cycle.variety}
                   </p>
                   <p className="tnum text-[11.5px] text-muted">
-                    {cycle.season} · {cycle.areaAcres} acres · sown {formatDate(cycle.sownDate)} · harvest expected {formatDate(cycle.expectedHarvestDate)}
+                    {cycle.season} · {cycle.areaAcres} acres · sown {formatDate(cycle.sownDate)} ·
+                    harvest expected {formatDate(cycle.expectedHarvestDate)}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -364,7 +501,17 @@ export function FarmDetails() {
         )}
       </DetailSection>
 
-      <DetailSection title="Harvest history" action={<Link to="/farmer/harvests" className="text-[12px] font-semibold text-brand dark:text-mintStrong">All harvests</Link>}>
+      <DetailSection
+        title="Harvest history"
+        action={
+          <Link
+            to="/farmer/harvests"
+            className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+          >
+            All harvests
+          </Link>
+        }
+      >
         {harvests.length === 0 ? (
           <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] text-muted">
             Harvests recorded on this farm will be listed here.
@@ -372,13 +519,17 @@ export function FarmDetails() {
         ) : (
           <div className="flex flex-col gap-2.5">
             {harvests.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 p-3.5">
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 p-3.5"
+              >
                 <div>
                   <p className="text-[13px] font-bold">
                     {crops[item.crop].label} · {formatQty(item.qtyQuintal)}
                   </p>
                   <p className="tnum text-[11.5px] text-muted">
-                    {formatDate(item.harvestDate)} · {item.method} harvest · {item.moisturePct}% moisture
+                    {formatDate(item.harvestDate)} · {item.method} harvest · {item.moisturePct}%
+                    moisture
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -446,7 +597,9 @@ export function CropManagement() {
     {
       key: "expectedHarvestDate",
       header: "Expected harvest",
-      render: (row) => <span className="tnum text-[12.5px]">{formatDate(row.expectedHarvestDate)}</span>,
+      render: (row) => (
+        <span className="tnum text-[12.5px]">{formatDate(row.expectedHarvestDate)}</span>
+      ),
       sortValue: (row) => row.expectedHarvestDate,
     },
     {
@@ -474,10 +627,31 @@ export function CropManagement() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Crop cycles" value={String(cropRecords.length)} hint={`${active.length} active`} icon={<Sprout className="h-4 w-4" />} />
-        <StatTile label="Area under crop" value={`${totalArea.toFixed(1)} ac`} hint="All cycles" tone="info" />
-        <StatTile label="Expected yield" value={formatQty(expected)} hint="From active cycles" tone="accent" icon={<Wheat className="h-4 w-4" />} />
-        <StatTile label="Harvested cycles" value={String(cropRecords.length - active.length)} hint="Moved to harvest records" tone="success" />
+        <StatTile
+          label="Crop cycles"
+          value={String(cropRecords.length)}
+          hint={`${active.length} active`}
+          icon={<Sprout className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Area under crop"
+          value={`${totalArea.toFixed(1)} ac`}
+          hint="All cycles"
+          tone="info"
+        />
+        <StatTile
+          label="Expected yield"
+          value={formatQty(expected)}
+          hint="From active cycles"
+          tone="accent"
+          icon={<Wheat className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Harvested cycles"
+          value={String(cropRecords.length - active.length)}
+          hint="Moved to harvest records"
+          tone="success"
+        />
       </div>
 
       <DataTable
@@ -485,7 +659,9 @@ export function CropManagement() {
         columns={columns}
         rowKey={(row) => row.id}
         onRowClick={(row) => setSelectedId(row.id)}
-        searchText={(row) => `${row.id} ${crops[row.crop].label} ${row.variety} ${row.season} ${farmName(row.farmId)}`}
+        searchText={(row) =>
+          `${row.id} ${crops[row.crop].label} ${row.variety} ${row.season} ${farmName(row.farmId)}`
+        }
         searchPlaceholder="Search crop, variety or farm"
         filters={[
           {
@@ -531,7 +707,10 @@ export function CropManagement() {
                 { label: "Sown on", value: formatDate(selected.sownDate) },
                 { label: "Expected harvest", value: formatDate(selected.expectedHarvestDate) },
                 { label: "Expected yield", value: formatQty(selected.expectedQtyQuintal) },
-                { label: "Stage", value: <Badge tone={stageTone[selected.stage]}>{selected.stage}</Badge> },
+                {
+                  label: "Stage",
+                  value: <Badge tone={stageTone[selected.stage]}>{selected.stage}</Badge>,
+                },
                 { label: "Status", value: selected.status === "active" ? "Active" : "Harvested" },
               ]}
             />
@@ -541,12 +720,14 @@ export function CropManagement() {
                   size="sm"
                   variant="secondary"
                   onClick={() => {
-                    const nextStage = stages[Math.min(stages.length - 1, stages.indexOf(selected.stage) + 1)];
+                    const nextStage =
+                      stages[Math.min(stages.length - 1, stages.indexOf(selected.stage) + 1)];
                     update("cropRecords", selected.id, { stage: nextStage });
                     toast(`Stage moved to ${nextStage}`);
                   }}
                 >
-                  Advance to {stages[Math.min(stages.length - 1, stages.indexOf(selected.stage) + 1)]}
+                  Advance to{" "}
+                  {stages[Math.min(stages.length - 1, stages.indexOf(selected.stage) + 1)]}
                 </Button>
               ) : null}
               {selected.status === "active" ? (
@@ -597,11 +778,31 @@ export function AddCrop() {
       },
       { name: "crop", label: "Crop", type: "select", required: true, options: cropOptions },
       { name: "variety", label: "Variety", required: true, placeholder: "e.g. Sharbati" },
-      { name: "season", label: "Season", type: "select", required: true, options: seasons.map((item) => ({ value: item, label: item })) },
-      { name: "areaAcres", label: "Area (acres)", type: "number", required: true, min: 0.1, step: "0.1" },
+      {
+        name: "season",
+        label: "Season",
+        type: "select",
+        required: true,
+        options: seasons.map((item) => ({ value: item, label: item })),
+      },
+      {
+        name: "areaAcres",
+        label: "Area (acres)",
+        type: "number",
+        required: true,
+        min: 0.1,
+        step: "0.1",
+      },
       { name: "sownDate", label: "Sowing date", type: "date", required: true },
       { name: "expectedHarvestDate", label: "Expected harvest", type: "date", required: true },
-      { name: "expectedQtyQuintal", label: "Expected yield (qtl)", type: "number", required: true, min: 1, span: 2 },
+      {
+        name: "expectedQtyQuintal",
+        label: "Expected yield (qtl)",
+        type: "number",
+        required: true,
+        min: 1,
+        span: 2,
+      },
     ],
     [farms],
   );
@@ -632,7 +833,10 @@ export function AddCrop() {
   const submit = () => {
     if (!form.validate()) return;
     if (form.values.expectedHarvestDate <= form.values.sownDate) {
-      form.setErrors((current) => ({ ...current, expectedHarvestDate: "Harvest must be after sowing" }));
+      form.setErrors((current) => ({
+        ...current,
+        expectedHarvestDate: "Harvest must be after sowing",
+      }));
       return;
     }
     const id = makeId("CRP", []);
@@ -680,12 +884,22 @@ export function AddCrop() {
               submit();
             }}
           >
-            <FormFields fields={fields} values={form.values} errors={form.errors} onChange={handleChange} />
+            <FormFields
+              fields={fields}
+              values={form.values}
+              errors={form.errors}
+              onChange={handleChange}
+            />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" size="lg">
                 Add crop cycle
               </Button>
-              <Button type="button" size="lg" variant="outline" onClick={() => navigate("/farmer/crops")}>
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                onClick={() => navigate("/farmer/crops")}
+              >
                 Cancel
               </Button>
             </div>
@@ -707,9 +921,13 @@ export function HarvestManagement() {
   const farmName = (farmId: string) => farms.find((farm) => farm.id === farmId)?.name ?? farmId;
   const totalQty = harvestRecords.reduce((sum, item) => sum + item.qtyQuintal, 0);
   const avgMoisture =
-    harvestRecords.length > 0 ? harvestRecords.reduce((sum, item) => sum + item.moisturePct, 0) / harvestRecords.length : 0;
+    harvestRecords.length > 0
+      ? harvestRecords.reduce((sum, item) => sum + item.moisturePct, 0) / harvestRecords.length
+      : 0;
   const topGrades = harvestRecords.filter((item) => item.grade === "A+").length;
-  const stored = harvestRecords.filter((item) => item.disposition === "In storage").reduce((sum, item) => sum + item.qtyQuintal, 0);
+  const stored = harvestRecords
+    .filter((item) => item.disposition === "In storage")
+    .reduce((sum, item) => sum + item.qtyQuintal, 0);
 
   const columns: DataColumn<HarvestRecord>[] = [
     {
@@ -781,10 +999,30 @@ export function HarvestManagement() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total harvested" value={formatQty(totalQty)} hint={`${harvestRecords.length} harvests`} icon={<Wheat className="h-4 w-4" />} />
-        <StatTile label="Average moisture" value={`${avgMoisture.toFixed(1)}%`} hint="Safe below 12–13%" tone="info" />
-        <StatTile label="Grade A+ harvests" value={String(topGrades)} hint="Premium quality" tone="success" />
-        <StatTile label="Moved to storage" value={formatQty(stored)} hint="Stored or listed" tone="accent" />
+        <StatTile
+          label="Total harvested"
+          value={formatQty(totalQty)}
+          hint={`${harvestRecords.length} harvests`}
+          icon={<Wheat className="h-4 w-4" />}
+        />
+        <StatTile
+          label="Average moisture"
+          value={`${avgMoisture.toFixed(1)}%`}
+          hint="Safe below 12–13%"
+          tone="info"
+        />
+        <StatTile
+          label="Grade A+ harvests"
+          value={String(topGrades)}
+          hint="Premium quality"
+          tone="success"
+        />
+        <StatTile
+          label="Moved to storage"
+          value={formatQty(stored)}
+          hint="Stored or listed"
+          tone="accent"
+        />
       </div>
 
       <DataTable
@@ -792,7 +1030,9 @@ export function HarvestManagement() {
         columns={columns}
         rowKey={(row) => row.id}
         onRowClick={(row) => setSelectedId(row.id)}
-        searchText={(row) => `${row.id} ${crops[row.crop].label} ${row.variety} ${row.disposition} ${farmName(row.farmId)}`}
+        searchText={(row) =>
+          `${row.id} ${crops[row.crop].label} ${row.variety} ${row.disposition} ${farmName(row.farmId)}`
+        }
         searchPlaceholder="Search crop, farm or disposition"
         filters={[
           {
@@ -834,18 +1074,27 @@ export function HarvestManagement() {
                 { label: "Harvest date", value: formatDate(selected.harvestDate) },
                 { label: "Quantity", value: formatQty(selected.qtyQuintal) },
                 { label: "Moisture", value: `${selected.moisturePct}%` },
-                { label: "Grade", value: <Badge tone={gradeTone[selected.grade]}>Grade {selected.grade}</Badge> },
+                {
+                  label: "Grade",
+                  value: <Badge tone={gradeTone[selected.grade]}>Grade {selected.grade}</Badge>,
+                },
                 { label: "Method", value: selected.method },
                 { label: "Disposition", value: selected.disposition },
                 { label: "Linked lot", value: selected.lotId ?? "Not linked yet" },
               ]}
             />
             {selected.notes ? (
-              <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">{selected.notes}</p>
+              <p className="rounded-2xl bg-surface2/70 px-4 py-3 text-[12.5px] leading-relaxed text-muted">
+                {selected.notes}
+              </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
               {selected.lotId ? (
-                <Button size="sm" variant="secondary" onClick={() => navigate(`/farmer/lots/${selected.lotId}`)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`/farmer/lots/${selected.lotId}`)}
+                >
                   View linked lot
                 </Button>
               ) : (
@@ -883,10 +1132,36 @@ export function AddHarvest() {
       { name: "variety", label: "Variety", required: true },
       { name: "harvestDate", label: "Harvest date", type: "date", required: true },
       { name: "qtyQuintal", label: "Quantity (qtl)", type: "number", required: true, min: 1 },
-      { name: "moisturePct", label: "Moisture (%)", type: "number", required: true, min: 1, max: 40, step: "0.1" },
-      { name: "method", label: "Harvest method", type: "select", required: true, options: methods.map((item) => ({ value: item, label: item })) },
-      { name: "disposition", label: "Where did it go?", type: "select", required: true, options: dispositions.map((item) => ({ value: item, label: item })) },
-      { name: "notes", label: "Notes", type: "textarea", span: 2, placeholder: "Grain condition, weather, labour notes…" },
+      {
+        name: "moisturePct",
+        label: "Moisture (%)",
+        type: "number",
+        required: true,
+        min: 1,
+        max: 40,
+        step: "0.1",
+      },
+      {
+        name: "method",
+        label: "Harvest method",
+        type: "select",
+        required: true,
+        options: methods.map((item) => ({ value: item, label: item })),
+      },
+      {
+        name: "disposition",
+        label: "Where did it go?",
+        type: "select",
+        required: true,
+        options: dispositions.map((item) => ({ value: item, label: item })),
+      },
+      {
+        name: "notes",
+        label: "Notes",
+        type: "textarea",
+        span: 2,
+        placeholder: "Grain condition, weather, labour notes…",
+      },
     ],
     [farms],
   );
@@ -925,12 +1200,18 @@ export function AddHarvest() {
   };
 
   const moisture = Number(form.values.moisturePct);
-  const grade = previewGrade(form.values.crop as CropKey, Number.isFinite(moisture) && moisture > 0 ? moisture : 12);
+  const grade = previewGrade(
+    form.values.crop as CropKey,
+    Number.isFinite(moisture) && moisture > 0 ? moisture : 12,
+  );
 
   const submit = () => {
     if (!form.validate()) return;
     const record: HarvestRecord = {
-      id: makeId("HRV", harvestRecords.map((item) => item.id)),
+      id: makeId(
+        "HRV",
+        harvestRecords.map((item) => item.id),
+      ),
       farmId: form.values.farmId,
       crop: form.values.crop as CropKey,
       variety: form.values.variety.trim(),
@@ -951,7 +1232,10 @@ export function AddHarvest() {
     <Page
       title="Add harvest"
       subtitle="Log a harvest with quantity and moisture to get an instant AI-assisted grade preview."
-      extraCrumbs={[{ label: "Harvest management", to: "/farmer/harvests" }, { label: "Add harvest" }]}
+      extraCrumbs={[
+        { label: "Harvest management", to: "/farmer/harvests" },
+        { label: "Add harvest" },
+      ]}
     >
       {farms.length === 0 ? (
         <EmptyState
@@ -974,26 +1258,39 @@ export function AddHarvest() {
                 submit();
               }}
             >
-              <FormFields fields={fields} values={form.values} errors={form.errors} onChange={handleChange} />
+              <FormFields
+                fields={fields}
+                values={form.values}
+                errors={form.errors}
+                onChange={handleChange}
+              />
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" size="lg">
                   Save harvest
                 </Button>
-                <Button type="button" size="lg" variant="outline" onClick={() => navigate("/farmer/harvests")}>
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  onClick={() => navigate("/farmer/harvests")}
+                >
                   Cancel
                 </Button>
               </div>
             </form>
           </Card>
           <Card className="h-fit p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">AI grade preview</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              AI grade preview
+            </p>
             <div className="mt-2 flex items-center justify-between gap-2">
               <p className="text-[14px] font-bold">Estimated grade</p>
               <Badge tone={gradeTone[grade]}>Grade {grade}</Badge>
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
-              Based on {form.values.moisturePct || "0"}% moisture for {crops[form.values.crop as CropKey]?.label ?? "this crop"}.
-              Grading is simulated for the demo. You can refine it later in AI Grade Preview.
+              Based on {form.values.moisturePct || "0"}% moisture for{" "}
+              {crops[form.values.crop as CropKey]?.label ?? "this crop"}. Grading is simulated for
+              the demo. You can refine it later in AI Grade Preview.
             </p>
             <ul className="mt-3 flex flex-col gap-1.5 text-[12px] text-muted">
               <li>· ≤ 10.5% moisture → Grade A+</li>

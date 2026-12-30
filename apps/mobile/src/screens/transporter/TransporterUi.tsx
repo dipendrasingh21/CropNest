@@ -73,7 +73,14 @@ export function TransporterButton({
 }
 
 export function TransporterLoading(): React.ReactElement {
-  return <ActivityIndicator color="#2ecc71" size="large" style={styles.state} testID="loading-indicator" />;
+  return (
+    <ActivityIndicator
+      color="#2ecc71"
+      size="large"
+      style={styles.state}
+      testID="loading-indicator"
+    />
+  );
 }
 
 export function TransporterError({

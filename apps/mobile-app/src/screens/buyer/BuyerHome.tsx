@@ -8,10 +8,30 @@ import { compactINR, formatINR } from "../../lib/format";
 import { useStore } from "../../store/store";
 
 const marketActivity = [
-  { id: "MA1", title: "Sharma Flour Mills bid ₹2,430/qtl", meta: "Sharbati wheat · LOT-1042 · 120 qtl", time: "2 h ago" },
-  { id: "MA2", title: "New lot listed by Meena Devi", meta: "Bold-45 mustard · 90 qtl · Bharatpur", time: "5 h ago" },
-  { id: "MA3", title: "FPO countered ₹2,460/qtl", meta: "Consolidated wheat lot CL-2101 · 640 qtl", time: "5 h ago" },
-  { id: "MA4", title: "Price drop: Onion -3.2%", meta: "Agra mandi trend · Nashik Red", time: "1 d ago" },
+  {
+    id: "MA1",
+    title: "Sharma Flour Mills bid ₹2,430/qtl",
+    meta: "Sharbati wheat · LOT-1042 · 120 qtl",
+    time: "2 h ago",
+  },
+  {
+    id: "MA2",
+    title: "New lot listed by Meena Devi",
+    meta: "Bold-45 mustard · 90 qtl · Bharatpur",
+    time: "5 h ago",
+  },
+  {
+    id: "MA3",
+    title: "FPO countered ₹2,460/qtl",
+    meta: "Consolidated wheat lot CL-2101 · 640 qtl",
+    time: "5 h ago",
+  },
+  {
+    id: "MA4",
+    title: "Price drop: Onion -3.2%",
+    meta: "Agra mandi trend · Nashik Red",
+    time: "1 d ago",
+  },
 ];
 
 export function BuyerHome() {
@@ -20,7 +40,9 @@ export function BuyerHome() {
 
   const marketLots = lots.filter((lot) => lot.status !== "sold");
   const myBids = bids.filter((bid) => bid.myBid);
-  const pendingBids = myBids.filter((bid) => bid.status === "pending" || bid.status === "countered").length;
+  const pendingBids = myBids.filter(
+    (bid) => bid.status === "pending" || bid.status === "countered",
+  ).length;
   const openOrders = orders.filter((order) => order.status !== "delivered").length;
   const spend = buyerSpendTrend[buyerSpendTrend.length - 1]?.value ?? 0;
   const featured = marketLots.filter((lot) => lot.status === "listed").slice(0, 2);
@@ -68,8 +90,18 @@ export function BuyerHome() {
       </section>
 
       <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <StatTile label="Pending bids" value={String(pendingBids)} hint="Including counters" tone="accent" />
-        <StatTile label="Confirmed orders" value={String(openOrders)} hint="Escrow simulated" tone="success" />
+        <StatTile
+          label="Pending bids"
+          value={String(pendingBids)}
+          hint="Including counters"
+          tone="accent"
+        />
+        <StatTile
+          label="Confirmed orders"
+          value={String(openOrders)}
+          hint="Escrow simulated"
+          tone="success"
+        />
         <StatTile
           label="Shortlisted lots"
           value={String(savedLotIds.length)}
@@ -78,9 +110,13 @@ export function BuyerHome() {
         />
         <StatTile
           label="Avg. moisture"
-          value={`${Math.round(
-            (marketLots.reduce((sum, lot) => sum + lot.moisturePct, 0) / Math.max(1, marketLots.length)) * 10,
-          ) / 10}%`}
+          value={`${
+            Math.round(
+              (marketLots.reduce((sum, lot) => sum + lot.moisturePct, 0) /
+                Math.max(1, marketLots.length)) *
+                10,
+            ) / 10
+          }%`}
           hint="Across live lots"
         />
       </section>
@@ -111,14 +147,21 @@ export function BuyerHome() {
         <SectionHeader
           title="Fresh in the marketplace"
           action={
-            <Link to="/buyer/market" className="text-[12px] font-semibold text-brand dark:text-mintStrong">
+            <Link
+              to="/buyer/market"
+              className="text-[12px] font-semibold text-brand dark:text-mintStrong"
+            >
               See all
             </Link>
           }
         />
         <div className="mt-3 flex flex-col gap-3">
           {featured.map((lot) => (
-            <ProduceCard key={lot.id} lot={lot} onSelect={() => navigate(`/buyer/lots/${lot.id}`)} />
+            <ProduceCard
+              key={lot.id}
+              lot={lot}
+              onSelect={() => navigate(`/buyer/lots/${lot.id}`)}
+            />
           ))}
         </div>
       </section>

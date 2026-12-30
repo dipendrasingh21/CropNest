@@ -86,10 +86,7 @@ export async function getETAController(
   next: NextFunction,
 ) {
   try {
-    const eta = await gpsTrackingService.calculateETA(
-      userId(request),
-      request.params.transportId,
-    );
+    const eta = await gpsTrackingService.calculateETA(userId(request), request.params.transportId);
     sendSuccess(response, eta);
   } catch (error) {
     next(error);

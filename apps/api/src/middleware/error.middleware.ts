@@ -113,7 +113,8 @@ export const errorMiddleware: ErrorRequestHandler = (error: unknown, _request, r
       response,
       {
         code: "DATABASE_SCHEMA_UNAVAILABLE",
-        message: "The database is missing a required table or column. Apply pending Prisma migrations.",
+        message:
+          "The database is missing a required table or column. Apply pending Prisma migrations.",
       },
       503,
     );

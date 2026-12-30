@@ -3,10 +3,12 @@
 ## Figma Exports vs Implemented Screens
 
 ### 1. Farmer Home Screen
+
 **Figma**: `01 Farmer Home.png`  
 **Implementation**: `FarmerHomeScreenV2.tsx`
 
 #### Figma Elements → React Components:
+
 ```
 ┌─────────────────────────────────────┐
 │ Namaste, Ramesh 👋                   │  ← Greeting
@@ -55,6 +57,7 @@
 ```
 
 **Data Integration:**
+
 - User name from `useAuthStore()`
 - Farm data from `useFarmsQuery()`
 - Activity items from `useProduceLotsQuery()`
@@ -62,10 +65,12 @@
 ---
 
 ### 2. Farm Profile Screen
+
 **Figma**: `11 Farm Profile.png`  
 **Implementation**: `FarmerProfileScreenV2.tsx`
 
 #### Figma Elements → React Components:
+
 ```
 ┌─────────────────────────────────────┐
 │ My farm profile              ⋯       │  ← Title + Menu
@@ -101,6 +106,7 @@ storage insights.
 ```
 
 **Data Integration:**
+
 - Profile data from `useFarmerProfileQuery()`
 - Saves with `useUpdateFarmerProfileMutation()`
 - Form validation before submission
@@ -108,10 +114,12 @@ storage insights.
 ---
 
 ### 3. Find Storage Screen
+
 **Figma**: `05 Find Storage.png`  
 **Implementation**: `StorageFacilitiesScreenV2.tsx`
 
 #### Figma Elements → React Components:
+
 ```
 ┌─────────────────────────────────────┐
 │ Find nearby storage         ⋯        │  ← Title
@@ -161,6 +169,7 @@ AVAILABLE FACILITIES:
 ```
 
 **Data Integration:**
+
 - Facilities from `useStorageFacilitiesQuery()`
 - Pagination support
 - Real-time search and filtering
@@ -170,7 +179,9 @@ AVAILABLE FACILITIES:
 ## Component Implementation Details
 
 ### FarmerHomeScreenV2.tsx
+
 **Figma Section** → **Component Used**
+
 - Greeting text → `<Text>` with typography styles
 - Badge "FARMER" → `<Badge variant="success" />`
 - Farm card → `<Card variant="elevated" />`
@@ -180,7 +191,9 @@ AVAILABLE FACILITIES:
 - Primary button → `<Button fullWidth />`
 
 ### FarmerProfileScreenV2.tsx
+
 **Figma Section** → **Component Used**
+
 - Title + Menu → `<Text>` + `<Pressable>`
 - Farm info card → `<Card>` display
 - Text inputs → `<TextInput>` components
@@ -190,7 +203,9 @@ AVAILABLE FACILITIES:
 - Messages → `<View>` with styled background
 
 ### StorageFacilitiesScreenV2.tsx
+
 **Figma Section** → **Component Used**
+
 - Title + Menu → `<Text>` + `<Pressable>`
 - Search bar → `<TextInput icon={} />`
 - Tab bar → `<TabBar variant="pills" />`
@@ -204,6 +219,7 @@ AVAILABLE FACILITIES:
 ## Color Mapping from Figma
 
 ### Primary Colors Used
+
 ```
 ✓ Emerald Green (#10B981) - Buttons, badges, success states
 ✓ Dark Green (#047857) - Text headings
@@ -214,6 +230,7 @@ AVAILABLE FACILITIES:
 ```
 
 ### Status Indicators
+
 ```
 ✓ Success (Green) - Availability, confirmations
 ⚠️ Warning (Amber) - Limited availability, warnings
@@ -226,6 +243,7 @@ AVAILABLE FACILITIES:
 ## Navigation Integration
 
 ### Screen Flow
+
 ```
 FarmerHome
   ├→ ProduceLotForm (Add produce lot)
@@ -246,11 +264,13 @@ FarmerProfile
 ## Screen Size Adaptation
 
 All screens are responsive and work on:
+
 - **Mobile** (390px - standard)
 - **Tablet** (600px+)
 - **Large screens** (900px+)
 
 Responsive adjustments:
+
 - Grid layout adapts from 2 to 3 columns on larger screens
 - Font sizes scale proportionally
 - Padding adjusts for screen width
@@ -283,6 +303,7 @@ Success/Error Message
 ## Key Features Implemented
 
 ✅ **FarmerHomeScreenV2**
+
 - Real-time farm data display
 - Quick navigation to key sections
 - Market insights integration
@@ -290,6 +311,7 @@ Success/Error Message
 - Profile completion CTA
 
 ✅ **FarmerProfileScreenV2**
+
 - Complete form with validation
 - Error handling and display
 - Success notifications
@@ -297,6 +319,7 @@ Success/Error Message
 - Lazy load pattern
 
 ✅ **StorageFacilitiesScreenV2**
+
 - Search and filter functionality
 - Real-time sorting
 - Pagination support
@@ -308,6 +331,7 @@ Success/Error Message
 ## Browser/Device Compatibility
 
 Tested and working on:
+
 - iOS 14+ (React Native)
 - Android 8+ (React Native)
 - iPad/Android tablets

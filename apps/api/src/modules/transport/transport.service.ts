@@ -204,7 +204,7 @@ export const transportService = {
           Boolean(
             transport.proofOfDeliveryTimestamp &&
             transport.proofOfDeliveryLatitude &&
-            transport.proofOfDeliveryLongitude
+            transport.proofOfDeliveryLongitude,
           ),
         ),
       ]);
@@ -342,10 +342,12 @@ export const transportService = {
       status === "CANCELLED"
         ? await getConfiguredFee("CANCELLATION", transport.price)
         : transport.cancellationFee;
-    return mapTransport(await transportRepository.updateAdminStatus(
-      id,
-      status,
-      status === "CANCELLED" ? { cancellationFee } : {},
-    ));
+    return mapTransport(
+      await transportRepository.updateAdminStatus(
+        id,
+        status,
+        status === "CANCELLED" ? { cancellationFee } : {},
+      ),
+    );
   },
 };

@@ -28,9 +28,7 @@ describe("Turnstile challenge", () => {
     const onToken = vi.fn();
     vi.stubGlobal("turnstile", { render: renderWidget, remove: removeWidget });
 
-    const { unmount } = render(
-      <TurnstileChallenge siteKey="public-site-key" onToken={onToken} />,
-    );
+    const { unmount } = render(<TurnstileChallenge siteKey="public-site-key" onToken={onToken} />);
 
     expect(renderWidget).toHaveBeenCalledWith(
       expect.any(HTMLElement),

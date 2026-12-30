@@ -132,7 +132,9 @@ export function BuyerMarket() {
                   event.stopPropagation();
                   toggleSaved(lot.id);
                 }}
-                aria-label={savedLotIds.includes(lot.id) ? "Remove from saved lots" : "Save this lot"}
+                aria-label={
+                  savedLotIds.includes(lot.id) ? "Remove from saved lots" : "Save this lot"
+                }
                 aria-pressed={savedLotIds.includes(lot.id)}
                 className="absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-surface/95 text-brand shadow-card transition active:scale-90 dark:text-mintStrong"
               >

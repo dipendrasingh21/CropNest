@@ -26,10 +26,7 @@ import { notificationPreferenceRepository } from "../notification-preferences/no
 import { auditLogRepository } from "../audit-logs/audit-log.repository";
 import { refreshSessionRepository } from "../auth/refresh-session.repository";
 import { clearAppCache, pingRedis } from "../../config/redis";
-import {
-  marketPriceConfigUpdateSchema,
-  storageHubConfigUpdateSchema,
-} from "@scs/validation";
+import { marketPriceConfigUpdateSchema, storageHubConfigUpdateSchema } from "@scs/validation";
 import { marketPriceSyncJobsService } from "../market-prices/market-price-sync-jobs.service";
 
 const KEY_MARKET_PRICE_CONFIG = "platform:market-price:config";
@@ -288,7 +285,8 @@ export class AdminSettingsService {
         where: { id: targetUserId },
         select: { role: true },
       });
-      if (!target) throw new AppError("User not found", { code: "USER_NOT_FOUND", statusCode: 404 });
+      if (!target)
+        throw new AppError("User not found", { code: "USER_NOT_FOUND", statusCode: 404 });
       if (target.role !== "ADMIN") {
         throw new AppError("Super Admin session revocation is not permitted", {
           code: "FORBIDDEN_TARGET",
@@ -305,7 +303,10 @@ export class AdminSettingsService {
     });
     await auditLogRepository.create({
       userId: actor.userId,
-      action: targetUserId === actor.userId ? "SESSIONS_REVOKED_ALL" : "SUPER_ADMIN_ADMIN_SESSIONS_REVOKED",
+      action:
+        targetUserId === actor.userId
+          ? "SESSIONS_REVOKED_ALL"
+          : "SUPER_ADMIN_ADMIN_SESSIONS_REVOKED",
       entity: "REFRESH_SESSION",
       entityId: targetUserId,
       oldData: null,
@@ -316,7 +317,10 @@ export class AdminSettingsService {
     return { revoked, requireLogout: true };
   }
 
-  async getMarketPriceConfig(actor: { userId: string; role: string }): Promise<MarketPriceConfigDto> {
+  async getMarketPriceConfig(actor: {
+    userId: string;
+    role: string;
+  }): Promise<MarketPriceConfigDto> {
     ensureAdminOrThrow(actor);
     return platformSettingRepository.getValueOrDefault<MarketPriceConfigDto>(
       KEY_MARKET_PRICE_CONFIG,
@@ -324,41 +328,48 @@ export class AdminSettingsService {
     );
   }
 
-  async getMarketPriceCoverage(
-    actor: { userId: string; role: string },
-  ): Promise<MarketPriceCoverageDto> {
+  async getMarketPriceCoverage(actor: {
+    userId: string;
+    role: string;
+  }): Promise<MarketPriceCoverageDto> {
     ensureAdminOrThrow(actor);
     const where = { isGovernmentData: true };
-    const [stateBreakdown, districts, mandis, crops, observations, latestObservation, lastSuccessfulSync, unmatched] =
-      await Promise.all([
-        prisma.marketPrice.groupBy({
-          by: ["state"],
-          where: { ...where, state: { not: null } },
-          _count: { _all: true },
-          orderBy: { state: "asc" },
-        }),
-        prisma.marketPrice.groupBy({
-          by: ["district"],
-          where: { ...where, district: { not: null } },
-        }),
-        prisma.marketPrice.groupBy({ by: ["marketName"], where }),
-        prisma.marketPrice.groupBy({ by: ["cropId"], where }),
-        prisma.marketPrice.count({ where }),
-        prisma.marketPrice.aggregate({ where, _max: { priceDate: true } }),
-        prisma.marketPriceSyncJob.findFirst({
-          where: { status: "SUCCEEDED", completedAt: { not: null } },
-          orderBy: { completedAt: "desc" },
-          select: { completedAt: true },
-        }),
-        prisma.marketPriceSyncJob.aggregate({ _sum: { recordsUnmatched: true } }),
-      ]);
+    const [
+      stateBreakdown,
+      districts,
+      mandis,
+      crops,
+      observations,
+      latestObservation,
+      lastSuccessfulSync,
+      unmatched,
+    ] = await Promise.all([
+      prisma.marketPrice.groupBy({
+        by: ["state"],
+        where: { ...where, state: { not: null } },
+        _count: { _all: true },
+        orderBy: { state: "asc" },
+      }),
+      prisma.marketPrice.groupBy({
+        by: ["district"],
+        where: { ...where, district: { not: null } },
+      }),
+      prisma.marketPrice.groupBy({ by: ["marketName"], where }),
+      prisma.marketPrice.groupBy({ by: ["cropId"], where }),
+      prisma.marketPrice.count({ where }),
+      prisma.marketPrice.aggregate({ where, _max: { priceDate: true } }),
+      prisma.marketPriceSyncJob.findFirst({
+        where: { status: "SUCCEEDED", completedAt: { not: null } },
+        orderBy: { completedAt: "desc" },
+        select: { completedAt: true },
+      }),
+      prisma.marketPriceSyncJob.aggregate({ _sum: { recordsUnmatched: true } }),
+    ]);
 
     return {
       states: stateBreakdown.length,
       stateBreakdown: stateBreakdown.flatMap((entry) =>
-        entry.state
-          ? [{ state: entry.state, observations: entry._count._all }]
-          : [],
+        entry.state ? [{ state: entry.state, observations: entry._count._all }] : [],
       ),
       districts: districts.length,
       mandis: mandis.length,
@@ -380,10 +391,10 @@ export class AdminSettingsService {
     const next: MarketPriceConfigDto = {
       ...current,
       ...input,
-      baseUrl: input.baseUrl !== undefined ? input.baseUrl ?? null : current.baseUrl,
+      baseUrl: input.baseUrl !== undefined ? (input.baseUrl ?? null) : current.baseUrl,
       customProviderUrl:
         input.customProviderUrl !== undefined
-          ? input.customProviderUrl ?? null
+          ? (input.customProviderUrl ?? null)
           : current.customProviderUrl,
     };
     await platformSettingRepository.set(KEY_MARKET_PRICE_CONFIG, next, {
@@ -545,9 +556,10 @@ export class AdminSettingsService {
     return updated;
   }
 
-  async getNotificationPreferences(
-    actor: { userId: string; role: string },
-  ): Promise<NotificationPreferenceDto[]> {
+  async getNotificationPreferences(actor: {
+    userId: string;
+    role: string;
+  }): Promise<NotificationPreferenceDto[]> {
     ensureAdminOrThrow(actor);
     return notificationPreferenceRepository.getForUser(actor.userId);
   }
@@ -584,7 +596,12 @@ export class AdminSettingsService {
       await prisma.$queryRawUnsafe<[{ ok: 1 }]>("SELECT 1::int AS ok LIMIT 1");
       subsystems.push({ name: "DATABASE", status: "OPERATIONAL", message: "connected", checkedAt });
     } catch {
-      subsystems.push({ name: "DATABASE", status: "UNAVAILABLE", message: "health query failed", checkedAt });
+      subsystems.push({
+        name: "DATABASE",
+        status: "UNAVAILABLE",
+        message: "health query failed",
+        checkedAt,
+      });
     }
 
     try {
@@ -605,7 +622,12 @@ export class AdminSettingsService {
         });
       }
     } catch {
-      subsystems.push({ name: "REDIS", status: "NOT_CONFIGURED", message: "redis disabled", checkedAt });
+      subsystems.push({
+        name: "REDIS",
+        status: "NOT_CONFIGURED",
+        message: "redis disabled",
+        checkedAt,
+      });
     }
 
     try {
@@ -617,15 +639,24 @@ export class AdminSettingsService {
         checkedAt,
       });
     } catch {
-      subsystems.push({ name: "NOTIFICATION", status: "DEGRADED", message: "notification table not reachable", checkedAt });
+      subsystems.push({
+        name: "NOTIFICATION",
+        status: "DEGRADED",
+        message: "notification table not reachable",
+        checkedAt,
+      });
     }
 
     try {
-      const analyticsHealth = await prisma.$queryRawUnsafe<[{ ok: number }]>("SELECT 1::int AS ok LIMIT 1").then(() => "OK").catch(() => "FAIL");
+      const analyticsHealth = await prisma
+        .$queryRawUnsafe<[{ ok: number }]>("SELECT 1::int AS ok LIMIT 1")
+        .then(() => "OK")
+        .catch(() => "FAIL");
       subsystems.push({
         name: "ANALYTICS",
         status: analyticsHealth === "OK" ? "OPERATIONAL" : "DEGRADED",
-        message: analyticsHealth === "OK" ? "analytics query layer reachable" : "analytics unavailable",
+        message:
+          analyticsHealth === "OK" ? "analytics query layer reachable" : "analytics unavailable",
         checkedAt,
       });
     } catch {
@@ -653,7 +684,12 @@ export class AdminSettingsService {
         checkedAt,
       });
     } catch {
-      subsystems.push({ name: "IOT", status: "NOT_CONFIGURED", message: "iot schema unavailable", checkedAt });
+      subsystems.push({
+        name: "IOT",
+        status: "NOT_CONFIGURED",
+        message: "iot schema unavailable",
+        checkedAt,
+      });
     }
 
     const worst = subsystems.reduce<SystemHealthDto["overall"]>((acc, s) => {
@@ -685,15 +721,34 @@ export class AdminSettingsService {
     return result;
   }
 
-  async resetSettingsPreview(
-    actor: { userId: string; role: string },
-  ): Promise<PlatformConfigPreviewDto> {
+  async resetSettingsPreview(actor: {
+    userId: string;
+    role: string;
+  }): Promise<PlatformConfigPreviewDto> {
     ensureAdminOrThrow(actor);
     const before = await platformSettingRepository.listAll();
     const beforeMap = new Map(before.map((s) => [s.key, s.value]));
-    const defaultsMap: Record<string, { value: unknown; category: string; dataType?: PlatformSettingDto["dataType"]; isPublic?: boolean }> = {
-      [KEY_MARKET_PRICE_CONFIG]: { value: DEFAULT_MARKET_PRICE_CONFIG, category: "MARKET_PRICE", dataType: "json", isPublic: false },
-      [KEY_STORAGE_HUB_CONFIG]: { value: DEFAULT_STORAGE_HUB_CONFIG, category: "STORAGE_HUB", dataType: "json", isPublic: false },
+    const defaultsMap: Record<
+      string,
+      {
+        value: unknown;
+        category: string;
+        dataType?: PlatformSettingDto["dataType"];
+        isPublic?: boolean;
+      }
+    > = {
+      [KEY_MARKET_PRICE_CONFIG]: {
+        value: DEFAULT_MARKET_PRICE_CONFIG,
+        category: "MARKET_PRICE",
+        dataType: "json",
+        isPublic: false,
+      },
+      [KEY_STORAGE_HUB_CONFIG]: {
+        value: DEFAULT_STORAGE_HUB_CONFIG,
+        category: "STORAGE_HUB",
+        dataType: "json",
+        isPublic: false,
+      },
     };
     const changed: PlatformConfigPreviewDto["changed"] = [];
     const unchanged: string[] = [];
@@ -705,7 +760,9 @@ export class AdminSettingsService {
         unchanged.push(key);
       }
     }
-    const currentCommissionNames = new Set((await commissionRepository.listAll()).map((c) => c.name));
+    const currentCommissionNames = new Set(
+      (await commissionRepository.listAll()).map((c) => c.name),
+    );
     for (const key of Object.keys(COMMISSION_DEFAULTS) as CommissionKey[]) {
       if (!currentCommissionNames.has(key)) {
         changed.push({ key, before: null, after: COMMISSION_DEFAULTS[key] });
@@ -726,9 +783,27 @@ export class AdminSettingsService {
         statusCode: 400,
       });
     }
-    const defaultsMap: Record<string, { value: unknown; category: string; dataType?: PlatformSettingDto["dataType"]; isPublic?: boolean }> = {
-      [KEY_MARKET_PRICE_CONFIG]: { value: DEFAULT_MARKET_PRICE_CONFIG, category: "MARKET_PRICE", dataType: "json", isPublic: false },
-      [KEY_STORAGE_HUB_CONFIG]: { value: DEFAULT_STORAGE_HUB_CONFIG, category: "STORAGE_HUB", dataType: "json", isPublic: false },
+    const defaultsMap: Record<
+      string,
+      {
+        value: unknown;
+        category: string;
+        dataType?: PlatformSettingDto["dataType"];
+        isPublic?: boolean;
+      }
+    > = {
+      [KEY_MARKET_PRICE_CONFIG]: {
+        value: DEFAULT_MARKET_PRICE_CONFIG,
+        category: "MARKET_PRICE",
+        dataType: "json",
+        isPublic: false,
+      },
+      [KEY_STORAGE_HUB_CONFIG]: {
+        value: DEFAULT_STORAGE_HUB_CONFIG,
+        category: "STORAGE_HUB",
+        dataType: "json",
+        isPublic: false,
+      },
     };
     const { changed, deleted } = await platformSettingRepository.resetToDefaults(defaultsMap);
     const defaults = Object.values(COMMISSION_DEFAULTS);

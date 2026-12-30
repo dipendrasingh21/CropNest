@@ -38,39 +38,39 @@ All design system files are in: `src/screens/farmer/`
 ### Primary Colors
 
 ```typescript
-colors.primary        // #10B981 - Emerald Green (main action color)
-colors.primaryLight   // #D1FAE5 - Light emerald (backgrounds, hover states)
-colors.primaryDark    // #047857 - Dark emerald (pressed states)
+colors.primary; // #10B981 - Emerald Green (main action color)
+colors.primaryLight; // #D1FAE5 - Light emerald (backgrounds, hover states)
+colors.primaryDark; // #047857 - Dark emerald (pressed states)
 ```
 
 ### Secondary Colors
 
 ```typescript
-colors.secondary      // #3B82F6 - Blue (secondary actions)
-colors.secondaryLight // #DBEAFE - Light blue
+colors.secondary; // #3B82F6 - Blue (secondary actions)
+colors.secondaryLight; // #DBEAFE - Light blue
 ```
 
 ### Status Colors
 
 ```typescript
-colors.success        // #10B981 - Green (positive states)
-colors.warning        // #F59E0B - Amber (warning states)
-colors.danger         // #EF4444 - Red (destructive actions)
-colors.info           // #3B82F6 - Blue (informational states)
+colors.success; // #10B981 - Green (positive states)
+colors.warning; // #F59E0B - Amber (warning states)
+colors.danger; // #EF4444 - Red (destructive actions)
+colors.info; // #3B82F6 - Blue (informational states)
 ```
 
 ### Neutral Colors
 
 ```typescript
-colors.white          // #FFFFFF - Pure white
-colors.surface        // #F8FAFC - Light surface background
-colors.surfaceLight   // #F1F5F9 - Lighter surface
-colors.border         // #E2E8F0 - Border/divider color
+colors.white; // #FFFFFF - Pure white
+colors.surface; // #F8FAFC - Light surface background
+colors.surfaceLight; // #F1F5F9 - Lighter surface
+colors.border; // #E2E8F0 - Border/divider color
 
-colors.textPrimary    // #1F2937 - Main text
-colors.textSecondary  // #6B7280 - Secondary text
-colors.textMuted      // #9CA3AF - Muted text
-colors.textInverse    // #FFFFFF - Text on dark backgrounds
+colors.textPrimary; // #1F2937 - Main text
+colors.textSecondary; // #6B7280 - Secondary text
+colors.textMuted; // #9CA3AF - Muted text
+colors.textInverse; // #FFFFFF - Text on dark backgrounds
 ```
 
 ### Usage
@@ -93,25 +93,25 @@ All typography styles are predefined with proper sizing and line heights:
 ### Heading Styles
 
 ```typescript
-typography.heading1  // 32px, 800 weight - Page titles
-typography.heading2  // 28px, 800 weight - Section titles
-typography.heading3  // 24px, 700 weight - Card titles
-typography.heading4  // 20px, 700 weight - Subsection titles
+typography.heading1; // 32px, 800 weight - Page titles
+typography.heading2; // 28px, 800 weight - Section titles
+typography.heading3; // 24px, 700 weight - Card titles
+typography.heading4; // 20px, 700 weight - Subsection titles
 ```
 
 ### Body Styles
 
 ```typescript
-typography.bodyLarge // 16px, 500 weight - Large body text
-typography.body      // 14px, 500 weight - Standard body text
-typography.bodySmall // 12px, 500 weight - Small body text
+typography.bodyLarge; // 16px, 500 weight - Large body text
+typography.body; // 14px, 500 weight - Standard body text
+typography.bodySmall; // 12px, 500 weight - Small body text
 ```
 
 ### Label & Caption
 
 ```typescript
-typography.label     // 12px, 600 weight - Form labels
-typography.caption   // 11px, 600 weight - Captions, hints
+typography.label; // 12px, 600 weight - Form labels
+typography.caption; // 11px, 600 weight - Captions, hints
 ```
 
 ### Usage
@@ -132,13 +132,13 @@ import { typography } from "./FarmerDesignSystem";
 Base spacing unit: **8px**
 
 ```typescript
-spacing.xs      // 4px   - Tight spacing
-spacing.sm      // 8px   - Small spacing
-spacing.md      // 12px  - Medium spacing
-spacing.lg      // 16px  - Large spacing (default)
-spacing.xl      // 20px  - Extra large
-spacing.xxl     // 24px  - 2X large
-spacing.xxxl    // 32px  - 3X large
+spacing.xs; // 4px   - Tight spacing
+spacing.sm; // 8px   - Small spacing
+spacing.md; // 12px  - Medium spacing
+spacing.lg; // 16px  - Large spacing (default)
+spacing.xl; // 20px  - Extra large
+spacing.xxl; // 24px  - 2X large
+spacing.xxxl; // 32px  - 3X large
 ```
 
 ### Usage
@@ -168,9 +168,11 @@ import { ScreenContainer } from "./FarmerDesignSystem";
 ```
 
 **Props:**
+
 - `children: ReactNode` - Screen content
 
 **Features:**
+
 - Automatic scrolling for overflow content
 - Proper padding and background color
 - Keyboard handling
@@ -192,11 +194,13 @@ import { HeroSection } from "./FarmerDesignSystem";
 ```
 
 **Props:**
+
 - `greeting: string` - Main greeting text
 - `subtitle?: string` - Optional subtitle
 - `userName?: string` - For avatar initial
 
 **Features:**
+
 - Large emoji greeting
 - Profile avatar with initials
 - Proper spacing and typography
@@ -221,6 +225,7 @@ const stats = [
 ```
 
 **Props (StatCardProps):**
+
 - `title: string` - Card title
 - `value: string` - Main value
 - `icon: string` - Emoji icon
@@ -228,6 +233,7 @@ const stats = [
 - `onPress?: () => void` - Optional tap handler
 
 **Features:**
+
 - Automatic 2-column grid
 - Icon background with color
 - Shadow effects
@@ -254,6 +260,7 @@ import { FeatureBanner } from "./FarmerDesignSystem";
 ```
 
 **Props:**
+
 - `smallText: string` - Label
 - `title: string` - Main title
 - `subtitle?: string` - Optional subtitle
@@ -264,6 +271,7 @@ import { FeatureBanner } from "./FarmerDesignSystem";
 - `color?: string` - Banner color (default: primary)
 
 **Features:**
+
 - Full-width banner
 - Left content, right illustration
 - Action button
@@ -319,6 +327,7 @@ import { PrimaryButton } from "./FarmerDesignSystem";
 ```
 
 **Props (ButtonProps):**
+
 - `label: string` - Button text
 - `onPress: () => void` - Tap handler
 - `disabled?: boolean` - Disable button
@@ -326,6 +335,7 @@ import { PrimaryButton } from "./FarmerDesignSystem";
 - `icon?: string` - Optional emoji icon
 
 **Features:**
+
 - Full width by default
 - Auto-adjust height
 - Loading spinner
@@ -351,6 +361,7 @@ const items = [
 ```
 
 **Props (MenuItemProps):**
+
 - `label: string` - Item label
 - `icon: string` - Emoji icon
 - `onPress: () => void` - Tap handler
@@ -358,6 +369,7 @@ const items = [
 - `subtitle?: string` - Optional subtitle
 
 **Features:**
+
 - 3-column responsive grid
 - Icon centered
 - Badge support for notifications
@@ -381,11 +393,13 @@ import { Card } from "./FarmerDesignSystem";
 ```
 
 **Props (CardProps):**
+
 - `children: ReactNode` - Card content
 - `onPress?: () => void` - Optional tap handler
 - `padding?: number` - Custom padding (default: spacing.lg)
 
 **Features:**
+
 - White background
 - Rounded corners
 - Shadow effects
@@ -412,6 +426,7 @@ import { InputField } from "./FarmerDesignSystem";
 ```
 
 **Props (InputFieldProps):**
+
 - `label: string` - Field label
 - `placeholder?: string` - Placeholder text
 - `value: string` - Current value
@@ -422,6 +437,7 @@ import { InputField } from "./FarmerDesignSystem";
 - `error?: string` - Error message
 
 **Features:**
+
 - Integrated label
 - Icon support
 - Error state styling
@@ -445,11 +461,13 @@ import { SectionHeader } from "./FarmerDesignSystem";
 ```
 
 **Props:**
+
 - `title: string` - Header title
 - `subtitle?: string` - Optional subtitle
 - `action?: () => void` - Optional tap handler
 
 **Features:**
+
 - Large title typography
 - Subtitle in muted color
 - Optional action arrow
@@ -474,6 +492,7 @@ import { EmptyState } from "./FarmerDesignSystem";
 ```
 
 **Props:**
+
 - `icon: string` - Large emoji icon
 - `title: string` - Title
 - `message: string` - Description message
@@ -481,6 +500,7 @@ import { EmptyState } from "./FarmerDesignSystem";
 - `actionLabel?: string` - Button text
 
 **Features:**
+
 - Large icon display
 - Centered layout
 - Optional call-to-action button
@@ -503,6 +523,7 @@ import { Divider } from "./FarmerDesignSystem";
 ```
 
 **Props:**
+
 - `margin?: number` - Vertical margin (default: spacing.lg)
 
 ---
@@ -512,10 +533,10 @@ import { Divider } from "./FarmerDesignSystem";
 ### Example 1: Complete Farm List Screen
 
 ```typescript
-import { 
-  ScreenContainer, 
-  SectionHeader, 
-  Card, 
+import {
+  ScreenContainer,
+  SectionHeader,
+  Card,
   PrimaryButton,
   EmptyState,
   typography,
@@ -531,7 +552,7 @@ export function FarmerFarmsScreen({ navigation }) {
   return (
     <ScreenContainer>
       <SectionHeader title="Your Farms" subtitle="Manage all farms" />
-      
+
       {farms.length === 0 ? (
         <EmptyState
           icon="🌾"
@@ -620,7 +641,7 @@ export function MarketplaceScreen({ navigation }) {
         greeting={`Hello, ${user.name} 👋`}
         userName={user.name}
       />
-      
+
       <FeatureBanner
         smallText="Smart Rate Advisor"
         title="Tomato prices rising"
@@ -654,6 +675,7 @@ export function MarketplaceScreen({ navigation }) {
 ### 1. **Always Use the Design System**
 
 ✅ **Do:**
+
 ```typescript
 import { PrimaryButton, colors, typography } from "./FarmerDesignSystem";
 
@@ -662,6 +684,7 @@ import { PrimaryButton, colors, typography } from "./FarmerDesignSystem";
 ```
 
 ❌ **Don't:**
+
 ```typescript
 <Pressable style={{ backgroundColor: '#10B981', padding: 16 }}>
   <Text style={{ fontSize: 18, fontWeight: '700' }}>Submit</Text>
@@ -671,6 +694,7 @@ import { PrimaryButton, colors, typography } from "./FarmerDesignSystem";
 ### 2. **Use Consistent Spacing**
 
 ✅ **Do:**
+
 ```typescript
 import { spacing } from "./FarmerDesignSystem";
 
@@ -678,6 +702,7 @@ import { spacing } from "./FarmerDesignSystem";
 ```
 
 ❌ **Don't:**
+
 ```typescript
 <View style={{ padding: 16, gap: 12 }} />
 ```
@@ -685,6 +710,7 @@ import { spacing } from "./FarmerDesignSystem";
 ### 3. **Combine Styles Properly**
 
 ✅ **Do:**
+
 ```typescript
 <Text style={[typography.heading4, { color: colors.primary }]}>
   Title
@@ -692,6 +718,7 @@ import { spacing } from "./FarmerDesignSystem";
 ```
 
 ❌ **Don't:**
+
 ```typescript
 <Text style={{ fontSize: 20, fontWeight: '700', color: '#10B981' }}>
   Title
@@ -701,6 +728,7 @@ import { spacing } from "./FarmerDesignSystem";
 ### 4. **Use Semantic Colors**
 
 ✅ **Do:**
+
 ```typescript
 <Text style={{ color: colors.danger }}>Error message</Text>
 <Text style={{ color: colors.success }}>Success message</Text>
@@ -708,6 +736,7 @@ import { spacing } from "./FarmerDesignSystem";
 ```
 
 ❌ **Don't:**
+
 ```typescript
 <Text style={{ color: '#EF4444' }}>Error</Text>
 <Text style={{ color: '#10B981' }}>Success</Text>
@@ -716,6 +745,7 @@ import { spacing } from "./FarmerDesignSystem";
 ### 5. **Build Screens with Components**
 
 ✅ **Do:**
+
 ```typescript
 <ScreenContainer>
   <SectionHeader title="Title" />
@@ -725,6 +755,7 @@ import { spacing } from "./FarmerDesignSystem";
 ```
 
 ❌ **Don't:**
+
 ```typescript
 <ScrollView>
   <View>
@@ -802,6 +833,7 @@ The design system handles responsiveness automatically:
 To add new components:
 
 1. **Add to `FarmerDesignSystem.tsx`**:
+
 ```typescript
 export function MyNewComponent({ prop1, prop2 }) {
   return (
@@ -813,6 +845,7 @@ export function MyNewComponent({ prop1, prop2 }) {
 ```
 
 2. **Add styles**:
+
 ```typescript
 const styles = StyleSheet.create({
   myComponent: {
@@ -822,12 +855,14 @@ const styles = StyleSheet.create({
 ```
 
 3. **Export from the file**:
+
 ```typescript
 // Already at the top of the file
 export function MyNewComponent(...) { ... }
 ```
 
 4. **Use in screens**:
+
 ```typescript
 import { MyNewComponent } from "./FarmerDesignSystem";
 ```
@@ -836,38 +871,38 @@ import { MyNewComponent } from "./FarmerDesignSystem";
 
 ## Color Reference Chart
 
-| Name | Hex | Use Case |
-|------|-----|----------|
-| Primary | #10B981 | Main actions, success |
-| Primary Light | #D1FAE5 | Backgrounds, hover |
-| Primary Dark | #047857 | Active/pressed states |
-| Secondary | #3B82F6 | Alternative actions |
-| Success | #10B981 | Positive feedback |
-| Warning | #F59E0B | Cautions, alerts |
-| Danger | #EF4444 | Destructive actions |
-| Info | #3B82F6 | Information |
-| White | #FFFFFF | Card backgrounds |
-| Surface | #F8FAFC | Screen background |
-| Border | #E2E8F0 | Dividers, borders |
-| Text Primary | #1F2937 | Main text |
-| Text Secondary | #6B7280 | Secondary text |
-| Text Muted | #9CA3AF | Tertiary text |
+| Name           | Hex     | Use Case              |
+| -------------- | ------- | --------------------- |
+| Primary        | #10B981 | Main actions, success |
+| Primary Light  | #D1FAE5 | Backgrounds, hover    |
+| Primary Dark   | #047857 | Active/pressed states |
+| Secondary      | #3B82F6 | Alternative actions   |
+| Success        | #10B981 | Positive feedback     |
+| Warning        | #F59E0B | Cautions, alerts      |
+| Danger         | #EF4444 | Destructive actions   |
+| Info           | #3B82F6 | Information           |
+| White          | #FFFFFF | Card backgrounds      |
+| Surface        | #F8FAFC | Screen background     |
+| Border         | #E2E8F0 | Dividers, borders     |
+| Text Primary   | #1F2937 | Main text             |
+| Text Secondary | #6B7280 | Secondary text        |
+| Text Muted     | #9CA3AF | Tertiary text         |
 
 ---
 
 ## Typography Reference Chart
 
-| Style | Size | Weight | Use Case |
-|-------|------|--------|----------|
-| Heading 1 | 32px | 800 | Page titles |
-| Heading 2 | 28px | 800 | Section titles |
-| Heading 3 | 24px | 700 | Card titles |
-| Heading 4 | 20px | 700 | Subsections |
-| Body Large | 16px | 500 | Large content |
-| Body | 14px | 500 | Standard text |
-| Body Small | 12px | 500 | Small content |
-| Label | 12px | 600 | Form labels |
-| Caption | 11px | 600 | Hints, captions |
+| Style      | Size | Weight | Use Case        |
+| ---------- | ---- | ------ | --------------- |
+| Heading 1  | 32px | 800    | Page titles     |
+| Heading 2  | 28px | 800    | Section titles  |
+| Heading 3  | 24px | 700    | Card titles     |
+| Heading 4  | 20px | 700    | Subsections     |
+| Body Large | 16px | 500    | Large content   |
+| Body       | 14px | 500    | Standard text   |
+| Body Small | 12px | 500    | Small content   |
+| Label      | 12px | 600    | Form labels     |
+| Caption    | 11px | 600    | Hints, captions |
 
 ---
 

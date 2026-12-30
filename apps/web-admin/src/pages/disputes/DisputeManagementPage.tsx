@@ -20,24 +20,24 @@ function formatDate(value?: string | Date | null): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, { 
-    month: "short", 
-    day: "2-digit", 
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "2-digit",
     year: "numeric",
-    hour: "2-digit", 
-    minute: "2-digit" 
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
 function getDisputeStatusClass(status: string): string {
   const statusColors: Record<string, string> = {
-    OPEN: 'status-badge--danger',
-    UNDER_REVIEW: 'status-badge--warning',
-    ESCALATED: 'status-badge--danger',
-    RESOLVED: 'status-badge--success',
-    REJECTED: 'status-badge--muted',
+    OPEN: "status-badge--danger",
+    UNDER_REVIEW: "status-badge--warning",
+    ESCALATED: "status-badge--danger",
+    RESOLVED: "status-badge--success",
+    REJECTED: "status-badge--muted",
   };
-  return statusColors[status] || 'status-badge--muted';
+  return statusColors[status] || "status-badge--muted";
 }
 
 export function DisputeManagementPage() {
@@ -81,8 +81,16 @@ export function DisputeManagementPage() {
     { name: "Open", value: summary.open, color: "#DC2626" },
     { name: "Under Review", value: summary.underReview, color: "#D97706" },
     { name: "Escalated", value: summary.escalated, color: "#7C3AED" },
-    { name: "Resolved", value: disputes.filter((item) => item.status === "RESOLVED").length, color: "#16A34A" },
-    { name: "Rejected", value: disputes.filter((item) => item.status === "REJECTED").length, color: "#6B7280" },
+    {
+      name: "Resolved",
+      value: disputes.filter((item) => item.status === "RESOLVED").length,
+      color: "#16A34A",
+    },
+    {
+      name: "Rejected",
+      value: disputes.filter((item) => item.status === "REJECTED").length,
+      color: "#6B7280",
+    },
   ];
 
   if (isLoading) {
@@ -115,8 +123,16 @@ export function DisputeManagementPage() {
 
       <div className="admin-kpi-chart-layout">
         <div className="admin-kpi-column">
-          <AdminMetricCard label="Total Disputes" value={summary.total} detail="Current result set" />
-          <AdminMetricCard label="Active / Open Cases" value={summary.active} detail={summary.active > 0 ? "Requires attention" : "No active disputes"} />
+          <AdminMetricCard
+            label="Total Disputes"
+            value={summary.total}
+            detail="Current result set"
+          />
+          <AdminMetricCard
+            label="Active / Open Cases"
+            value={summary.active}
+            detail={summary.active > 0 ? "Requires attention" : "No active disputes"}
+          />
         </div>
         <section className="admin-chart-panel" aria-label="Dispute status distribution">
           <header className="admin-chart-panel-header">
@@ -126,7 +142,12 @@ export function DisputeManagementPage() {
             </div>
           </header>
           <div className="admin-status-chart-body">
-            <AdminDonutChart data={disputeStatusData} centerValue={summary.total} centerLabel="Disputes" chartLabel="Dispute status distribution" />
+            <AdminDonutChart
+              data={disputeStatusData}
+              centerValue={summary.total}
+              centerLabel="Disputes"
+              chartLabel="Dispute status distribution"
+            />
             <AdminChartLegend data={disputeStatusData} />
           </div>
         </section>
@@ -138,7 +159,7 @@ export function DisputeManagementPage() {
           aria-label="Dispute status filter"
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as DisputeStatus | "ALL")}
-          style={{ minWidth: '180px' }}
+          style={{ minWidth: "180px" }}
         >
           <option value="ALL">All statuses</option>
           <option value="OPEN">Open</option>
@@ -153,63 +174,87 @@ export function DisputeManagementPage() {
         <table>
           <thead>
             <tr>
-              <th style={{ width: '15%' }}>Dispute ID</th>
-              <th style={{ width: '18%' }}>Claimant Name</th>
-              <th style={{ width: '15%' }}>Linked Order ID</th>
-              <th style={{ width: '20%' }}>Reason</th>
-              <th style={{ width: '12%' }}>Status</th>
-              <th style={{ width: '12%' }}>Updated</th>
-              <th style={{ width: '8%' }}>Action</th>
+              <th style={{ width: "15%" }}>Dispute ID</th>
+              <th style={{ width: "18%" }}>Claimant Name</th>
+              <th style={{ width: "15%" }}>Linked Order ID</th>
+              <th style={{ width: "20%" }}>Reason</th>
+              <th style={{ width: "12%" }}>Status</th>
+              <th style={{ width: "12%" }}>Updated</th>
+              <th style={{ width: "8%" }}>Action</th>
             </tr>
           </thead>
           <tbody>
             {disputes.length === 0 ? (
-              <tr><td colSpan={7}><EmptyState title="No disputes found" message="There are no disputes matching the current status filter." /></td></tr>
-            ) : disputes.map((dispute) => (
-              <tr key={dispute.id}>
-                <td>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--primary)', fontFamily: 'monospace' }}>
-                    {dispute.id.slice(0, 8)}...
-                  </div>
-                </td>
-                <td>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-                    {dispute.claimantName ?? "Unknown"}
-                  </div>
-                </td>
-                <td style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                  {dispute.orderNumber ?? dispute.orderId?.slice(0, 12) ?? "—"}
-                </td>
-                <td>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                    {dispute.reason}
-                  </div>
-                </td>
-                <td>
-                  <span className={`status-badge ${getDisputeStatusClass(dispute.status)}`}>
-                    <span className="status-badge-dot"></span>
-                    {disputeStatusLabels[dispute.status] ?? dispute.status}
-                  </span>
-                </td>
-                <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  {formatDate(dispute.updatedAt)}
-                </td>
-                <td>
-                  <Link to={`/admin/disputes/${dispute.id}`}>
-                    <button 
-                      className="primary-button" 
-                      style={{ 
-                        padding: '6px 12px', 
-                        fontSize: '0.85rem',
-                        background: 'linear-gradient(135deg, #A33B08 0%, #802300 100%)'
-                      }}
-                    >
-                      Review
-                    </button>
-                  </Link>
+              <tr>
+                <td colSpan={7}>
+                  <EmptyState
+                    title="No disputes found"
+                    message="There are no disputes matching the current status filter."
+                  />
                 </td>
               </tr>
-            ))}
+            ) : (
+              disputes.map((dispute) => (
+                <tr key={dispute.id}>
+                  <td>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        fontSize: "0.85rem",
+                        color: "var(--primary)",
+                        fontFamily: "monospace",
+                      }}
+                    >
+                      {dispute.id.slice(0, 8)}...
+                    </div>
+                  </td>
+                  <td>
+                    <div
+                      style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-primary)" }}
+                    >
+                      {dispute.claimantName ?? "Unknown"}
+                    </div>
+                  </td>
+                  <td
+                    style={{
+                      fontSize: "0.85rem",
+                      color: "var(--text-secondary)",
+                      fontFamily: "monospace",
+                    }}
+                  >
+                    {dispute.orderNumber ?? dispute.orderId?.slice(0, 12) ?? "—"}
+                  </td>
+                  <td>
+                    <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                      {dispute.reason}
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`status-badge ${getDisputeStatusClass(dispute.status)}`}>
+                      <span className="status-badge-dot"></span>
+                      {disputeStatusLabels[dispute.status] ?? dispute.status}
+                    </span>
+                  </td>
+                  <td style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+                    {formatDate(dispute.updatedAt)}
+                  </td>
+                  <td>
+                    <Link to={`/admin/disputes/${dispute.id}`}>
+                      <button
+                        className="primary-button"
+                        style={{
+                          padding: "6px 12px",
+                          fontSize: "0.85rem",
+                          background: "linear-gradient(135deg, #A33B08 0%, #802300 100%)",
+                        }}
+                      >
+                        Review
+                      </button>
+                    </Link>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

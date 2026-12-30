@@ -105,7 +105,11 @@ export function FarmerNavigator(): React.ReactElement {
         component={FarmerProfileScreen}
         options={{ title: "Profile" }}
       />
-      <Stack.Screen name="FpoDirectory" component={FpoDirectoryScreen} options={{ title: "Join an FPO" }} />
+      <Stack.Screen
+        name="FpoDirectory"
+        component={FpoDirectoryScreen}
+        options={{ title: "Join an FPO" }}
+      />
       <Stack.Screen name="FarmerFarms" component={FarmerFarmsScreen} options={{ title: "Farms" }} />
       <Stack.Screen name="CreateFarm" component={FarmFormScreen} options={{ title: "Add Farm" }} />
       <Stack.Screen name="EditFarm" component={FarmFormScreen} options={{ title: "Edit farm" }} />

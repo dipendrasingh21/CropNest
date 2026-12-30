@@ -52,8 +52,7 @@ export const privacyService = {
     return latestVersions.filter(
       (version) =>
         !accepted.some(
-          (record) =>
-            record.termsVersionId === version.id && record.consentType === version.type,
+          (record) => record.termsVersionId === version.id && record.consentType === version.type,
         ),
     );
   },
@@ -255,7 +254,10 @@ export const privacyService = {
     assertAuditReason(input.auditReason);
     const request = await prisma.dataRequest.findUnique({ where: { id: input.requestId } });
     if (!request) {
-      throw new AppError("Data request not found", { code: "DATA_REQUEST_NOT_FOUND", statusCode: 404 });
+      throw new AppError("Data request not found", {
+        code: "DATA_REQUEST_NOT_FOUND",
+        statusCode: 404,
+      });
     }
     if (request.requestType === "ACCESS") {
       throw new AppError("Access requests are fulfilled directly by the data summary endpoint", {
@@ -271,7 +273,11 @@ export const privacyService = {
     }
     const approved = await prisma.dataRequest.update({
       where: { id: request.id },
-      data: { status: "APPROVED", processedBy: input.actorId, processingNotes: "Approved for execution" },
+      data: {
+        status: "APPROVED",
+        processedBy: input.actorId,
+        processingNotes: "Approved for execution",
+      },
     });
     await immutableAuditLogService.record({
       actorId: input.actorId,
@@ -299,7 +305,10 @@ export const privacyService = {
     assertAuditReason(input.auditReason);
     const request = await prisma.dataRequest.findUnique({ where: { id: input.requestId } });
     if (!request) {
-      throw new AppError("Data request not found", { code: "DATA_REQUEST_NOT_FOUND", statusCode: 404 });
+      throw new AppError("Data request not found", {
+        code: "DATA_REQUEST_NOT_FOUND",
+        statusCode: 404,
+      });
     }
     if (request.status !== "APPROVED" || !["CORRECTION", "ERASURE"].includes(request.requestType)) {
       throw new AppError("An approved correction or erasure request is required", {
@@ -317,7 +326,10 @@ export const privacyService = {
           ? (request.details as Record<string, unknown>)
           : {};
       const entries = Object.entries(details);
-      if (entries.length === 0 || entries.some(([key]) => !allowedFields.includes(key as (typeof allowedFields)[number]))) {
+      if (
+        entries.length === 0 ||
+        entries.some(([key]) => !allowedFields.includes(key as (typeof allowedFields)[number]))
+      ) {
         throw new AppError("Correction requests may only change name, email, phone, or avatarUrl", {
           code: "DATA_CORRECTION_FIELDS_INVALID",
           statusCode: 422,
@@ -326,22 +338,37 @@ export const privacyService = {
       for (const [key, value] of entries) {
         if (key === "name") {
           if (typeof value !== "string" || value.trim().length < 1 || value.trim().length > 255) {
-            throw new AppError("Corrected name is invalid", { code: "DATA_CORRECTION_INVALID", statusCode: 422 });
+            throw new AppError("Corrected name is invalid", {
+              code: "DATA_CORRECTION_INVALID",
+              statusCode: 422,
+            });
           }
           correction.name = value.trim();
         } else if (key === "email") {
-          if (value !== null && (typeof value !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
-            throw new AppError("Corrected email is invalid", { code: "DATA_CORRECTION_INVALID", statusCode: 422 });
+          if (
+            value !== null &&
+            (typeof value !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+          ) {
+            throw new AppError("Corrected email is invalid", {
+              code: "DATA_CORRECTION_INVALID",
+              statusCode: 422,
+            });
           }
           correction.email = value as string | null;
         } else if (key === "phone") {
           if (value !== null && (typeof value !== "string" || !/^\+?\d{10,15}$/.test(value))) {
-            throw new AppError("Corrected phone is invalid", { code: "DATA_CORRECTION_INVALID", statusCode: 422 });
+            throw new AppError("Corrected phone is invalid", {
+              code: "DATA_CORRECTION_INVALID",
+              statusCode: 422,
+            });
           }
           correction.phone = value as string | null;
         } else {
           if (value !== null && (typeof value !== "string" || !/^https:\/\//.test(value))) {
-            throw new AppError("Corrected avatar URL must use HTTPS", { code: "DATA_CORRECTION_INVALID", statusCode: 422 });
+            throw new AppError("Corrected avatar URL must use HTTPS", {
+              code: "DATA_CORRECTION_INVALID",
+              statusCode: 422,
+            });
           }
           correction.avatarUrl = value as string | null;
         }

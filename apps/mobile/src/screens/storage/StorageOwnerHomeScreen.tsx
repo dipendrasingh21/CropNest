@@ -1,5 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useAuthStore } from "../../stores/auth.store";
@@ -17,13 +24,16 @@ type NavigationProp = NativeStackNavigationProp<StorageOwnerStackParamList>;
 export function StorageOwnerHomeScreen(): React.ReactElement {
   const user = useAuthStore((state) => state.user);
   const navigation = useNavigation<NavigationProp>();
-  
+
   const { data: facilities, isLoading: facilitiesLoading } = useOwnerFacilitiesQuery();
   const { data: bookingsData, isLoading: bookingsLoading } = useOwnerBookingsQuery();
 
   const facilitiesCount = facilities?.length ?? 0;
-  const activeBookingsCount = bookingsData?.items.filter(b => b.status === "ACTIVE" || b.status === "CONFIRMED").length ?? 0;
-  const totalCapacity = facilities?.reduce((sum, f) => sum + parseFloat(f.totalCapacityKg || "0"), 0) ?? 0;
+  const activeBookingsCount =
+    bookingsData?.items.filter((b) => b.status === "ACTIVE" || b.status === "CONFIRMED").length ??
+    0;
+  const totalCapacity =
+    facilities?.reduce((sum, f) => sum + parseFloat(f.totalCapacityKg || "0"), 0) ?? 0;
 
   return (
     <ScrollView style={styles.container}>
@@ -53,7 +63,9 @@ export function StorageOwnerHomeScreen(): React.ReactElement {
           {facilitiesLoading ? (
             <ActivityIndicator size="small" color="#4a90e2" />
           ) : (
-            <Text style={styles.statValue}>{totalCapacity > 0 ? `${(totalCapacity / 1000).toFixed(1)}t` : "—"}</Text>
+            <Text style={styles.statValue}>
+              {totalCapacity > 0 ? `${(totalCapacity / 1000).toFixed(1)}t` : "—"}
+            </Text>
           )}
           <Text style={styles.statLabel}>Total Capacity</Text>
         </View>
@@ -61,28 +73,28 @@ export function StorageOwnerHomeScreen(): React.ReactElement {
 
       <View style={styles.actionsContainer}>
         <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.actionCard}
           onPress={() => navigation.navigate("OwnerFacilities")}
         >
           <Text style={styles.actionTitle}>View My Facilities</Text>
           <Text style={styles.actionSubtitle}>Manage your storage facilities</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.actionCard}
           onPress={() => navigation.navigate("OwnerBookings")}
         >
           <Text style={styles.actionTitle}>View Bookings</Text>
           <Text style={styles.actionSubtitle}>Manage facility bookings</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.actionCard}
           onPress={() => navigation.navigate("CreateFacility")}
         >
           <Text style={styles.actionTitle}>Add New Facility</Text>
           <Text style={styles.actionSubtitle}>Register a new storage facility</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.actionCard}
           onPress={() => navigation.navigate("StorageOwnerProfile")}
         >
