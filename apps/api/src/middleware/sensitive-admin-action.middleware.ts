@@ -36,7 +36,7 @@ function isSensitiveAdminMutation(request: Request): boolean {
     /^\/settings\/(?:revoke-sessions|change-password)$/,
     /^\/system\/(?:cache\/clear)/,
     /^\/users\/[^/]+$/,
-    /^\/users\/(?:create-admin|.+\/(?:roles?|ban|block|restore|enforcement|reactivate|verification|appeal))/,
+    /^\/users\/(?:create-admin|.+\/(?:roles?|permissions|ban|block|restore|enforcement|reactivate|verification|appeal))/,
     /^\/privacy\/(?:terms-versions|data-requests)/,
     /^\/fpo\/(?:organizations|payouts)/,
   ].some((pattern) => pattern.test(path));

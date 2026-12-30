@@ -74,10 +74,16 @@ export const enforcementService = {
 
     const target = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, phone: true, status: true },
+      select: { id: true, phone: true, status: true, role: true },
     });
     if (!target) {
       throw new AppError("User not found", { code: "USER_NOT_FOUND", statusCode: 404 });
+    }
+    if (target.role === "SUPER_ADMIN") {
+      throw new AppError("Super Admin accounts cannot be restricted through enforcement", {
+        code: "FORBIDDEN_TARGET",
+        statusCode: 403,
+      });
     }
 
     const tier = input.tier as EnforcementTier;

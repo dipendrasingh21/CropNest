@@ -44,6 +44,7 @@ describe("enforcement, blacklist, and evidence reactivation", () => {
       id: "target-1",
       phone: "+919876543210",
       status: "ACTIVE",
+      role: "BUYER",
     });
     (prisma.enforcementAction.findFirst as jest.Mock).mockResolvedValue(null);
     (prisma.$transaction as jest.Mock).mockImplementation((operation: (transaction: typeof tx) => unknown) =>
@@ -91,6 +92,29 @@ describe("enforcement, blacklist, and evidence reactivation", () => {
     if (tier === "TEMPORARY_SUSPENSION" || tier === "PERMANENT_BAN") {
       expect(refreshSessionRepository.revokeAllUserSessions).toHaveBeenCalledWith("target-1");
     }
+  });
+
+  it("does not allow enforcement to remove a SUPER_ADMIN account", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      id: "target-1",
+      phone: null,
+      status: "ACTIVE",
+      role: "SUPER_ADMIN",
+    });
+
+    await expect(
+      enforcementService.apply(
+        { userId: "admin-1", role: "SUPER_ADMIN" },
+        "target-1",
+        {
+          tier: "PERMANENT_BAN",
+          reason: "Administrative policy enforcement",
+          auditReason: "Reviewed administrator account",
+        },
+        {},
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it("creates an Operations handoff and notifications for active trips and storage bookings", async () => {

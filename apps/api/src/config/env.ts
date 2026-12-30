@@ -95,13 +95,9 @@ export function getAllowedOrigins(
     throw new Error("Environment validation failed: CORS_ORIGIN must be provided in production");
   }
 
-  const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : ["http://localhost:5173"];
-
-  if (nodeEnv === "development") {
-    return [...new Set([...allowedOrigins, "http://localhost:19006", "http://127.0.0.1:19006"])];
-  }
-
-  return allowedOrigins;
+  return configuredOrigins.length > 0
+    ? [...new Set(configuredOrigins)]
+    : ["http://localhost:5173", "http://localhost:5174"];
 }
 
 export type Environment = {

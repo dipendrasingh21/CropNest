@@ -1,11 +1,20 @@
-import { adminPermissionMiddleware, requiredAdminPermission } from "../src/middleware/admin-permission.middleware";
+import {
+  ADMIN_ROUTE_ROLES,
+  adminPermissionMiddleware,
+  requiredAdminPermission,
+  superAdminOnlyAdminRouteMiddleware,
+} from "../src/middleware/admin-permission.middleware";
+import { requireRole } from "../src/middleware/role.middleware";
 import { sensitiveAdminActionMiddleware } from "../src/middleware/sensitive-admin-action.middleware";
 import { prisma } from "../src/lib/prisma";
 import { mfaService } from "../src/modules/auth/mfa.service";
 import { immutableAuditLogService } from "../src/modules/audit-logs/immutable-audit-log.service";
 
 jest.mock("../src/lib/prisma", () => ({
-  prisma: { adminPermissionAssignment: { findMany: jest.fn() } },
+  prisma: {
+    adminPermissionAssignment: { findMany: jest.fn() },
+    userRoleAssignment: { findFirst: jest.fn() },
+  },
 }));
 jest.mock("../src/modules/auth/mfa.service", () => ({ mfaService: { verifyAction: jest.fn() } }));
 jest.mock("../src/modules/audit-logs/immutable-audit-log.service", () => ({
@@ -64,6 +73,62 @@ describe("admin permission and sensitive-action middleware", () => {
       financeNext,
     );
     expect(financeNext).toHaveBeenCalledWith();
+  });
+
+  it("denies non-admin roles on admin endpoints", async () => {
+    const request = makeRequest("FARMER", "/orders");
+    const next = jest.fn();
+
+    await requireRole(...ADMIN_ROUTE_ROLES)(request, {} as any, next);
+
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "FORBIDDEN", statusCode: 403 }),
+    );
+  });
+
+  it("denies ADMIN on routes reserved for SUPER_ADMIN before sensitive-action checks", () => {
+    const next = jest.fn();
+
+    superAdminOnlyAdminRouteMiddleware(
+      makeRequest("ADMIN", "/users/user-2/roles", "DELETE"),
+      {} as any,
+      next,
+    );
+
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "FORBIDDEN", statusCode: 403 }),
+    );
+  });
+
+  it("maps admin-side endpoints outside /admin to permissions", () => {
+    expect(requiredAdminPermission({
+      baseUrl: "/api/v1/users",
+      path: "/user-2",
+    } as any)).toBe("USER_MANAGEMENT");
+    expect(requiredAdminPermission({
+      baseUrl: "/api/admin/transport-rates",
+      path: "/",
+    } as any)).toBe("TRANSPORT_MANAGEMENT");
+    expect(requiredAdminPermission({
+      baseUrl: "/api/v1/disputes",
+      path: "/case-1/status",
+    } as any)).toBe("DISPUTE_MANAGEMENT");
+    expect(requiredAdminPermission({
+      baseUrl: "/api/v1/iot",
+      path: "/alerts",
+    } as any)).toBe("IOT_MONITORING");
+    expect(requiredAdminPermission({
+      baseUrl: "/api/v1/market-prices",
+      path: "/latest",
+    } as any)).toBe("MARKET_PRICE_SYNC");
+    expect(requiredAdminPermission({
+      baseUrl: "/api/v1/notifications",
+      path: "/system",
+    } as any)).toBe("CONFIGURATION");
+    expect(requiredAdminPermission({
+      baseUrl: "/api/v1/admin",
+      path: "/users/user-2/permissions",
+    } as any)).toBe("ROLE_ASSIGNMENT");
   });
 
   it("requires MFA and a meaningful reason and writes the reason into the immutable audit log", async () => {

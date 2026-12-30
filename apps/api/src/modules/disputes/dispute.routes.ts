@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import { validateBody, validateQuery } from "../../middleware/validation.middleware";
 import {
   createDisputeSchema,
@@ -17,7 +18,7 @@ import {
 export const disputeRouter = Router();
 
 // All dispute endpoints require authentication
-disputeRouter.use(authMiddleware);
+disputeRouter.use(authMiddleware, adminPermissionForAdminActorMiddleware);
 
 // User endpoints: Create and list own/participating disputes
 disputeRouter.post("/", validateBody(createDisputeSchema), createDisputeController);

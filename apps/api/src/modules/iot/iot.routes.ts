@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import { validateBody, validateQuery } from "../../middleware/validation.middleware";
 import {
   alertQuerySchema,
@@ -26,23 +27,22 @@ import {
 } from "./iot.controller";
 
 export const iotRouter = Router();
+iotRouter.use(authMiddleware, adminPermissionForAdminActorMiddleware);
 
 // Devices
 iotRouter.post(
   "/devices",
-  authMiddleware,
   validateBody(registerDeviceSchema),
   registerDeviceController,
 );
 
-iotRouter.get("/devices", authMiddleware, listDevicesController);
+iotRouter.get("/devices", listDevicesController);
 
-iotRouter.get("/devices/:id", authMiddleware, getDeviceController);
+iotRouter.get("/devices/:id", getDeviceController);
 
 // Telemetry Ingestion
 iotRouter.post(
   "/telemetry",
-  authMiddleware,
   validateBody(ingestTelemetrySchema),
   ingestTelemetryController,
 );
@@ -50,37 +50,33 @@ iotRouter.post(
 // Telemetry Retrieval
 iotRouter.get(
   "/telemetry/latest",
-  authMiddleware,
   validateQuery(latestTelemetryQuerySchema),
   getLatestTelemetryGlobalController,
 );
 
 iotRouter.get(
   "/telemetry",
-  authMiddleware,
   validateQuery(globalTelemetryQuerySchema),
   getTelemetryController,
 );
 
-iotRouter.get("/devices/:id/latest", authMiddleware, getLatestTelemetryController);
+iotRouter.get("/devices/:id/latest", getLatestTelemetryController);
 
 iotRouter.get(
   "/devices/:id/telemetry",
-  authMiddleware,
   validateQuery(telemetryQuerySchema),
   getTelemetryHistoryController,
 );
 
 // Cold-Chain Threshold Alerts
-iotRouter.get("/alerts", authMiddleware, validateQuery(alertQuerySchema), listAlertsController);
+iotRouter.get("/alerts", validateQuery(alertQuerySchema), listAlertsController);
 
-iotRouter.get("/alerts/:id", authMiddleware, getAlertController);
+iotRouter.get("/alerts/:id", getAlertController);
 
-iotRouter.patch("/alerts/:id/resolve", authMiddleware, resolveAlertController);
+iotRouter.patch("/alerts/:id/resolve", resolveAlertController);
 
 iotRouter.patch(
   "/alerts/:id/status",
-  authMiddleware,
   validateBody(updateAlertStatusSchema),
   updateAlertStatusController,
 );

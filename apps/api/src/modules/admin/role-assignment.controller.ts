@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { UserRole } from "@scs/shared-types";
+import { Prisma } from "@prisma/client";
 import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { prisma } from "../../lib/prisma";
@@ -93,6 +94,36 @@ export async function revokeUserRoleController(
         });
       }
 
+      if (role === "SUPER_ADMIN") {
+        const remainingSuperAdminAssignments = await tx.userRoleAssignment.findMany({
+          where: {
+            userId,
+            role: "SUPER_ADMIN",
+            isActive: true,
+            NOT: { id: current.id },
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+          select: { id: true },
+        });
+        if (remainingSuperAdminAssignments.length === 0) {
+          const activeSuperAdmins = await tx.userRoleAssignment.findMany({
+            where: {
+              role: "SUPER_ADMIN",
+              isActive: true,
+              OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+            },
+            select: { userId: true },
+            distinct: ["userId"],
+          });
+          if (activeSuperAdmins.length <= 1) {
+            throw new AppError("The last active Super Admin cannot be removed", {
+              code: "LAST_SUPER_ADMIN",
+              statusCode: 409,
+            });
+          }
+        }
+      }
+
       await tx.userRoleAssignment.update({
         where: { id: current.id },
         data: { isActive: false, isPrimary: false },
@@ -114,7 +145,7 @@ export async function revokeUserRoleController(
         promotedRole = promoted.role;
       }
       return { current, promotedRole };
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     const metadata = auditMetadata(request);
     await immutableAuditLogService.record({

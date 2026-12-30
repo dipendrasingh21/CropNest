@@ -63,7 +63,7 @@ export async function authMiddleware(
         OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
         user: { status: { in: ["ACTIVE", "MONITORED", "FEATURE_RESTRICTED"] } },
       },
-      select: { id: true },
+      select: { id: true, role: true },
     });
     if (!assignment) {
       next(
@@ -77,7 +77,7 @@ export async function authMiddleware(
 
     request.user = {
       userId: payload.sub,
-      role: payload.role,
+      role: assignment.role,
       ...(payload.scopeKey ? { scopeKey: payload.scopeKey } : {}),
       assignmentValidated: true,
     };

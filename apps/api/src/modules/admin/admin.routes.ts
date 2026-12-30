@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { AdminPermission } from "@prisma/client";
 import {
   adminOrderQuerySchema,
   adminOrderParamsSchema,
@@ -28,7 +29,11 @@ import {
   userAdminDetailParamsSchema,
 } from "@scs/validation";
 import { authMiddleware } from "../../middleware/auth.middleware";
-import { adminPermissionMiddleware } from "../../middleware/admin-permission.middleware";
+import {
+  ADMIN_ROUTE_ROLES,
+  adminPermissionMiddleware,
+  superAdminOnlyAdminRouteMiddleware,
+} from "../../middleware/admin-permission.middleware";
 import { requireRole } from "../../middleware/role.middleware";
 import { sensitiveAdminActionMiddleware } from "../../middleware/sensitive-admin-action.middleware";
 import {
@@ -57,6 +62,7 @@ import {
   grantUserRoleController,
   revokeUserRoleController,
 } from "./role-assignment.controller";
+import { replaceAdminPermissionsController } from "./admin-permissions.controller";
 import {
   beginAdminMfaSetupController,
   confirmAdminMfaSetupController,
@@ -156,6 +162,18 @@ const createAdminUserSchema = z.object({
   role: z.literal("ADMIN"),
   superAdminPassword: z.string().min(1).max(128),
 }).strict();
+const adminPermissionsUpdateSchema = z.object({
+  permissions: z.array(z.nativeEnum(AdminPermission)).max(32),
+  auditReason: z.string().trim().min(10).max(1000),
+}).strict().superRefine((value, context) => {
+  if (new Set(value.permissions).size !== value.permissions.length) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["permissions"],
+      message: "Permissions must not contain duplicates",
+    });
+  }
+});
 const facilityParamsSchema = z.object({ facilityId: z.string().trim().min(1).max(64) }).strict();
 const facilityQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
@@ -275,7 +293,13 @@ const fpoDiscountTiersUpdateSchema = z.object({
 }).strict();
 
 export const adminRouter = Router();
-adminRouter.use(authMiddleware, adminPermissionMiddleware, sensitiveAdminActionMiddleware);
+adminRouter.use(
+  authMiddleware,
+  requireRole(...ADMIN_ROUTE_ROLES),
+  superAdminOnlyAdminRouteMiddleware,
+  adminPermissionMiddleware,
+  sensitiveAdminActionMiddleware,
+);
 
 adminRouter.post(
   "/auth/verify-password",
@@ -529,6 +553,14 @@ adminRouter.delete(
   validateParams(userRoleParamsSchema),
   validateBody(userRoleAssignmentSchema),
   revokeUserRoleController,
+);
+adminRouter.put(
+  "/users/:userId/permissions",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userRoleParamsSchema),
+  validateBody(adminPermissionsUpdateSchema),
+  replaceAdminPermissionsController,
 );
 adminRouter.patch(
   "/users/:userId",

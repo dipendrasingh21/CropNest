@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import { validateBody } from "../../middleware/validation.middleware";
 import { z } from "zod";
 import {
@@ -30,7 +31,11 @@ const firmwareUpdateSchema = z.object({
 });
 
 export const mqttRouter = Router();
-mqttRouter.use(authMiddleware, requireRole("ADMIN", "STORAGE_OWNER"));
+mqttRouter.use(
+  authMiddleware,
+  requireRole("ADMIN", "STORAGE_OWNER"),
+  adminPermissionForAdminActorMiddleware,
+);
 
 mqttRouter.post("/devices/:deviceId/subscribe", subscribeToDeviceController);
 mqttRouter.post("/devices/:deviceId/unsubscribe", unsubscribeFromDeviceController);

@@ -72,9 +72,9 @@ fpoRouter.post(
 export const adminFpoPayoutRouter = Router();
 adminFpoPayoutRouter.use(
   authMiddleware,
+  requireRole("ADMIN", "SUPER_ADMIN", "FINANCE_ANALYST"),
   adminPermissionMiddleware,
   sensitiveAdminActionMiddleware,
-  requireRole("ADMIN", "SUPER_ADMIN", "FINANCE_ANALYST"),
 );
 adminFpoPayoutRouter.get("/organizations", listAdminOrganizationsController);
 adminFpoPayoutRouter.post("/organizations", validateBody(adminFpoCreateSchema), createAdminOrganizationController);

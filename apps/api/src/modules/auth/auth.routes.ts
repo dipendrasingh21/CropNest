@@ -3,6 +3,10 @@ import { z } from "zod";
 import { loginSchema, refreshTokenSchema, registerSchema } from "@scs/validation";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import {
+  adminPermissionForAdminActorMiddleware,
+  adminPermissionMiddleware,
+} from "../../middleware/admin-permission.middleware";
 import { validateBody } from "../../middleware/validation.middleware";
 import {
   loginController,
@@ -50,10 +54,17 @@ authRouter.post(
 authRouter.get("/me", authMiddleware, meController);
 authRouter.get("/roles", authMiddleware, listRolesController);
 authRouter.get("/rbac/farmer", authMiddleware, requireRole("FARMER"), rbacStatusController);
-authRouter.get("/rbac/admin", authMiddleware, requireRole("ADMIN"), rbacStatusController);
+authRouter.get(
+  "/rbac/admin",
+  authMiddleware,
+  requireRole("ADMIN"),
+  adminPermissionMiddleware,
+  rbacStatusController,
+);
 authRouter.get(
   "/rbac/shared",
   authMiddleware,
   requireRole("FARMER", "ADMIN"),
+  adminPermissionForAdminActorMiddleware,
   rbacStatusController,
 );

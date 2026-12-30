@@ -18,7 +18,9 @@ function makeRequest(headers: Record<string, string> = {}): any {
 describe("authMiddleware", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (prisma.userRoleAssignment.findFirst as jest.Mock).mockResolvedValue({ id: "assignment-1" });
+    (prisma.userRoleAssignment.findFirst as jest.Mock).mockImplementation(({ where }) =>
+      Promise.resolve({ id: "assignment-1", role: where.role }),
+    );
   });
 
   it("accepts a valid access token and attaches the authenticated user", async () => {
