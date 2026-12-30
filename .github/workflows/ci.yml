@@ -38,6 +38,8 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --workspace=@scs/api
       - run: npm run typecheck
 
   lint:
@@ -77,6 +79,8 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --workspace=@scs/api
       - run: npm run test
 
   build:
@@ -90,6 +94,8 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --workspace=@scs/api
       - name: Build packages
         run: npm run build --workspace=@scs/shared-types --workspace=@scs/validation --workspace=@scs/config --workspace=@scs/ui --if-present
       - name: Build API
