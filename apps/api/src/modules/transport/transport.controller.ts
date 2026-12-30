@@ -127,15 +127,10 @@ export async function confirmEPODController(
   try {
     sendSuccess(
       response,
-      await custodyService.confirmEPOD(
-        userId(request),
-        request.params.transportId,
-        request.body,
-        {
-          ipAddress: request.ip ?? request.socket.remoteAddress ?? "",
-          userAgent: request.get("user-agent") ?? undefined,
-        },
-      ),
+      await custodyService.confirmEPOD(userId(request), request.params.transportId, request.body, {
+        ipAddress: request.ip ?? request.socket.remoteAddress ?? "",
+        userAgent: request.get("user-agent") ?? undefined,
+      }),
       "Electronic proof of delivery confirmed",
     );
   } catch (error) {

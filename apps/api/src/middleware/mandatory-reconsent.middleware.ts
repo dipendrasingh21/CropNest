@@ -3,11 +3,7 @@ import { AppError } from "../common/errors";
 import { verifyAccessToken } from "../common/utils/jwt";
 import { privacyService } from "../modules/privacy/privacy.service";
 
-const RECONSENT_EXEMPT_PREFIXES = [
-  "/api/v1/auth",
-  "/api/v1/privacy",
-  "/api/v1/webhooks/payments",
-];
+const RECONSENT_EXEMPT_PREFIXES = ["/api/v1/auth", "/api/v1/privacy", "/api/v1/webhooks/payments"];
 
 export async function mandatoryReconsentMiddleware(
   request: Request,

@@ -44,6 +44,8 @@ const PUBLIC_USER_SELECT = {
   id: true,
   phone: true,
   email: true,
+  username: true,
+  loginId: true,
   name: true,
   role: true,
   status: true,
@@ -67,13 +69,22 @@ export class AdminUsersService {
       throw new AppError("Super Admin access required", { code: "FORBIDDEN", statusCode: 403 });
     }
     if (!(await verifyPassword(password, user.passwordHash))) {
-      throw new AppError("Password confirmation failed", { code: "INVALID_CREDENTIALS", statusCode: 401 });
+      throw new AppError("Password confirmation failed", {
+        code: "INVALID_CREDENTIALS",
+        statusCode: 401,
+      });
     }
   }
 
   async createAdmin(
     actor: { userId: string; role: string },
-    input: { name: string; email: string; password: string; role: "ADMIN"; superAdminPassword: string },
+    input: {
+      name: string;
+      email: string;
+      password: string;
+      role: "ADMIN";
+      superAdminPassword: string;
+    },
     meta: RequestMeta = {},
   ): Promise<PublicUserDto> {
     if (actor.role !== "SUPER_ADMIN") {
@@ -82,7 +93,10 @@ export class AdminUsersService {
     await this.verifySuperAdminPassword(actor.userId, input.superAdminPassword);
     const email = input.email.trim().toLowerCase();
     if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) {
-      throw new AppError("A user with this email already exists", { code: "USER_EMAIL_CONFLICT", statusCode: 409 });
+      throw new AppError("A user with this email already exists", {
+        code: "USER_EMAIL_CONFLICT",
+        statusCode: 409,
+      });
     }
     const created = await prisma.user.create({
       data: {
@@ -130,6 +144,8 @@ export class AdminUsersService {
               { name: { contains: search, mode: "insensitive" as const } },
               { email: { contains: search, mode: "insensitive" as const } },
               { phone: { contains: search, mode: "insensitive" as const } },
+              { username: { contains: search, mode: "insensitive" as const } },
+              { loginId: { contains: search, mode: "insensitive" as const } },
             ],
           }
         : {}),
@@ -144,7 +160,13 @@ export class AdminUsersService {
       }),
       prisma.user.count({ where }),
     ]);
-    return { items: items as PublicUserDto[], total, page, pageSize, hasMore: page * pageSize < total };
+    return {
+      items: items as PublicUserDto[],
+      total,
+      page,
+      pageSize,
+      hasMore: page * pageSize < total,
+    };
   }
 
   async banUser(
@@ -155,15 +177,8 @@ export class AdminUsersService {
   ): Promise<PublicUserDto> {
     ensureAdminOrThrow(actor);
     const reasonText =
-      input.reasonCode === "OTHER"
-        ? input.customReason ?? input.reasonCode
-        : input.reasonCode;
-    return this.blockUser(
-      targetUserId,
-      reasonText,
-      actor.userId,
-      meta,
-    );
+      input.reasonCode === "OTHER" ? (input.customReason ?? input.reasonCode) : input.reasonCode;
+    return this.blockUser(targetUserId, reasonText, actor.userId, meta);
   }
 
   async blockUser(
@@ -173,7 +188,10 @@ export class AdminUsersService {
     meta: RequestMeta = {},
   ): Promise<PublicUserDto> {
     if (targetUserId === adminId) {
-      throw new AppError("You cannot block your own account", { code: "SELF_BLOCK_FORBIDDEN", statusCode: 403 });
+      throw new AppError("You cannot block your own account", {
+        code: "SELF_BLOCK_FORBIDDEN",
+        statusCode: 403,
+      });
     }
     if (reason.trim().length < 10) {
       throw new AppError("A block reason of at least 10 characters is required", {
@@ -192,7 +210,10 @@ export class AdminUsersService {
     if (!before) {
       throw new AppError("User not found", { code: "USER_NOT_FOUND", statusCode: 404 });
     }
-    if (before.role === "SUPER_ADMIN" || (before.role === "ADMIN" && admin.role !== "SUPER_ADMIN")) {
+    if (
+      before.role === "SUPER_ADMIN" ||
+      (before.role === "ADMIN" && admin.role !== "SUPER_ADMIN")
+    ) {
       throw new AppError("You are not authorized to block this administrator", {
         code: "FORBIDDEN_TARGET",
         statusCode: 403,
@@ -206,7 +227,12 @@ export class AdminUsersService {
     const updated = await prisma.$transaction(async (transaction) => {
       const user = await transaction.user.update({
         where: { id: targetUserId },
-        data: { status: "SUSPENDED", suspensionEndDate, suspensionReason: reason.trim(), appealText: null },
+        data: {
+          status: "SUSPENDED",
+          suspensionEndDate,
+          suspensionReason: reason.trim(),
+          appealText: null,
+        },
         select: PUBLIC_USER_SELECT,
       });
       await transaction.refreshSession.updateMany({
@@ -259,7 +285,10 @@ export class AdminUsersService {
     if (!before) {
       throw new AppError("User not found", { code: "USER_NOT_FOUND", statusCode: 404 });
     }
-    if (before.role === "SUPER_ADMIN" || (before.role === "ADMIN" && actor.role !== "SUPER_ADMIN")) {
+    if (
+      before.role === "SUPER_ADMIN" ||
+      (before.role === "ADMIN" && actor.role !== "SUPER_ADMIN")
+    ) {
       throw new AppError("You are not authorized to modify this administrator", {
         code: "FORBIDDEN_TARGET",
         statusCode: 403,
@@ -271,7 +300,12 @@ export class AdminUsersService {
     const nextStatus: UserStatus = "ACTIVE";
     const updated = await prisma.user.update({
       where: { id: targetUserId },
-      data: { status: nextStatus, suspensionEndDate: null, suspensionReason: null, appealText: null },
+      data: {
+        status: nextStatus,
+        suspensionEndDate: null,
+        suspensionReason: null,
+        appealText: null,
+      },
       select: PUBLIC_USER_SELECT,
     });
     await auditLogRepository.create({
@@ -315,10 +349,7 @@ export class AdminUsersService {
     const duplicate = await prisma.user.findFirst({
       where: {
         id: { not: targetUserId },
-        OR: [
-          ...(email ? [{ email }] : []),
-          ...(phone ? [{ phone }] : []),
-        ],
+        OR: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
       },
       select: { id: true },
     });
@@ -443,7 +474,8 @@ export class AdminUsersService {
       userAgent: meta.userAgent,
     });
     const title = "Suspension appeal declined";
-    const message = "Your appeal was reviewed and your current account restriction remains in effect.";
+    const message =
+      "Your appeal was reviewed and your current account restriction remains in effect.";
     try {
       await notificationService.createSystemNotification(
         actor.userId,
@@ -488,7 +520,12 @@ export class AdminUsersService {
     if (before.role === input.newRole) {
       return before as PublicUserDto;
     }
-    if (before.role === "ADMIN" || before.role === "SUPER_ADMIN" || input.newRole === "ADMIN" || input.newRole === "SUPER_ADMIN") {
+    if (
+      before.role === "ADMIN" ||
+      before.role === "SUPER_ADMIN" ||
+      input.newRole === "ADMIN" ||
+      input.newRole === "SUPER_ADMIN"
+    ) {
       throw new AppError(
         "Administrator role changes require a direct database operation and are not exposed through this endpoint",
         { code: "FORBIDDEN_ROLE_CHANGE", statusCode: 403 },
@@ -554,7 +591,9 @@ export class AdminUsersService {
     ensureAdminOrThrow(actor);
     const base = await userService.getUserForAdmin(targetUserId);
     const [ordersCount, bookingsCount, paymentsCount, disputesCount] = await Promise.all([
-      prisma.order.count({ where: { OR: [{ buyerId: targetUserId }, { farmerId: targetUserId }] } }),
+      prisma.order.count({
+        where: { OR: [{ buyerId: targetUserId }, { farmerId: targetUserId }] },
+      }),
       prisma.storageBooking.count({ where: { farmerId: targetUserId } }),
       prisma.payment.count({ where: { userId: targetUserId } }),
       prisma.dispute.count({ where: { openedById: targetUserId } }),

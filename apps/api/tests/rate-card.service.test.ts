@@ -111,7 +111,9 @@ describe("rateCardService", () => {
     } as never);
 
     await expect(
-      rateCardService.update("default-rate", { effectiveFrom: new Date("2026-07-01T00:00:00.000Z") }),
+      rateCardService.update("default-rate", {
+        effectiveFrom: new Date("2026-07-01T00:00:00.000Z"),
+      }),
     ).rejects.toMatchObject({ code: "INVALID_EFFECTIVE_DATES", statusCode: 422 });
     expect(db.update).not.toHaveBeenCalled();
   });

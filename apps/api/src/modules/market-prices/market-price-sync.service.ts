@@ -98,11 +98,7 @@ const AUTO_RESOLVE_SOURCE = "AGMARKNET_AUTO";
 // usually a sign the AGMARKNET commodity mapping needs attention.
 export const NEW_CROP_WARNING_THRESHOLD = 50;
 
-function getBoundedEnvironmentInteger(
-  name: string,
-  fallback: number,
-  maximum: number,
-): number {
+function getBoundedEnvironmentInteger(name: string, fallback: number, maximum: number): number {
   const raw = process.env[name]?.trim();
   if (!raw) return fallback;
   const value = Number(raw);
@@ -236,7 +232,10 @@ function normalizeProviderDate(value: unknown): string {
   return raw;
 }
 
-function getFeedRecords(payload: unknown, source: MarketPriceSource): NormalizedMarketPriceRecord[] {
+function getFeedRecords(
+  payload: unknown,
+  source: MarketPriceSource,
+): NormalizedMarketPriceRecord[] {
   const records = Array.isArray(payload)
     ? payload
     : payload && typeof payload === "object" && "records" in payload
@@ -276,9 +275,7 @@ function getFeedRecords(payload: unknown, source: MarketPriceSource): Normalized
     const row = record as Record<string, unknown>;
     const commodity = row.cropSlug ?? row.commodity;
     const plannedCrop =
-      typeof commodity === "string" && commodity.trim().length > 0
-        ? planCrop(commodity)
-        : null;
+      typeof commodity === "string" && commodity.trim().length > 0 ? planCrop(commodity) : null;
     return {
       unexpectedFields: Object.keys(row).filter((key) => !knownFields.has(key)),
       cropSlug: plannedCrop?.slug ?? "",
@@ -344,15 +341,15 @@ function validateRecord(record: NormalizedMarketPriceRecord): NormalizedMarketPr
     record.cropSlug.trim().length === 0 ||
     record.marketName.trim().length === 0
   ) {
-    throw new AppError("Market price provider returned a record without cropSlug, marketName, or priceDate", {
-      code: "INVALID_MARKET_PRICE_FEED",
-      statusCode: 502,
-    });
+    throw new AppError(
+      "Market price provider returned a record without cropSlug, marketName, or priceDate",
+      {
+        code: "INVALID_MARKET_PRICE_FEED",
+        statusCode: 502,
+      },
+    );
   }
-  if (
-    record.unit &&
-    !/^(?:(?:rs\.?|inr)\s*(?:\/|per)\s*)?(?:qtl|quintal)s?$/i.test(record.unit)
-  ) {
+  if (record.unit && !/^(?:(?:rs\.?|inr)\s*(?:\/|per)\s*)?(?:qtl|quintal)s?$/i.test(record.unit)) {
     throw new AppError("Market price provider returned an unsupported price unit", {
       code: "INVALID_MARKET_PRICE_UNIT",
       statusCode: 502,
@@ -425,7 +422,9 @@ async function fetchProviderRecords(
   pageSize = getMarketPriceSyncLimits().pageSize,
 ): Promise<MarketPriceProviderPage> {
   const customProviderUrl = config.customProviderUrl?.trim();
-  const configuredBaseUrl = customProviderUrl || config.baseUrl?.trim() ||
+  const configuredBaseUrl =
+    customProviderUrl ||
+    config.baseUrl?.trim() ||
     (config.source === "AGMARKNET" ? DEFAULT_AGMARKNET_URL : undefined);
   if (!configuredBaseUrl) {
     throw new AppError("Configure a provider API URL before enabling external market price sync", {
@@ -446,8 +445,7 @@ async function fetchProviderRecords(
   const isAgmarknetHost = host === "api.data.gov.in" || host === "data.gov.in";
   const isEnamHost = host === "enam.gov.in" || host.endsWith(".enam.gov.in");
   const isTrustedProviderHost =
-    (config.source === "AGMARKNET" && isAgmarknetHost) ||
-    (config.source === "ENAM" && isEnamHost);
+    (config.source === "AGMARKNET" && isAgmarknetHost) || (config.source === "ENAM" && isEnamHost);
   if (
     url.protocol !== "https:" ||
     url.username.length > 0 ||
@@ -458,14 +456,15 @@ async function fetchProviderRecords(
     throw new AppError(
       "Provider URL must use HTTPS and match the selected trusted provider domain and port. Government credentials cannot be sent to a custom proxy.",
       {
-      code: "INVALID_MARKET_PRICE_PROVIDER_URL",
-      statusCode: 422,
+        code: "INVALID_MARKET_PRICE_PROVIDER_URL",
+        statusCode: 422,
       },
     );
   }
-  const apiKey = config.source === "AGMARKNET"
-    ? process.env.AGMARKNET_API_KEY?.trim()
-    : process.env.ENAM_API_KEY?.trim();
+  const apiKey =
+    config.source === "AGMARKNET"
+      ? process.env.AGMARKNET_API_KEY?.trim()
+      : process.env.ENAM_API_KEY?.trim();
   if (config.source === "AGMARKNET" && (!apiKey || !/^[A-Za-z0-9_-]{20,}$/.test(apiKey))) {
     throw new AppError("AGMARKNET_API_KEY is required for Agmarknet", {
       code: "MARKET_PRICE_PROVIDER_NOT_CONFIGURED",
@@ -498,9 +497,7 @@ async function fetchProviderRecords(
       const response = await fetch(url, {
         headers: {
           Accept: "application/json",
-          ...(apiKey && config.source !== "AGMARKNET"
-            ? { Authorization: `Bearer ${apiKey}` }
-            : {}),
+          ...(apiKey && config.source !== "AGMARKNET" ? { Authorization: `Bearer ${apiKey}` } : {}),
         },
         signal: controller.signal,
         redirect: "error",
@@ -554,11 +551,14 @@ async function fetchProviderRecords(
         if (response.status === 429) {
           const retryAfterMs = getRetryAfterMs(response.headers.get("Retry-After"));
           if (retryAfterMs !== null && retryAfterMs > MAX_RETRY_AFTER_MS) {
-            throw new AppError("Market price provider rate limit exceeds the supported retry window", {
-              code: "MARKET_PRICE_RATE_LIMITED",
-              statusCode: 503,
-              details: { retryAfterMs },
-            });
+            throw new AppError(
+              "Market price provider rate limit exceeds the supported retry window",
+              {
+                code: "MARKET_PRICE_RATE_LIMITED",
+                statusCode: 503,
+                details: { retryAfterMs },
+              },
+            );
           }
           if (retryAfterMs !== null) retryDelayMs = Math.max(retryDelayMs, retryAfterMs);
         }
@@ -569,10 +569,15 @@ async function fetchProviderRecords(
       if (error instanceof AppError) {
         if (error.code === "MARKET_PRICE_RATE_LIMITED") throw error;
         const providerStatus =
-          typeof error.details === "object" && error.details !== null && "providerStatus" in error.details
+          typeof error.details === "object" &&
+          error.details !== null &&
+          "providerStatus" in error.details
             ? Number((error.details as { providerStatus?: unknown }).providerStatus)
             : undefined;
-        if (attempt === 2 || (providerStatus !== undefined && providerStatus < 500 && providerStatus !== 429)) {
+        if (
+          attempt === 2 ||
+          (providerStatus !== undefined && providerStatus < 500 && providerStatus !== 429)
+        ) {
           throw error;
         }
       } else if (error instanceof Error && error.name === "AbortError") {
@@ -583,10 +588,13 @@ async function fetchProviderRecords(
           url: redactProviderUrl(requestUrl),
         });
         if (attempt === 2) {
-          throw new AppError("Sync timed out after 30s. Try again or check your internet connection.", {
-            code: "MARKET_PRICE_PROVIDER_TIMEOUT",
-            statusCode: 504,
-          });
+          throw new AppError(
+            "Sync timed out after 30s. Try again or check your internet connection.",
+            {
+              code: "MARKET_PRICE_PROVIDER_TIMEOUT",
+              statusCode: 504,
+            },
+          );
         }
       } else {
         console.error("[MarketPriceSync] Provider network or TLS request failed", {
@@ -662,10 +670,7 @@ async function processSyncPage(
     });
   }
   const signature = createHash("sha256").update(JSON.stringify(receivedRecords)).digest("hex");
-  if (
-    receivedRecords.length > 0 &&
-    options.previousPageSignatures?.includes(signature)
-  ) {
+  if (receivedRecords.length > 0 && options.previousPageSignatures?.includes(signature)) {
     throw new AppError("Market price provider repeated a page; synchronization stopped", {
       code: "MARKET_PRICE_PROVIDER_REPEATED_PAGE",
       statusCode: 502,
@@ -704,8 +709,7 @@ async function processSyncPage(
       if (plannedCrops.has(record.cropSlug)) continue;
       plannedCrops.set(record.cropSlug, {
         slug: record.cropSlug,
-        name:
-          record.cropName?.trim() || toTitleCase(record.cropSlug.replace(/-/g, " ")),
+        name: record.cropName?.trim() || toTitleCase(record.cropSlug.replace(/-/g, " ")),
       });
     }
 
@@ -744,9 +748,7 @@ async function processSyncPage(
         })
       : [];
     const cropBySlug = new Map(existingCrops.map((crop) => [crop.slug, crop]));
-    const missingCrops = [...plannedCrops.values()].filter(
-      (crop) => !cropBySlug.has(crop.slug),
-    );
+    const missingCrops = [...plannedCrops.values()].filter((crop) => !cropBySlug.has(crop.slug));
     let newCropsCreated = 0;
     if (missingCrops.length > 0) {
       // createMany + skipDuplicates keeps this safe if another page/worker raced
@@ -830,9 +832,7 @@ async function processSyncPage(
         mandi,
       ]),
     );
-    const missingMandis = plannedMandiList.filter(
-      (mandi) => !mandiByIdentity.has(mandi.identity),
-    );
+    const missingMandis = plannedMandiList.filter((mandi) => !mandiByIdentity.has(mandi.identity));
     let newMandisAdded = 0;
     if (missingMandis.length > 0) {
       const created = await db.mandi.createMany({
@@ -962,9 +962,7 @@ async function processSyncPage(
     const stateCoverage = [
       ...new Set([
         ...(options.previousStateCoverage ?? []),
-        ...receivedRecords.flatMap((record) =>
-          record.state?.trim() ? [record.state.trim()] : [],
-        ),
+        ...receivedRecords.flatMap((record) => (record.state?.trim() ? [record.state.trim()] : [])),
       ]),
     ].sort();
     const districtCoverage = [
@@ -1019,10 +1017,7 @@ async function processSyncPage(
           districtCoverage,
           ...(receivedRecords.length > 0
             ? {
-                pageSignatures: [
-                  ...(options.previousPageSignatures ?? []),
-                  signature,
-                ],
+                pageSignatures: [...(options.previousPageSignatures ?? []), signature],
               }
             : {}),
           lastHeartbeatAt: new Date(),
@@ -1055,9 +1050,7 @@ async function processSyncPage(
     };
   };
 
-  return options.jobId
-    ? prisma.$transaction(pageWork, { timeout: 60_000 })
-    : pageWork(prisma);
+  return options.jobId ? prisma.$transaction(pageWork, { timeout: 60_000 }) : pageWork(prisma);
 }
 
 export const marketPriceSyncService = {

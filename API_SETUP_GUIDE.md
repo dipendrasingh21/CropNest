@@ -66,12 +66,12 @@ Store the generated values in the deployment secret manager; do not commit them 
 
 ### Role switching
 
-| API Endpoint | Method | Description |
-|---|---|---|
-| `/api/v1/auth/roles` | GET | List the caller's active role and scope assignments |
-| `/api/v1/auth/switch-role` | POST | Rotate the refresh session and issue tokens for an assigned role/scope |
-| `/api/v1/admin/users/:userId/roles` | POST | Super Admin assigns a role; requires MFA and an audit reason |
-| `/api/v1/admin/users/:userId/roles` | DELETE | Super Admin revokes a role; last active role cannot be revoked |
+| API Endpoint                        | Method | Description                                                            |
+| ----------------------------------- | ------ | ---------------------------------------------------------------------- |
+| `/api/v1/auth/roles`                | GET    | List the caller's active role and scope assignments                    |
+| `/api/v1/auth/switch-role`          | POST   | Rotate the refresh session and issue tokens for an assigned role/scope |
+| `/api/v1/admin/users/:userId/roles` | POST   | Super Admin assigns a role; requires MFA and an audit reason           |
+| `/api/v1/admin/users/:userId/roles` | DELETE | Super Admin revokes a role; last active role cannot be revoked         |
 
 Switch-role request body:
 
@@ -87,20 +87,20 @@ Role grant/revoke requests accept `role`, `scopeKey`, and `auditReason` (minimum
 
 ### Super Admin MFA and sensitive actions
 
-| API Endpoint | Method | Description |
-|---|---|---|
-| `/api/v1/admin/mfa/setup` | POST | Begin authenticator-app setup; returns a one-time TOTP secret and `otpauth://` URI |
-| `/api/v1/admin/mfa/verify` | POST | Verify the six-digit setup code and enable MFA |
-| `/api/v1/admin/settings/commissions` | PUT | Requires enabled MFA and `x-audit-reason` |
-| `/api/v1/admin/settings/fees` | GET/PUT | Read or replace commission, service, convenience, and cancellation fee schedules; PUT requires MFA and an audit reason |
-| `/api/v1/admin/settings/fpo-discount-tiers` | GET/PUT | Read or replace FPO bulk-discount tiers; PUT requires MFA and an audit reason |
-| `/api/v1/admin/users/:userId/enforcement` | POST | Apply a graduated enforcement tier; requires MFA and an audit reason |
-| `/api/v1/admin/users/:userId/reactivate` | POST | Reactivate after verified corrective evidence; requires MFA and an audit reason; enters 14-day monitored status |
-| `/api/v1/admin/users/:userId/restore` | POST | Legacy alias for evidence-based reactivation; same MFA and evidence requirements |
-| `/api/v1/admin/users/:userId/appeal/review` | POST | Super Admin reviews an appeal; approval requires verified corrective evidence and starts monitored status |
-| `/api/v1/admin/users/:userId/verification` | POST | Verification Officer reviews a lifecycle transition |
-| `/api/v1/admin/users/:userId/verification/override` | POST | Super Admin manual verification override for 1-30 days; requires MFA and an audit reason |
-| `/api/v1/admin/users/:userId/ban` | POST | Existing legacy endpoint applies a 15-day temporary suspension, not a permanent ban |
+| API Endpoint                                        | Method  | Description                                                                                                            |
+| --------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `/api/v1/admin/mfa/setup`                           | POST    | Begin authenticator-app setup; returns a one-time TOTP secret and `otpauth://` URI                                     |
+| `/api/v1/admin/mfa/verify`                          | POST    | Verify the six-digit setup code and enable MFA                                                                         |
+| `/api/v1/admin/settings/commissions`                | PUT     | Requires enabled MFA and `x-audit-reason`                                                                              |
+| `/api/v1/admin/settings/fees`                       | GET/PUT | Read or replace commission, service, convenience, and cancellation fee schedules; PUT requires MFA and an audit reason |
+| `/api/v1/admin/settings/fpo-discount-tiers`         | GET/PUT | Read or replace FPO bulk-discount tiers; PUT requires MFA and an audit reason                                          |
+| `/api/v1/admin/users/:userId/enforcement`           | POST    | Apply a graduated enforcement tier; requires MFA and an audit reason                                                   |
+| `/api/v1/admin/users/:userId/reactivate`            | POST    | Reactivate after verified corrective evidence; requires MFA and an audit reason; enters 14-day monitored status        |
+| `/api/v1/admin/users/:userId/restore`               | POST    | Legacy alias for evidence-based reactivation; same MFA and evidence requirements                                       |
+| `/api/v1/admin/users/:userId/appeal/review`         | POST    | Super Admin reviews an appeal; approval requires verified corrective evidence and starts monitored status              |
+| `/api/v1/admin/users/:userId/verification`          | POST    | Verification Officer reviews a lifecycle transition                                                                    |
+| `/api/v1/admin/users/:userId/verification/override` | POST    | Super Admin manual verification override for 1-30 days; requires MFA and an audit reason                               |
+| `/api/v1/admin/users/:userId/ban`                   | POST    | Existing legacy endpoint applies a 15-day temporary suspension, not a permanent ban                                    |
 
 MFA verification request body is `{ "code": "123456" }`. A configured encryption key is mandatory to start setup. Store the authenticator seed securely and never log or share it.
 
@@ -123,18 +123,18 @@ Admin config PUT bodies use `{ "schedules": [...], "auditReason": "..." }` for `
 
 ### Consent and Data Principal requests
 
-| API Endpoint | Method | Description |
-|---|---|---|
-| `/api/v1/privacy/terms` | GET | List current policy versions |
-| `/api/v1/privacy/consents` | POST | Accept a currently active policy version and record IP/device metadata |
-| `/api/v1/privacy/consents/withdraw` | POST | Withdraw a consent record |
-| `/api/v1/privacy/me` | GET | Return the authenticated user's personal-data summary |
-| `/api/v1/privacy/data-requests` | POST | Return an access summary or queue a correction/erasure request |
-| `/api/v1/privacy/data-requests` | GET | List the caller's request statuses |
-| `/api/v1/admin/privacy/terms-versions` | POST | Super Admin activates a policy version; requires MFA and an audit reason |
-| `/api/v1/admin/privacy/data-requests` | GET | List Data Principal correction/erasure requests for review |
-| `/api/v1/admin/privacy/data-requests/:requestId/approve` | POST | Approve a correction or erasure request; requires MFA and `x-audit-reason` |
-| `/api/v1/admin/privacy/data-requests/:requestId/execute` | POST | Execute an approved request; requires MFA and `x-audit-reason` |
+| API Endpoint                                             | Method | Description                                                                |
+| -------------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
+| `/api/v1/privacy/terms`                                  | GET    | List current policy versions                                               |
+| `/api/v1/privacy/consents`                               | POST   | Accept a currently active policy version and record IP/device metadata     |
+| `/api/v1/privacy/consents/withdraw`                      | POST   | Withdraw a consent record                                                  |
+| `/api/v1/privacy/me`                                     | GET    | Return the authenticated user's personal-data summary                      |
+| `/api/v1/privacy/data-requests`                          | POST   | Return an access summary or queue a correction/erasure request             |
+| `/api/v1/privacy/data-requests`                          | GET    | List the caller's request statuses                                         |
+| `/api/v1/admin/privacy/terms-versions`                   | POST   | Super Admin activates a policy version; requires MFA and an audit reason   |
+| `/api/v1/admin/privacy/data-requests`                    | GET    | List Data Principal correction/erasure requests for review                 |
+| `/api/v1/admin/privacy/data-requests/:requestId/approve` | POST   | Approve a correction or erasure request; requires MFA and `x-audit-reason` |
+| `/api/v1/admin/privacy/data-requests/:requestId/execute` | POST   | Execute an approved request; requires MFA and `x-audit-reason`             |
 
 Accept-consent body: `{ "termsVersionId": "...", "consentType": "TERMS_OF_SERVICE", "deviceMetadata": {} }`. When active Terms or Privacy versions change, authenticated requests outside `/auth`, `/privacy`, and the payment webhook are blocked with HTTP `451` and code `RECONSENT_REQUIRED` until the user accepts both current versions.
 
@@ -142,11 +142,11 @@ Correction and erasure requests are queued for review and require separate admin
 
 ### Dispatch, ePOD, escrow freeze, and settlement APIs
 
-| API Endpoint | Method | Description |
-|---|---|---|
-| `/api/v1/transporter/transports/:transportId/dispatch-pass` | POST | Transporter issues a dispatch pass with QR, hashed 6-digit OTP fallback, gross/tare weights, geolocation, and optional evidence |
-| `/api/v1/buyer/transports/:transportId/epod` | POST | Buyer confirms QR or OTP plus destination dual weights and geotagged evidence |
-| `/api/v1/disputes` | POST | A buyer dispute raised within 24 hours of ePOD freezes the escrow account |
+| API Endpoint                                                | Method | Description                                                                                                                     |
+| ----------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/v1/transporter/transports/:transportId/dispatch-pass` | POST   | Transporter issues a dispatch pass with QR, hashed 6-digit OTP fallback, gross/tare weights, geolocation, and optional evidence |
+| `/api/v1/buyer/transports/:transportId/epod`                | POST   | Buyer confirms QR or OTP plus destination dual weights and geotagged evidence                                                   |
+| `/api/v1/disputes`                                          | POST   | A buyer dispute raised within 24 hours of ePOD freezes the escrow account                                                       |
 
 Dispatch-pass body includes `grossWeightKg`, `tareWeightKg`, `latitude`, `longitude`, optional `moisturePercentage`, `imageUrl`, `weighSlipUrl`, and optional `partialAdvancePercentage`. The QR value and OTP are returned once by the API. Only the OTP hash is stored.
 
@@ -222,13 +222,13 @@ RAZORPAY_WEBHOOK_SECRET=your_webhook_secret_here
 
 Aapke project mein nayi APIs add ki gayi hain:
 
-| API Endpoint | Method | Description |
-|--------------|--------|-------------|
-| `/api/v1/buyer/payments/:paymentId/razorpay-order` | POST | Razorpay order create karein |
-| `/api/v1/buyer/payments/:paymentId/verify` | POST | Payment verify karein |
-| `/api/v1/buyer/payments/:paymentId/refund` | POST | Refund process karein |
-| `/api/v1/buyer/payments/:paymentId/retry` | POST | Failed payment retry karein |
-| `/api/v1/webhooks/payments/razorpay` | POST | Razorpay webhook endpoint |
+| API Endpoint                                       | Method | Description                  |
+| -------------------------------------------------- | ------ | ---------------------------- |
+| `/api/v1/buyer/payments/:paymentId/razorpay-order` | POST   | Razorpay order create karein |
+| `/api/v1/buyer/payments/:paymentId/verify`         | POST   | Payment verify karein        |
+| `/api/v1/buyer/payments/:paymentId/refund`         | POST   | Refund process karein        |
+| `/api/v1/buyer/payments/:paymentId/retry`          | POST   | Failed payment retry karein  |
+| `/api/v1/webhooks/payments/razorpay`               | POST   | Razorpay webhook endpoint    |
 
 Farmer payment status ko manually update karne wala endpoint available nahi hai. Payment success Razorpay verification/webhook se aata hai; audited admin status overrides (processing/success/failure only) ke liye `/api/v1/admin/payments/:paymentId/status` par admin permission, MFA, aur audit reason required hain. Refund status provider-confirmed refund flow se hi update hota hai.
 
@@ -247,6 +247,7 @@ GPS tracking aur location services ke liye Google Maps API chahiye.
 ### Step 2: APIs Enable Karein
 
 In APIs ko enable karein:
+
 - Maps JavaScript API
 - Places API
 - Geocoding API
@@ -283,14 +284,14 @@ GEOAPIFY_API_KEY=your_geoapify_api_key_here
 
 ### New GPS Tracking APIs
 
-| API Endpoint | Method | Description |
-|--------------|--------|-------------|
-| `/api/v1/transporter/transports/:transportId/location` | POST | Location update karein |
-| `/api/v1/buyer/transports/:transportId/tracking` | GET | Transport tracking dekhein |
-| `/api/v1/buyer/transports/:transportId/location` | GET | Current location dekhein |
-| `/api/v1/buyer/transports/:transportId/eta` | GET | ETA calculate karein |
-| `/api/v1/transporter/transports/:transportId/proof-of-delivery` | POST | Proof of delivery submit karein |
-| `/api/v1/buyer/transports/:transportId/route` | GET | Route history dekhein |
+| API Endpoint                                                    | Method | Description                     |
+| --------------------------------------------------------------- | ------ | ------------------------------- |
+| `/api/v1/transporter/transports/:transportId/location`          | POST   | Location update karein          |
+| `/api/v1/buyer/transports/:transportId/tracking`                | GET    | Transport tracking dekhein      |
+| `/api/v1/buyer/transports/:transportId/location`                | GET    | Current location dekhein        |
+| `/api/v1/buyer/transports/:transportId/eta`                     | GET    | ETA calculate karein            |
+| `/api/v1/transporter/transports/:transportId/proof-of-delivery` | POST   | Proof of delivery submit karein |
+| `/api/v1/buyer/transports/:transportId/route`                   | GET    | Route history dekhein           |
 
 ---
 
@@ -309,6 +310,7 @@ Push notifications ke liye Firebase setup karna padega.
 ### Step 2: App Add Karein
 
 #### For Android:
+
 1. Project settings → General par jayein
 2. "Add app" → Android icon par click karein
 3. Package name enter karein (e.g., `com.cropnest.app`)
@@ -317,6 +319,7 @@ Push notifications ke liye Firebase setup karna padega.
 6. Android project mein add karein
 
 #### For iOS:
+
 1. Project settings → General par jayein
 2. "Add app" → iOS icon par click karein
 3. Bundle ID enter karein
@@ -351,14 +354,14 @@ npm install firebase-admin
 
 ### New Push Notification APIs
 
-| API Endpoint | Method | Description |
-|--------------|--------|-------------|
-| `/api/v1/notifications/device-tokens` | POST | Device token register karein |
-| `/api/v1/notifications/device-tokens` | GET | Device tokens list karein |
-| `/api/v1/notifications/device-tokens/:tokenId` | DELETE | Device token delete karein |
-| `/api/v1/notifications/device-tokens/test` | POST | Test notification bhejein |
-| `/api/v1/notifications/device-tokens/subscribe` | POST | Topic subscribe karein |
-| `/api/v1/notifications/device-tokens/unsubscribe` | POST | Topic unsubscribe karein |
+| API Endpoint                                      | Method | Description                  |
+| ------------------------------------------------- | ------ | ---------------------------- |
+| `/api/v1/notifications/device-tokens`             | POST   | Device token register karein |
+| `/api/v1/notifications/device-tokens`             | GET    | Device tokens list karein    |
+| `/api/v1/notifications/device-tokens/:tokenId`    | DELETE | Device token delete karein   |
+| `/api/v1/notifications/device-tokens/test`        | POST   | Test notification bhejein    |
+| `/api/v1/notifications/device-tokens/subscribe`   | POST   | Topic subscribe karein       |
+| `/api/v1/notifications/device-tokens/unsubscribe` | POST   | Topic unsubscribe karein     |
 
 ---
 
@@ -371,17 +374,20 @@ IoT devices ke communication ke liye MQTT broker setup karna padega.
 #### Step 1: Mosquitto Install Karein
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt-get update
 sudo apt-get install mosquitto mosquitto-clients
 ```
 
 **Windows:**
+
 ```bash
 choco install mosquitto
 ```
 
 **macOS:**
+
 ```bash
 brew install mosquitto
 ```
@@ -424,6 +430,7 @@ MQTT_PASSWORD=your_mqtt_password
 ### Option 2: Cloud MQTT Broker (Production)
 
 Popular cloud MQTT brokers:
+
 - [HiveMQ Cloud](https://www.hivemq.com/)
 - [CloudMQTT](https://www.cloudmqtt.com/)
 - [AWS IoT Core](https://aws.amazon.com/iot-core/)
@@ -456,15 +463,15 @@ npm install --save-dev @types/mqtt
 
 ### New IoT MQTT APIs
 
-| API Endpoint | Method | Description |
-|--------------|--------|-------------|
-| `/api/v1/iot/mqtt/devices/:deviceId/subscribe` | POST | Device topic subscribe karein |
-| `/api/v1/iot/mqtt/devices/:deviceId/unsubscribe` | POST | Device topic unsubscribe karein |
-| `/api/v1/iot/mqtt/devices/:deviceId/command` | POST | Command bhejein device ko |
-| `/api/v1/iot/mqtt/devices/:deviceId/alerts/subscribe` | POST | Device alerts subscribe karein |
-| `/api/v1/iot/mqtt/devices/:deviceId/status` | GET | Device status check karein |
-| `/api/v1/iot/mqtt/devices/:deviceId/config` | POST | Device config bhejein |
-| `/api/v1/iot/mqtt/devices/:deviceId/firmware-update` | POST | Firmware update request karein |
+| API Endpoint                                          | Method | Description                     |
+| ----------------------------------------------------- | ------ | ------------------------------- |
+| `/api/v1/iot/mqtt/devices/:deviceId/subscribe`        | POST   | Device topic subscribe karein   |
+| `/api/v1/iot/mqtt/devices/:deviceId/unsubscribe`      | POST   | Device topic unsubscribe karein |
+| `/api/v1/iot/mqtt/devices/:deviceId/command`          | POST   | Command bhejein device ko       |
+| `/api/v1/iot/mqtt/devices/:deviceId/alerts/subscribe` | POST   | Device alerts subscribe karein  |
+| `/api/v1/iot/mqtt/devices/:deviceId/status`           | GET    | Device status check karein      |
+| `/api/v1/iot/mqtt/devices/:deviceId/config`           | POST   | Device config bhejein           |
+| `/api/v1/iot/mqtt/devices/:deviceId/firmware-update`  | POST   | Firmware update request karein  |
 
 ---
 
@@ -732,6 +739,7 @@ curl -X GET http://localhost:3000/api/v1/iot/mqtt/devices/DEVICE_ID/status \
 
 **Problem:** Webhook not receiving
 **Solution:**
+
 - Webhook URL check karein (publicly accessible hona chahiye)
 - Webhook secret verify karein
 - Server logs check karein
@@ -740,6 +748,7 @@ curl -X GET http://localhost:3000/api/v1/iot/mqtt/devices/DEVICE_ID/status \
 
 **Problem:** Location updates not working
 **Solution:**
+
 - GPS permission check karein (mobile app mein)
 - Location accuracy verify karein
 - MQTT broker running hai ya nahi check karein
@@ -748,6 +757,7 @@ curl -X GET http://localhost:3000/api/v1/iot/mqtt/devices/DEVICE_ID/status \
 
 **Problem:** Notifications not receiving
 **Solution:**
+
 - Device token valid hai ya nahi check karein
 - Firebase service account key verify karein
 - Network connection check karein
@@ -757,6 +767,7 @@ curl -X GET http://localhost:3000/api/v1/iot/mqtt/devices/DEVICE_ID/status \
 
 **Problem:** Device not connecting
 **Solution:**
+
 - MQTT broker running hai ya nahi check karein
 - Port check karein (1883 ya 8883)
 - Username/password verify karein

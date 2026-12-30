@@ -30,12 +30,14 @@ describe("verification lifecycle and manual override", () => {
       id: "user-1",
       verificationStatus: "UNVERIFIED",
     });
-    await expect(verificationService.review(
-      { userId: "officer-1", role: "VERIFICATION_OFFICER" },
-      "user-1",
-      { status: "VERIFIED", documentType: "IDENTITY", auditReason: "Evidence review complete" },
-      { ipAddress: "127.0.0.1" },
-    )).rejects.toMatchObject({ code: "INVALID_VERIFICATION_TRANSITION" });
+    await expect(
+      verificationService.review(
+        { userId: "officer-1", role: "VERIFICATION_OFFICER" },
+        "user-1",
+        { status: "VERIFIED", documentType: "IDENTITY", auditReason: "Evidence review complete" },
+        { ipAddress: "127.0.0.1" },
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_VERIFICATION_TRANSITION" });
   });
 
   it("supports the UNVERIFIED to IN_REVIEW to VERIFIED lifecycle with evidence", async () => {
@@ -44,19 +46,31 @@ describe("verification lifecycle and manual override", () => {
       .mockResolvedValueOnce({ id: "user-1", verificationStatus: "IN_REVIEW" });
     (prisma.document.findFirst as jest.Mock).mockResolvedValue({ id: "document-1" });
     const actor = { userId: "officer-1", role: "VERIFICATION_OFFICER" as const };
-    await verificationService.review(actor, "user-1", {
-      status: "IN_REVIEW",
-      documentType: "IDENTITY",
-      auditReason: "Review started after submission",
-    }, {});
-    await verificationService.review(actor, "user-1", {
-      status: "VERIFIED",
-      documentType: "IDENTITY",
-      auditReason: "Identity evidence verified",
-    }, {});
-    expect(prisma.document.findFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: { userId: "user-1", verificationStatus: "VERIFIED" },
-    }));
+    await verificationService.review(
+      actor,
+      "user-1",
+      {
+        status: "IN_REVIEW",
+        documentType: "IDENTITY",
+        auditReason: "Review started after submission",
+      },
+      {},
+    );
+    await verificationService.review(
+      actor,
+      "user-1",
+      {
+        status: "VERIFIED",
+        documentType: "IDENTITY",
+        auditReason: "Identity evidence verified",
+      },
+      {},
+    );
+    expect(prisma.document.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: "user-1", verificationStatus: "VERIFIED" },
+      }),
+    );
   });
 
   it("allows a verified credential to expire", async () => {
@@ -67,22 +81,35 @@ describe("verification lifecycle and manual override", () => {
     await verificationService.review(
       { userId: "officer-1", role: "VERIFICATION_OFFICER" },
       "user-1",
-      { status: "EXPIRED", documentType: "IDENTITY", auditReason: "Verification validity period ended" },
+      {
+        status: "EXPIRED",
+        documentType: "IDENTITY",
+        auditReason: "Verification validity period ended",
+      },
       {},
     );
-    expect(immutableAuditLogService.record).toHaveBeenCalledWith(expect.objectContaining({
-      action: "USER_VERIFICATION_REVIEWED",
-      newValues: expect.objectContaining({ status: "EXPIRED" }),
-    }));
+    expect(immutableAuditLogService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "USER_VERIFICATION_REVIEWED",
+        newValues: expect.objectContaining({ status: "EXPIRED" }),
+      }),
+    );
   });
 
   it("accepts a 30-day override and rejects an override longer than 30 days", async () => {
-    await expect(verificationService.manualOverride(
-      { userId: "admin-1", role: "SUPER_ADMIN" },
-      "user-1",
-      { documentType: "IDENTITY", overrideDays: 31, overrideReason: "Temporary exception", auditReason: "Approved exception" },
-      {},
-    )).rejects.toMatchObject({ code: "INVALID_OVERRIDE_DURATION" });
+    await expect(
+      verificationService.manualOverride(
+        { userId: "admin-1", role: "SUPER_ADMIN" },
+        "user-1",
+        {
+          documentType: "IDENTITY",
+          overrideDays: 31,
+          overrideReason: "Temporary exception",
+          auditReason: "Approved exception",
+        },
+        {},
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_OVERRIDE_DURATION" });
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
 
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({
@@ -92,11 +119,18 @@ describe("verification lifecycle and manual override", () => {
     await verificationService.manualOverride(
       { userId: "admin-1", role: "SUPER_ADMIN" },
       "user-1",
-      { documentType: "IDENTITY", overrideDays: 30, overrideReason: "Time-limited exception", auditReason: "Approved time-limited exception" },
+      {
+        documentType: "IDENTITY",
+        overrideDays: 30,
+        overrideReason: "Time-limited exception",
+        auditReason: "Approved time-limited exception",
+      },
       {},
     );
-    expect(immutableAuditLogService.record).toHaveBeenCalledWith(expect.objectContaining({
-      action: "USER_VERIFICATION_MANUAL_OVERRIDE",
-    }));
+    expect(immutableAuditLogService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "USER_VERIFICATION_MANUAL_OVERRIDE",
+      }),
+    );
   });
 });

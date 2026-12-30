@@ -26,11 +26,7 @@ function getMeta(req: ActorReq) {
   return { ip, userAgent };
 }
 
-export async function getAdminProfileController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function getAdminProfileController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(res, await adminSettingsService.getAdminProfile(getActor(req)));
   } catch (error) {
@@ -138,12 +134,7 @@ export async function syncMarketPricesNowController(
 ) {
   try {
     const result = await adminSettingsService.syncMarketPricesNow(getActor(req), getMeta(req));
-    sendSuccess(
-      res,
-      result,
-      result.message,
-      result.performed ? 202 : 200,
-    );
+    sendSuccess(res, result, result.message, result.performed ? 202 : 200);
   } catch (error) {
     next(error);
   }
@@ -216,7 +207,12 @@ export async function retryMarketPriceSyncJobController(
   next: NextFunction,
 ) {
   try {
-    sendSuccess(res, await marketPriceSyncJobsService.retry(req.params.jobId as string), undefined, 202);
+    sendSuccess(
+      res,
+      await marketPriceSyncJobsService.retry(req.params.jobId as string),
+      undefined,
+      202,
+    );
   } catch (error) {
     next(error);
   }
@@ -263,31 +259,18 @@ export async function updateStorageHubConfigController(
     next(error);
   }
 }
-export async function updateSettingController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function updateSettingController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     const body = req.body as { key: string; value: unknown };
     sendSuccess(
       res,
-      await adminSettingsService.updateSetting(
-        getActor(req),
-        body.key,
-        body.value,
-        getMeta(req),
-      ),
+      await adminSettingsService.updateSetting(getActor(req), body.key, body.value, getMeta(req)),
     );
   } catch (error) {
     next(error);
   }
 }
-export async function listCommissionsController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function listCommissionsController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(res, await adminSettingsService.listCommissions(getActor(req)));
   } catch (error) {
@@ -341,22 +324,14 @@ export async function upsertNotificationPreferencesController(
     next(error);
   }
 }
-export async function getSystemHealthController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function getSystemHealthController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(res, await adminSettingsService.getSystemHealth(getActor(req)));
   } catch (error) {
     next(error);
   }
 }
-export async function clearCacheController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function clearCacheController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(res, await adminSettingsService.clearCache(getActor(req), getMeta(req)));
   } catch (error) {

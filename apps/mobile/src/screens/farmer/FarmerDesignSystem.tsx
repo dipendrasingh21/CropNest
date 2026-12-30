@@ -23,29 +23,29 @@ export const colors = {
   primary: "#10B981", // Emerald Green
   primaryLight: "#D1FAE5",
   primaryDark: "#047857",
-  
+
   // Secondary
   secondary: "#3B82F6", // Blue
   secondaryLight: "#DBEAFE",
-  
+
   // Status
   success: "#10B981",
   warning: "#F59E0B",
   danger: "#EF4444",
   info: "#3B82F6",
-  
+
   // Neutral
   white: "#FFFFFF",
   surface: "#F8FAFC",
   surfaceLight: "#F1F5F9",
   border: "#E2E8F0",
-  
+
   // Text
   textPrimary: "#1F2937",
   textSecondary: "#6B7280",
   textMuted: "#9CA3AF",
   textInverse: "#FFFFFF",
-  
+
   // Background
   background: "#F8FAFC",
 };
@@ -148,7 +148,11 @@ interface HeroSectionProps {
   userName?: string;
 }
 
-export function HeroSection({ greeting, subtitle, userName }: HeroSectionProps): React.ReactElement {
+export function HeroSection({
+  greeting,
+  subtitle,
+  userName,
+}: HeroSectionProps): React.ReactElement {
   return (
     <View style={styles.heroSection}>
       <View style={styles.heroContent}>
@@ -202,11 +206,7 @@ export function StatCard({
 // ============================================================================
 // STAT CARDS GRID
 // ============================================================================
-export function StatCardsGrid({
-  cards,
-}: {
-  cards: StatCardProps[];
-}): React.ReactElement {
+export function StatCardsGrid({ cards }: { cards: StatCardProps[] }): React.ReactElement {
   return (
     <View style={styles.statsGrid}>
       {cards.map((card, index) => (

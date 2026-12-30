@@ -34,6 +34,8 @@ const baseUser = {
   id: "transporter-user-1",
   phone: "+91-9876543210",
   email: "driver@example.com",
+  username: null,
+  loginId: "CN-000001",
   name: "Raj Transport",
   role: "TRANSPORTER" as const,
   status: "ACTIVE" as const,
@@ -124,8 +126,8 @@ describe("TransporterHomeScreen — stat cards derived from real transport data"
         { id: "t3", status: "PICKUP_STARTED" },
         { id: "t4", status: "PICKED_UP" },
         { id: "t5", status: "IN_TRANSIT" },
-        { id: "t6", status: "DELIVERED" },   // not active
-        { id: "t7", status: "CANCELLED" },   // not active
+        { id: "t6", status: "DELIVERED" }, // not active
+        { id: "t7", status: "CANCELLED" }, // not active
       ],
       isLoading: false,
       error: null,

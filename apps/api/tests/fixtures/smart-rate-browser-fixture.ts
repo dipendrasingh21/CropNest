@@ -27,11 +27,15 @@ async function create(): Promise<void> {
     },
   });
   const owner = await prisma.storageOwner.create({ data: { userId: ownerUser.id } });
-  const crop = await prisma.crop.create({ data: { name: `Browser E2E Potato ${suffix}`, slug: suffix } });
+  const crop = await prisma.crop.create({
+    data: { name: `Browser E2E Potato ${suffix}`, slug: suffix },
+  });
   const storageType = await prisma.storageType.create({
     data: { name: `Browser E2E Cold Store ${suffix}`, slug: suffix },
   });
-  await prisma.storageCropCompatibility.create({ data: { storageTypeId: storageType.id, cropId: crop.id } });
+  await prisma.storageCropCompatibility.create({
+    data: { storageTypeId: storageType.id, cropId: crop.id },
+  });
   const farm = await prisma.farm.create({
     data: {
       farmerId: farmer.id,
@@ -97,7 +101,16 @@ async function create(): Promise<void> {
       source: "Browser E2E local fixture",
     })),
   });
-  console.log(JSON.stringify({ suffix, email, password, lotId: lot.id, facilityId: facility.id, rateCardId: rateCard.id }));
+  console.log(
+    JSON.stringify({
+      suffix,
+      email,
+      password,
+      lotId: lot.id,
+      facilityId: facility.id,
+      rateCardId: rateCard.id,
+    }),
+  );
 }
 
 async function cleanup(suffix: string, rateCardId: string): Promise<void> {
@@ -106,9 +119,15 @@ async function cleanup(suffix: string, rateCardId: string): Promise<void> {
     select: { id: true },
   });
   const farmerIds = users.map((user) => user.id);
-  const owner = await prisma.storageOwner.findFirst({ where: { userId: { in: farmerIds } }, select: { id: true } });
+  const owner = await prisma.storageOwner.findFirst({
+    where: { userId: { in: farmerIds } },
+    select: { id: true },
+  });
   const crop = await prisma.crop.findFirst({ where: { slug: suffix }, select: { id: true } });
-  const storageType = await prisma.storageType.findFirst({ where: { slug: suffix }, select: { id: true } });
+  const storageType = await prisma.storageType.findFirst({
+    where: { slug: suffix },
+    select: { id: true },
+  });
   const facility = await prisma.storageFacility.findFirst({
     where: { name: `Browser E2E Store ${suffix}` },
     select: { id: true },
@@ -120,7 +139,9 @@ async function cleanup(suffix: string, rateCardId: string): Promise<void> {
   }
   await prisma.transportRateCard.deleteMany({ where: { id: rateCardId } });
   if (crop && storageType) {
-    await prisma.storageCropCompatibility.deleteMany({ where: { cropId: crop.id, storageTypeId: storageType.id } });
+    await prisma.storageCropCompatibility.deleteMany({
+      where: { cropId: crop.id, storageTypeId: storageType.id },
+    });
   }
   if (crop) await prisma.produceLot.deleteMany({ where: { cropId: crop.id } });
   await prisma.farm.deleteMany({ where: { farmerId: { in: farmerIds } } });

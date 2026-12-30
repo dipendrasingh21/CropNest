@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { AdminPermission } from "@prisma/client";
 import {
   adminOrderQuerySchema,
   adminOrderParamsSchema,
@@ -28,7 +29,11 @@ import {
   userAdminDetailParamsSchema,
 } from "@scs/validation";
 import { authMiddleware } from "../../middleware/auth.middleware";
-import { adminPermissionMiddleware } from "../../middleware/admin-permission.middleware";
+import {
+  ADMIN_ROUTE_ROLES,
+  adminPermissionMiddleware,
+  superAdminOnlyAdminRouteMiddleware,
+} from "../../middleware/admin-permission.middleware";
 import { requireRole } from "../../middleware/role.middleware";
 import { sensitiveAdminActionMiddleware } from "../../middleware/sensitive-admin-action.middleware";
 import {
@@ -53,10 +58,8 @@ import {
   listTransportRateCardsController,
   updateTransportRateCardController,
 } from "../transport/rate-card.controller";
-import {
-  grantUserRoleController,
-  revokeUserRoleController,
-} from "./role-assignment.controller";
+import { grantUserRoleController, revokeUserRoleController } from "./role-assignment.controller";
+import { replaceAdminPermissionsController } from "./admin-permissions.controller";
 import {
   beginAdminMfaSetupController,
   confirmAdminMfaSetupController,
@@ -67,10 +70,7 @@ import {
   replaceFeeSchedulesController,
   replaceFpoDiscountTiersController,
 } from "./admin-platform-config.controller";
-import {
-  applyUserEnforcementController,
-  reactivateUserController,
-} from "./enforcement.controller";
+import { applyUserEnforcementController, reactivateUserController } from "./enforcement.controller";
 import {
   overrideUserVerificationController,
   reviewUserVerificationController,
@@ -125,7 +125,9 @@ const adminUserQuerySchema = z
   .object({
     page: z.coerce.number().int().min(1).optional(),
     pageSize: z.coerce.number().int().min(1).max(100).optional(),
-    role: z.enum(["FARMER", "BUYER", "STORAGE_OWNER", "TRANSPORTER", "FPO", "ADMIN", "SUPER_ADMIN"]).optional(),
+    role: z
+      .enum(["FARMER", "BUYER", "STORAGE_OWNER", "TRANSPORTER", "FPO", "ADMIN", "SUPER_ADMIN"])
+      .optional(),
     status: z.string().trim().max(32).optional(),
     verificationStatus: z.string().trim().max(32).optional(),
     search: z.string().trim().max(255).optional(),
@@ -141,141 +143,208 @@ const adminSettingUpdateSchema = z
   .strict();
 
 const userIdParamsSchema = userAdminDetailParamsSchema;
-const superAdminUserUpdateSchema = z.object({
-  name: z.string().trim().min(1).max(255).optional(),
-  email: z.string().trim().email().max(255).nullable().optional(),
-  phone: z.string().trim().regex(/^\+?\d{10,15}$/).nullable().optional(),
-}).strict().refine((value) => Object.values(value).some((item) => item !== undefined), {
-  message: "Provide at least one field to update",
-});
+const superAdminUserUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(255).optional(),
+    email: z.string().trim().email().max(255).nullable().optional(),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\+?\d{10,15}$/)
+      .nullable()
+      .optional(),
+  })
+  .strict()
+  .refine((value) => Object.values(value).some((item) => item !== undefined), {
+    message: "Provide at least one field to update",
+  });
 const verifySuperAdminPasswordSchema = z.object({ password: z.string().min(1).max(128) }).strict();
-const createAdminUserSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  email: z.string().trim().email().max(255),
-  password: z.string().min(8).max(128),
-  role: z.literal("ADMIN"),
-  superAdminPassword: z.string().min(1).max(128),
-}).strict();
+const createAdminUserSchema = z
+  .object({
+    name: z.string().trim().min(1).max(255),
+    email: z.string().trim().email().max(255),
+    password: z.string().min(8).max(128),
+    role: z.literal("ADMIN"),
+    superAdminPassword: z.string().min(1).max(128),
+  })
+  .strict();
+const adminPermissionsUpdateSchema = z
+  .object({
+    permissions: z.array(z.nativeEnum(AdminPermission)).max(32),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (new Set(value.permissions).size !== value.permissions.length) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["permissions"],
+        message: "Permissions must not contain duplicates",
+      });
+    }
+  });
 const facilityParamsSchema = z.object({ facilityId: z.string().trim().min(1).max(64) }).strict();
-const facilityQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).optional(),
-  pageSize: z.coerce.number().int().min(1).max(100).optional(),
-  status: z.enum(["ACTIVE", "INACTIVE", "MAINTENANCE", "SUSPENDED"]).optional(),
-  verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
-}).strict();
-const facilityUpdateSchema = z.object({
-  name: z.string().trim().min(1).max(255).optional(),
-  address: z.string().trim().min(1).max(500).optional(),
-  village: z.string().trim().max(120).nullable().optional(),
-  district: z.string().trim().max(120).nullable().optional(),
-  state: z.string().trim().max(120).nullable().optional(),
-  pincode: z.string().trim().max(20).nullable().optional(),
-  totalCapacityKg: z.coerce.number().nonnegative().optional(),
-  availableCapacityKg: z.coerce.number().nonnegative().optional(),
-  temperatureMin: z.coerce.number().nullable().optional(),
-  temperatureMax: z.coerce.number().nullable().optional(),
-  humidityMin: z.coerce.number().nullable().optional(),
-  humidityMax: z.coerce.number().nullable().optional(),
-  powerBackup: z.boolean().optional(),
-  loadingFacility: z.boolean().optional(),
-  status: z.enum(["ACTIVE", "INACTIVE", "MAINTENANCE", "SUSPENDED"]).optional(),
-  verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
-}).strict();
+const facilityQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).optional(),
+    pageSize: z.coerce.number().int().min(1).max(100).optional(),
+    status: z.enum(["ACTIVE", "INACTIVE", "MAINTENANCE", "SUSPENDED"]).optional(),
+    verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
+  })
+  .strict();
+const facilityUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(255).optional(),
+    address: z.string().trim().min(1).max(500).optional(),
+    village: z.string().trim().max(120).nullable().optional(),
+    district: z.string().trim().max(120).nullable().optional(),
+    state: z.string().trim().max(120).nullable().optional(),
+    pincode: z.string().trim().max(20).nullable().optional(),
+    totalCapacityKg: z.coerce.number().nonnegative().optional(),
+    availableCapacityKg: z.coerce.number().nonnegative().optional(),
+    temperatureMin: z.coerce.number().nullable().optional(),
+    temperatureMax: z.coerce.number().nullable().optional(),
+    humidityMin: z.coerce.number().nullable().optional(),
+    humidityMax: z.coerce.number().nullable().optional(),
+    powerBackup: z.boolean().optional(),
+    loadingFacility: z.boolean().optional(),
+    status: z.enum(["ACTIVE", "INACTIVE", "MAINTENANCE", "SUSPENDED"]).optional(),
+    verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
+  })
+  .strict();
 const syncJobParamsSchema = z.object({ jobId: z.string().trim().min(1).max(64) }).strict();
-const syncJobQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).optional(),
-  pageSize: z.coerce.number().int().min(1).max(200).optional(),
-}).strict();
+const syncJobQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).optional(),
+    pageSize: z.coerce.number().int().min(1).max(200).optional(),
+  })
+  .strict();
 const userRoleParamsSchema = z.object({ userId: z.string().trim().min(1).max(64) }).strict();
-const userRoleAssignmentSchema = z.object({
-  role: z.enum([
-    "FARMER",
-    "BUYER",
-    "STORAGE_OWNER",
-    "TRANSPORTER",
-    "FPO",
-    "ADMIN",
-    "SUPER_ADMIN",
-    "OPERATIONS_MANAGER",
-    "LOGISTICS_LEAD",
-    "FINANCE_ANALYST",
-    "VERIFICATION_OFFICER",
-    "COLD_CHAIN_MONITOR",
-    "SUPPORT_ADMIN",
-  ]),
-  scopeKey: z.string().trim().min(1).max(128).default("GLOBAL"),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
-const userEnforcementSchema = z.object({
-  tier: z.enum([
-    "SOFT_WARNING",
-    "FEATURE_RESTRICTION",
-    "TEMPORARY_SUSPENSION",
-    "PERMANENT_BAN",
-  ]),
-  reason: z.string().trim().min(10).max(2000),
-  expiresAt: z.coerce.date().optional(),
-  blacklistIdentities: z.array(z.object({
-    type: z.enum(["PHONE", "PAN", "GST", "VEHICLE_RC"]),
-    value: z.string().trim().min(3).max(64),
-  }).strict()).max(20).optional(),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
-const userReactivationSchema = z.object({
-  evidenceDocumentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(20),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
-const userVerificationReviewSchema = z.object({
-  status: z.enum(["UNVERIFIED", "IN_REVIEW", "NEEDS_RESUBMISSION", "VERIFIED", "EXPIRED", "REJECTED"]),
-  documentType: z.string().trim().min(1).max(64),
-  reviewNotes: z.string().trim().max(2000).optional(),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
-const userVerificationOverrideSchema = z.object({
-  documentType: z.string().trim().min(1).max(64),
-  overrideDays: z.number().int().min(1).max(30),
-  overrideReason: z.string().trim().min(10).max(1000),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
-const userAppealReviewSchema = z.object({
-  decision: z.enum(["APPROVE", "REJECT"]),
-  evidenceDocumentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(20).optional(),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict().superRefine((value, context) => {
-  if (value.decision === "APPROVE" && !value.evidenceDocumentIds?.length) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["evidenceDocumentIds"],
-      message: "verified corrective evidence is required to approve an appeal",
-    });
-  }
-});
-const feeScheduleInputSchema = z.object({
-  feeType: z.enum(["CANCELLATION", "CONVENIENCE", "SERVICE"]),
-  name: z.string().trim().min(1).max(128),
-  description: z.string().trim().max(1000).optional(),
-  rateType: z.enum(["PERCENTAGE", "FIXED", "TIERED"]),
-  rateValue: z.number().nonnegative(),
-  minAmount: z.number().nonnegative().optional(),
-  maxAmount: z.number().nonnegative().optional(),
-  conditions: z.record(z.unknown()).optional(),
-}).strict();
-const feeScheduleUpdateSchema = z.object({
-  schedules: z.array(feeScheduleInputSchema).min(1).max(100),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
-const fpoDiscountTierSchema = z.object({
-  minVolumeKg: z.number().nonnegative(),
-  maxVolumeKg: z.number().positive(),
-  discountPercentage: z.number().min(0).max(100),
-}).strict();
-const fpoDiscountTiersUpdateSchema = z.object({
-  tiers: z.array(fpoDiscountTierSchema).min(1).max(100),
-  auditReason: z.string().trim().min(10).max(1000),
-}).strict();
+const userRoleAssignmentSchema = z
+  .object({
+    role: z.enum([
+      "FARMER",
+      "BUYER",
+      "STORAGE_OWNER",
+      "TRANSPORTER",
+      "FPO",
+      "ADMIN",
+      "SUPER_ADMIN",
+      "OPERATIONS_MANAGER",
+      "LOGISTICS_LEAD",
+      "FINANCE_ANALYST",
+      "VERIFICATION_OFFICER",
+      "COLD_CHAIN_MONITOR",
+      "SUPPORT_ADMIN",
+    ]),
+    scopeKey: z.string().trim().min(1).max(128).default("GLOBAL"),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
+const userEnforcementSchema = z
+  .object({
+    tier: z.enum(["SOFT_WARNING", "FEATURE_RESTRICTION", "TEMPORARY_SUSPENSION", "PERMANENT_BAN"]),
+    reason: z.string().trim().min(10).max(2000),
+    expiresAt: z.coerce.date().optional(),
+    blacklistIdentities: z
+      .array(
+        z
+          .object({
+            type: z.enum(["PHONE", "PAN", "GST", "VEHICLE_RC"]),
+            value: z.string().trim().min(3).max(64),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
+const userReactivationSchema = z
+  .object({
+    evidenceDocumentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(20),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
+const userVerificationReviewSchema = z
+  .object({
+    status: z.enum([
+      "UNVERIFIED",
+      "IN_REVIEW",
+      "NEEDS_RESUBMISSION",
+      "VERIFIED",
+      "EXPIRED",
+      "REJECTED",
+    ]),
+    documentType: z.string().trim().min(1).max(64),
+    reviewNotes: z.string().trim().max(2000).optional(),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
+const userVerificationOverrideSchema = z
+  .object({
+    documentType: z.string().trim().min(1).max(64),
+    overrideDays: z.number().int().min(1).max(30),
+    overrideReason: z.string().trim().min(10).max(1000),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
+const userAppealReviewSchema = z
+  .object({
+    decision: z.enum(["APPROVE", "REJECT"]),
+    evidenceDocumentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(20).optional(),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (value.decision === "APPROVE" && !value.evidenceDocumentIds?.length) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["evidenceDocumentIds"],
+        message: "verified corrective evidence is required to approve an appeal",
+      });
+    }
+  });
+const feeScheduleInputSchema = z
+  .object({
+    feeType: z.enum(["CANCELLATION", "CONVENIENCE", "SERVICE"]),
+    name: z.string().trim().min(1).max(128),
+    description: z.string().trim().max(1000).optional(),
+    rateType: z.enum(["PERCENTAGE", "FIXED", "TIERED"]),
+    rateValue: z.number().nonnegative(),
+    minAmount: z.number().nonnegative().optional(),
+    maxAmount: z.number().nonnegative().optional(),
+    conditions: z.record(z.unknown()).optional(),
+  })
+  .strict();
+const feeScheduleUpdateSchema = z
+  .object({
+    schedules: z.array(feeScheduleInputSchema).min(1).max(100),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
+const fpoDiscountTierSchema = z
+  .object({
+    minVolumeKg: z.number().nonnegative(),
+    maxVolumeKg: z.number().positive(),
+    discountPercentage: z.number().min(0).max(100),
+  })
+  .strict();
+const fpoDiscountTiersUpdateSchema = z
+  .object({
+    tiers: z.array(fpoDiscountTierSchema).min(1).max(100),
+    auditReason: z.string().trim().min(10).max(1000),
+  })
+  .strict();
 
 export const adminRouter = Router();
-adminRouter.use(authMiddleware, adminPermissionMiddleware, sensitiveAdminActionMiddleware);
+adminRouter.use(
+  authMiddleware,
+  requireRole(...ADMIN_ROUTE_ROLES),
+  superAdminOnlyAdminRouteMiddleware,
+  adminPermissionMiddleware,
+  sensitiveAdminActionMiddleware,
+);
 
 adminRouter.post(
   "/auth/verify-password",
@@ -320,8 +389,17 @@ adminRouter.post(
 );
 
 adminRouter.get("/facilities", validateQuery(facilityQuerySchema), listAdminFacilitiesController);
-adminRouter.get("/facilities/:facilityId", validateParams(facilityParamsSchema), getAdminFacilityController);
-adminRouter.patch("/facilities/:facilityId", validateParams(facilityParamsSchema), validateBody(facilityUpdateSchema), updateAdminFacilityController);
+adminRouter.get(
+  "/facilities/:facilityId",
+  validateParams(facilityParamsSchema),
+  getAdminFacilityController,
+);
+adminRouter.patch(
+  "/facilities/:facilityId",
+  validateParams(facilityParamsSchema),
+  validateBody(facilityUpdateSchema),
+  updateAdminFacilityController,
+);
 
 adminRouter.get("/orders", validateQuery(adminOrderQuerySchema), listAdminOrdersController);
 adminRouter.get(
@@ -530,6 +608,14 @@ adminRouter.delete(
   validateBody(userRoleAssignmentSchema),
   revokeUserRoleController,
 );
+adminRouter.put(
+  "/users/:userId/permissions",
+  requireRole("SUPER_ADMIN"),
+  sensitiveAdminActionMiddleware,
+  validateParams(userRoleParamsSchema),
+  validateBody(adminPermissionsUpdateSchema),
+  replaceAdminPermissionsController,
+);
 adminRouter.patch(
   "/users/:userId",
   requireRole("SUPER_ADMIN"),
@@ -537,11 +623,7 @@ adminRouter.patch(
   validateBody(superAdminUserUpdateSchema),
   updateAdminManagedUserController,
 );
-adminRouter.get(
-  "/users/:userId",
-  validateParams(userIdParamsSchema),
-  getAdminUserDetailController,
-);
+adminRouter.get("/users/:userId", validateParams(userIdParamsSchema), getAdminUserDetailController);
 adminRouter.post(
   "/users/:userId/ban",
   requireRole("SUPER_ADMIN"),

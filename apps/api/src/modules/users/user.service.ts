@@ -8,12 +8,14 @@ import type {
 import { AppError } from "../../common/errors/app-error";
 import { isIdentityBlacklisted } from "../../common/utils/blacklist";
 import { hashPassword } from "../../common/utils/password";
+import { normalizePhoneNumber } from "@scs/validation";
 import { userRepository, type AuthenticationUser } from "./user.repository";
 
 class UserService {
   async createUser(input: RegisterRequest, createdAtIp?: string): Promise<PublicUserDto> {
     const email = input.email?.trim().toLowerCase() || undefined;
-    const phone = input.phone?.trim() || undefined;
+    const phone = input.phone ? normalizePhoneNumber(input.phone) || undefined : undefined;
+    const username = input.username?.trim().toLowerCase() || undefined;
 
     if (!email && !phone) {
       throw new AppError("Either email or phone is required", {
@@ -43,12 +45,20 @@ class UserService {
       });
     }
 
+    if (username && (await userRepository.existsByUsername(username))) {
+      throw new AppError("An account with this username already exists", {
+        code: "USER_USERNAME_CONFLICT",
+        statusCode: 409,
+      });
+    }
+
     const passwordHash = await hashPassword(input.password);
 
     return userRepository.create({
       name: input.name.trim(),
       email,
       phone,
+      username,
       passwordHash,
       role: "FARMER",
       createdAtIp,
@@ -69,12 +79,33 @@ class UserService {
   }
 
   async findUserForAuthentication(input: LoginRequest): Promise<AuthenticationUser | null> {
+    if (input.identifier !== undefined) {
+      const identifier = input.identifier.trim();
+      if (identifier.includes("@")) {
+        return userRepository.findByEmailForAuthentication(identifier.toLowerCase());
+      }
+
+      const normalizedPhone = normalizePhoneNumber(identifier);
+      if (/^\+?\d{10,15}$/.test(normalizedPhone)) {
+        if (await isIdentityBlacklisted("PHONE", normalizedPhone)) {
+          return null;
+        }
+        return userRepository.findByPhoneForAuthentication(normalizedPhone);
+      }
+
+      if (/^CN-\d{6,}$/i.test(identifier)) {
+        return userRepository.findByLoginIdForAuthentication(identifier.toUpperCase());
+      }
+
+      return userRepository.findByUsernameForAuthentication(identifier.toLowerCase());
+    }
+
     if (input.email) {
       return userRepository.findByEmailForAuthentication(input.email.trim().toLowerCase());
     }
 
     if (input.phone) {
-      const phone = input.phone.trim();
+      const phone = normalizePhoneNumber(input.phone);
       if (await isIdentityBlacklisted("PHONE", phone)) {
         return null;
       }

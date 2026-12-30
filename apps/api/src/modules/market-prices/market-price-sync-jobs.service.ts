@@ -109,10 +109,7 @@ function getSnapshotConfig(value: Prisma.JsonValue): MarketPriceConfigDto {
   };
 }
 
-async function updateSyncStatus(
-  status: "SUCCESS" | "FAILED",
-  timestamp: Date,
-): Promise<void> {
+async function updateSyncStatus(status: "SUCCESS" | "FAILED", timestamp: Date): Promise<void> {
   const config = await platformSettingRepository.getValueOrDefault<MarketPriceConfigDto>(
     MARKET_PRICE_CONFIG_KEY,
     DEFAULT_MARKET_PRICE_CONFIG,
@@ -145,10 +142,7 @@ async function claimNextJob(): Promise<MarketPriceSyncJob | null> {
     });
     if (!candidate) return null;
 
-    if (
-      candidate.status === "RUNNING" &&
-      candidate.retryCount >= candidate.maxRetries
-    ) {
+    if (candidate.status === "RUNNING" && candidate.retryCount >= candidate.maxRetries) {
       await prisma.marketPriceSyncJob.updateMany({
         where: {
           id: candidate.id,
@@ -378,9 +372,7 @@ export const marketPriceSyncJobsService = {
             source: selectedConfig.source,
             enabled: selectedConfig.enabled,
             refreshIntervalMin: selectedConfig.refreshIntervalMin,
-            ...(selectedConfig.baseUrl !== undefined
-              ? { baseUrl: selectedConfig.baseUrl }
-              : {}),
+            ...(selectedConfig.baseUrl !== undefined ? { baseUrl: selectedConfig.baseUrl } : {}),
             ...(selectedConfig.customProviderUrl !== undefined
               ? { customProviderUrl: selectedConfig.customProviderUrl }
               : {}),
@@ -417,7 +409,11 @@ export const marketPriceSyncJobsService = {
 
   async getById(jobId: string): Promise<MarketPriceSyncJobDto> {
     const job = await prisma.marketPriceSyncJob.findUnique({ where: { id: jobId } });
-    if (!job) throw new AppError("Market price sync job was not found", { code: "NOT_FOUND", statusCode: 404 });
+    if (!job)
+      throw new AppError("Market price sync job was not found", {
+        code: "NOT_FOUND",
+        statusCode: 404,
+      });
     return toJobDto(job);
   },
 
@@ -457,7 +453,11 @@ export const marketPriceSyncJobsService = {
       where: { id: jobId },
       select: { id: true },
     });
-    if (!job) throw new AppError("Market price sync job was not found", { code: "NOT_FOUND", statusCode: 404 });
+    if (!job)
+      throw new AppError("Market price sync job was not found", {
+        code: "NOT_FOUND",
+        statusCode: 404,
+      });
     const [items, total] = await prisma.$transaction([
       prisma.marketPriceSyncRejectedRecord.findMany({
         where: { jobId },
@@ -477,7 +477,11 @@ export const marketPriceSyncJobsService = {
 
   async retry(jobId: string): Promise<MarketPriceSyncJobDto> {
     const job = await prisma.marketPriceSyncJob.findUnique({ where: { id: jobId } });
-    if (!job) throw new AppError("Market price sync job was not found", { code: "NOT_FOUND", statusCode: 404 });
+    if (!job)
+      throw new AppError("Market price sync job was not found", {
+        code: "NOT_FOUND",
+        statusCode: 404,
+      });
     if (job.status !== "FAILED") {
       throw new AppError("Only failed market price sync jobs can be retried", {
         code: "MARKET_PRICE_SYNC_NOT_RETRYABLE",
@@ -511,7 +515,11 @@ export const marketPriceSyncJobsService = {
 
   async cancel(jobId: string): Promise<MarketPriceSyncJobDto> {
     const job = await prisma.marketPriceSyncJob.findUnique({ where: { id: jobId } });
-    if (!job) throw new AppError("Market price sync job was not found", { code: "NOT_FOUND", statusCode: 404 });
+    if (!job)
+      throw new AppError("Market price sync job was not found", {
+        code: "NOT_FOUND",
+        statusCode: 404,
+      });
     if (job.status !== "QUEUED" && job.status !== "RUNNING") {
       throw new AppError("Only queued or running market price sync jobs can be cancelled", {
         code: "MARKET_PRICE_SYNC_NOT_CANCELLABLE",

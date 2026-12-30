@@ -36,21 +36,13 @@ export interface ProofOfDelivery {
 /**
  * Calculate distance between two coordinates (Haversine formula)
  */
-function calculateDistance(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Earth's radius in km
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -135,7 +127,6 @@ export async function updateTransportLocation(
       },
     });
   }
-
 }
 
 /**
@@ -190,11 +181,12 @@ export async function getTransportTracking(
       deliveryLongitude: transport.deliveryLongitude ? Number(transport.deliveryLongitude) : null,
       lastLocationUpdateAt: transport.lastLocationUpdateAt,
     },
-    route: transport.route?.points.map((point) => ({
-      latitude: Number(point.latitude),
-      longitude: Number(point.longitude),
-      timestamp: point.timestamp,
-    })) || [],
+    route:
+      transport.route?.points.map((point) => ({
+        latitude: Number(point.latitude),
+        longitude: Number(point.longitude),
+        timestamp: point.timestamp,
+      })) || [],
   };
 }
 
@@ -259,7 +251,12 @@ export async function calculateETA(
   }
   assertTransportParticipant(transport, userId);
 
-  if (!transport.currentLatitude || !transport.currentLongitude || !transport.deliveryLatitude || !transport.deliveryLongitude) {
+  if (
+    !transport.currentLatitude ||
+    !transport.currentLongitude ||
+    !transport.deliveryLatitude ||
+    !transport.deliveryLongitude
+  ) {
     return {
       eta: null,
       distanceRemaining: null,
@@ -386,20 +383,33 @@ export async function getTransportRoute(
   assertTransportParticipant(transport, userId);
 
   return {
-    pickup: transport.pickupLatitude && transport.pickupLongitude
-      ? { latitude: Number(transport.pickupLatitude), longitude: Number(transport.pickupLongitude) }
-      : null,
-    delivery: transport.deliveryLatitude && transport.deliveryLongitude
-      ? { latitude: Number(transport.deliveryLatitude), longitude: Number(transport.deliveryLongitude) }
-      : null,
-    current: transport.currentLatitude && transport.currentLongitude
-      ? { latitude: Number(transport.currentLatitude), longitude: Number(transport.currentLongitude) }
-      : null,
-    route: transport.route?.points.map((point) => ({
-      latitude: Number(point.latitude),
-      longitude: Number(point.longitude),
-      timestamp: point.timestamp,
-    })) || [],
+    pickup:
+      transport.pickupLatitude && transport.pickupLongitude
+        ? {
+            latitude: Number(transport.pickupLatitude),
+            longitude: Number(transport.pickupLongitude),
+          }
+        : null,
+    delivery:
+      transport.deliveryLatitude && transport.deliveryLongitude
+        ? {
+            latitude: Number(transport.deliveryLatitude),
+            longitude: Number(transport.deliveryLongitude),
+          }
+        : null,
+    current:
+      transport.currentLatitude && transport.currentLongitude
+        ? {
+            latitude: Number(transport.currentLatitude),
+            longitude: Number(transport.currentLongitude),
+          }
+        : null,
+    route:
+      transport.route?.points.map((point) => ({
+        latitude: Number(point.latitude),
+        longitude: Number(point.longitude),
+        timestamp: point.timestamp,
+      })) || [],
   };
 }
 

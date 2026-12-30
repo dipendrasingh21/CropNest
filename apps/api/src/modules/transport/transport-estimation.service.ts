@@ -142,7 +142,8 @@ export const transportEstimationService = {
     };
 
     if (!distance || !rateCard) {
-      const reason = distanceError ??
+      const reason =
+        distanceError ??
         (!vehicleType
           ? "Select a vehicle or provide a vehicle type to find a transport rate card."
           : "No active transport rate card is available for the selected vehicle type.");
@@ -162,8 +163,9 @@ export const transportEstimationService = {
       .add(surcharge)
       .add(distance.mul(rateCard.ratePerKm))
       .add(quantityDecimal.mul(rateCard.perKgRate));
-    const totalCost = (calculatedCost.lt(rateCard.minCharge) ? rateCard.minCharge : calculatedCost)
-      .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+    const totalCost = (
+      calculatedCost.lt(rateCard.minCharge) ? rateCard.minCharge : calculatedCost
+    ).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
 
     return {
       canEstimateCost: true,
@@ -204,7 +206,11 @@ export const transportEstimationService = {
     if (input.vehicleId) {
       const vehicle = await transportRepository.findVehicleById(input.vehicleId);
       if (!vehicle) {
-        return { valid: false, warnings: ["Transport vehicle not found"], costPerKg: costPerKg.toFixed(2) };
+        return {
+          valid: false,
+          warnings: ["Transport vehicle not found"],
+          costPerKg: costPerKg.toFixed(2),
+        };
       }
       if (!vehicle.capacityKg.isFinite() || !vehicle.capacityKg.gt(0)) {
         return {
@@ -234,7 +240,11 @@ export const transportEstimationService = {
     if (input.transporterId) {
       const transporter = await transportRepository.findTransporterById(input.transporterId);
       if (!transporter) {
-        return { valid: false, warnings: ["Transporter not found"], costPerKg: costPerKg.toFixed(2) };
+        return {
+          valid: false,
+          warnings: ["Transporter not found"],
+          costPerKg: costPerKg.toFixed(2),
+        };
       }
     }
 

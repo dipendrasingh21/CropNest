@@ -14,16 +14,18 @@ CropNest addresses post-harvest losses in agriculture by providing:
 - **Market Intelligence**: Live commodity prices and demand forecasting
 - **Sell-Hold Feature**: Farmers can hold produce in storage while waiting for better prices
 
-## Architecture
+## Project Structure
 
 The project uses a **monorepo** structure with npm workspaces:
 
 ```
 CropNest/
+├── admin-panel/      # NEW: Admin-only UI (port 5173, separate from workspaces)
 ├── apps/
 │   ├── mobile/       # React Native + Expo mobile app (farmers, buyers, storage owners)
-│   ├── web-admin/    # React + Vite admin dashboard
-│   └── api/          # Node.js + Express + Prisma REST API
+│   ├── mobile-app/   # NEW: Role-based web UI for all users (port 5174)
+│   ├── web-admin/    # React + Vite admin dashboard (port 5173, do not run with admin-panel)
+│   └── api/          # Node.js + Express + Prisma REST API (port 3000)
 ├── packages/
 │   ├── shared-types/ # Shared TypeScript type definitions
 │   ├── validation/   # Shared Zod validation schemas
@@ -33,6 +35,12 @@ CropNest/
 ├── scripts/          # Development and deployment scripts
 └── .github/          # CI/CD workflows
 ```
+
+### ⚠️ Port Conflict Notice
+
+- `admin-panel` and `apps/web-admin` both use port 5173
+- **Cannot run simultaneously**
+- Choose one or the other when running locally
 
 ## Tech Stack
 

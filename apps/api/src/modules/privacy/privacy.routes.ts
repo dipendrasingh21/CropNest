@@ -64,8 +64,8 @@ privacyRouter.get("/data-requests", listDataRequestsController);
 export const privacyAdminRouter = Router();
 privacyAdminRouter.use(
   authMiddleware,
-  adminPermissionMiddleware,
   requireRole("SUPER_ADMIN"),
+  adminPermissionMiddleware,
   sensitiveAdminActionMiddleware,
 );
 const requestParamsSchema = z.object({ requestId: z.string().trim().min(1).max(64) }).strict();

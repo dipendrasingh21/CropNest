@@ -6,7 +6,12 @@ import { mfaService } from "../modules/auth/mfa.service";
 const auditedRequests = new WeakSet<Request>();
 
 function auditSafeValue(value: unknown, key?: string): unknown {
-  if (key && /(password|secret|token|otp|mfa|credential|bank|pan|gst|phone|email|address|document|identity)/i.test(key)) {
+  if (
+    key &&
+    /(password|secret|token|otp|mfa|credential|bank|pan|gst|phone|email|address|document|identity)/i.test(
+      key,
+    )
+  ) {
     return "[REDACTED]";
   }
   if (Array.isArray(value)) return value.map((item) => auditSafeValue(item));
@@ -17,15 +22,14 @@ function auditSafeValue(value: unknown, key?: string): unknown {
         .map(([childKey, childValue]) => [childKey, auditSafeValue(childValue, childKey)]),
     );
   }
-  if (typeof value === "string" && value.length > 2048) return `${value.slice(0, 2048)}...[truncated]`;
+  if (typeof value === "string" && value.length > 2048)
+    return `${value.slice(0, 2048)}...[truncated]`;
   return value;
 }
 
 function isSensitiveAdminMutation(request: Request): boolean {
   if (["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())) return false;
-  const path = `${request.baseUrl}${request.path}`
-    .replace(/^\/api\/v1\/admin/i, "")
-    .toLowerCase();
+  const path = `${request.baseUrl}${request.path}`.replace(/^\/api\/v1\/admin/i, "").toLowerCase();
   return [
     /^\/facilities(?:\/|$)/,
     /^\/orders\/.+\/(?:status|report\/resolve)$/,
@@ -36,7 +40,7 @@ function isSensitiveAdminMutation(request: Request): boolean {
     /^\/settings\/(?:revoke-sessions|change-password)$/,
     /^\/system\/(?:cache\/clear)/,
     /^\/users\/[^/]+$/,
-    /^\/users\/(?:create-admin|.+\/(?:roles?|ban|block|restore|enforcement|reactivate|verification|appeal))/,
+    /^\/users\/(?:create-admin|.+\/(?:roles?|permissions|ban|block|restore|enforcement|reactivate|verification|appeal))/,
     /^\/privacy\/(?:terms-versions|data-requests)/,
     /^\/fpo\/(?:organizations|payouts)/,
   ].some((pattern) => pattern.test(path));
@@ -86,7 +90,9 @@ export async function sensitiveAdminActionMiddleware(
     return;
   }
   if (!mfaCode) {
-    next(new AppError("An x-mfa-code header is required", { code: "MFA_REQUIRED", statusCode: 403 }));
+    next(
+      new AppError("An x-mfa-code header is required", { code: "MFA_REQUIRED", statusCode: 403 }),
+    );
     return;
   }
 

@@ -89,7 +89,10 @@ export class GeoapifyService {
     }
 
     const url = new URL("https://api.geoapify.com/v1/routing");
-    url.searchParams.set("waypoints", `${origin.lat},${origin.lng}|${destination.lat},${destination.lng}`);
+    url.searchParams.set(
+      "waypoints",
+      `${origin.lat},${origin.lng}|${destination.lat},${destination.lng}`,
+    );
     url.searchParams.set("mode", "drive");
     url.searchParams.set("apiKey", apiKey);
     const result = await requestJson<GeoapifyRouteResponse>(url);

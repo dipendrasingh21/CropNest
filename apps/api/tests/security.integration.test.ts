@@ -144,11 +144,18 @@ describe("API security hardening", () => {
       "development",
       "http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173",
     );
-    expect(origins).toContain("http://localhost:3000");
-    expect(origins).toContain("http://localhost:5173");
-    expect(origins).toContain("http://127.0.0.1:5173");
-    expect(origins).toContain("http://localhost:19006");
-    expect(origins).toContain("http://127.0.0.1:19006");
+    expect(origins).toEqual([
+      "http://localhost:3000",
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+    ]);
+    expect(getAllowedOrigins("development", undefined)).toEqual([
+      "http://localhost:5173",
+      "http://localhost:5174",
+    ]);
+    expect(getAllowedOrigins("development", "http://localhost:5173")).toEqual([
+      "http://localhost:5173",
+    ]);
     expect(getAllowedOrigins("production", "https://app.example.com")).not.toContain(
       "http://localhost:19006",
     );

@@ -109,7 +109,12 @@ export const orderService = {
     pricing: { buyerId: string; volumeKg: Prisma.Decimal },
   ) {
     const subtotal = new Prisma.Decimal(data.subtotal?.toString() ?? "0");
-    const platformFee = await calculateOrderPlatformFee(pricing.buyerId, subtotal, pricing.volumeKg, db);
+    const platformFee = await calculateOrderPlatformFee(
+      pricing.buyerId,
+      subtotal,
+      pricing.volumeKg,
+      db,
+    );
     return orderRepository.createOrder(
       {
         ...data,
@@ -142,12 +147,7 @@ export const orderService = {
       const total = offer.quantityKg
         .mul(offer.offeredPricePerKg)
         .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-      const platformFee = await calculateOrderPlatformFee(
-        buyerId,
-        total,
-        offer.quantityKg,
-        tx,
-      );
+      const platformFee = await calculateOrderPlatformFee(buyerId, total, offer.quantityKg, tx);
       const order = await orderRepository.createOrder(
         {
           orderNumber: `ORD-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
@@ -343,10 +343,13 @@ export const orderService = {
       });
     }
     if (decision === "ACCEPT" && ["COMPLETED", "REFUNDED"].includes(order.status)) {
-      throw new AppError("A completed or refunded order cannot be cancelled through report resolution", {
-        code: "ORDER_NOT_CANCELLABLE",
-        statusCode: 409,
-      });
+      throw new AppError(
+        "A completed or refunded order cannot be cancelled through report resolution",
+        {
+          code: "ORDER_NOT_CANCELLABLE",
+          statusCode: 409,
+        },
+      );
     }
     if (decision === "ACCEPT" && order.payments.some((payment) => payment.status === "SUCCESS")) {
       throw new AppError("Refund successful payments before accepting this report", {

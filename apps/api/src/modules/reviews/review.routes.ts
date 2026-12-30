@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import { validateBody, validateQuery } from "../../middleware/validation.middleware";
 import { createReviewSchema, reviewQuerySchema, updateReviewSchema } from "@scs/validation";
 import {
@@ -33,9 +34,15 @@ reviewRouter.post("/", authMiddleware, validateBody(createReviewSchema), createR
 reviewRouter.patch(
   "/:id",
   authMiddleware,
+  adminPermissionForAdminActorMiddleware,
   validateBody(updateReviewSchema),
   updateReviewController,
 );
 
 // Authenticated: Delete review (author or admin)
-reviewRouter.delete("/:id", authMiddleware, deleteReviewController);
+reviewRouter.delete(
+  "/:id",
+  authMiddleware,
+  adminPermissionForAdminActorMiddleware,
+  deleteReviewController,
+);

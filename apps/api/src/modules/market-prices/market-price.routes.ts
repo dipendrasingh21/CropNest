@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import { validateQuery } from "../../middleware/validation.middleware";
 import {
   latestMarketPriceQuerySchema,
@@ -18,34 +19,28 @@ import {
 } from "./market-price.controller";
 
 export const marketPriceRouter = Router();
+marketPriceRouter.use(authMiddleware, adminPermissionForAdminActorMiddleware);
 
 // Read endpoints accessible to all authenticated roles (Farmer, Buyer, Storage Owner, Transporter, Admin)
 marketPriceRouter.get(
   "/latest",
-  authMiddleware,
   validateQuery(latestMarketPriceQuerySchema),
   getLatestPriceController,
 );
 
 marketPriceRouter.get(
   "/history",
-  authMiddleware,
   validateQuery(marketPriceHistoryQuerySchema),
   getPriceHistoryController,
 );
 
-marketPriceRouter.get("/markets", authMiddleware, listMarketsController);
+marketPriceRouter.get("/markets", listMarketsController);
 
-marketPriceRouter.get(
-  "/",
-  authMiddleware,
-  validateQuery(marketPriceQuerySchema),
-  listMarketPricesController,
-);
+marketPriceRouter.get("/", validateQuery(marketPriceQuerySchema), listMarketPricesController);
 
-marketPriceRouter.get("/:id", authMiddleware, getMarketPriceByIdController);
+marketPriceRouter.get("/:id", getMarketPriceByIdController);
 
 // Authenticated callers receive the explicit disabled-contract response; manual CRUD is retired.
-marketPriceRouter.post("/", authMiddleware, createMarketPriceController);
-marketPriceRouter.patch("/:id", authMiddleware, updateMarketPriceController);
-marketPriceRouter.delete("/:id", authMiddleware, deleteMarketPriceController);
+marketPriceRouter.post("/", createMarketPriceController);
+marketPriceRouter.patch("/:id", updateMarketPriceController);
+marketPriceRouter.delete("/:id", deleteMarketPriceController);

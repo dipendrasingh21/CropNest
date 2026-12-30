@@ -71,10 +71,14 @@ import { AdminSettingsService } from "../src/modules/admin/admin-settings.servic
 
 const service = new AdminSettingsService();
 const admin = { userId: "admin-settings-test", role: "ADMIN" };
-const settingRepository = platformSettingRepository as jest.Mocked<typeof platformSettingRepository>;
+const settingRepository = platformSettingRepository as jest.Mocked<
+  typeof platformSettingRepository
+>;
 const marketSync = marketPriceSyncJobsService as jest.Mocked<typeof marketPriceSyncJobsService>;
 const mockedPrisma = prisma as jest.Mocked<typeof prisma>;
-const mockedRefreshSessions = refreshSessionRepository as jest.Mocked<typeof refreshSessionRepository>;
+const mockedRefreshSessions = refreshSessionRepository as jest.Mocked<
+  typeof refreshSessionRepository
+>;
 const mockedAuditLogs = auditLogRepository as jest.Mocked<typeof auditLogRepository>;
 
 describe("AdminSettingsService", () => {
@@ -102,11 +106,9 @@ describe("AdminSettingsService", () => {
   });
 
   it("persists validated global settings through the generic update method", async () => {
-    await service.updateSetting(
-      admin,
-      "platform:storage-hub:config",
-      { requireVerifiedFacilities: true },
-    );
+    await service.updateSetting(admin, "platform:storage-hub:config", {
+      requireVerifiedFacilities: true,
+    });
 
     expect(settingRepository.set).toHaveBeenCalledWith(
       "platform:storage-hub:config",
@@ -141,32 +143,42 @@ describe("AdminSettingsService", () => {
     (mockedPrisma.user.findUnique as jest.Mock).mockResolvedValue({ role: "ADMIN" });
     (mockedRefreshSessions.revokeAllUserSessions as jest.Mock).mockResolvedValue(3);
 
-    await expect(service.revokeAdminSessions(
-      { userId: "super-1", role: "SUPER_ADMIN" },
-      { targetUserId: "admin-2" },
-    )).resolves.toEqual({ revoked: 3, requireLogout: true });
-    expect(mockedRefreshSessions.revokeAllUserSessions).toHaveBeenCalledWith("admin-2", { exceptSessionId: undefined });
-    expect(mockedAuditLogs.create).toHaveBeenCalledWith(expect.objectContaining({
-      userId: "super-1",
-      action: "SUPER_ADMIN_ADMIN_SESSIONS_REVOKED",
-      entityId: "admin-2",
-    }));
+    await expect(
+      service.revokeAdminSessions(
+        { userId: "super-1", role: "SUPER_ADMIN" },
+        { targetUserId: "admin-2" },
+      ),
+    ).resolves.toEqual({ revoked: 3, requireLogout: true });
+    expect(mockedRefreshSessions.revokeAllUserSessions).toHaveBeenCalledWith("admin-2", {
+      exceptSessionId: undefined,
+    });
+    expect(mockedAuditLogs.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "super-1",
+        action: "SUPER_ADMIN_ADMIN_SESSIONS_REVOKED",
+        entityId: "admin-2",
+      }),
+    );
   });
 
   it("rejects a regular Admin from revoking another Admin's sessions", async () => {
-    await expect(service.revokeAdminSessions(
-      { userId: "admin-1", role: "ADMIN" },
-      { targetUserId: "admin-2" },
-    )).rejects.toMatchObject({ code: "FORBIDDEN", statusCode: 403 });
+    await expect(
+      service.revokeAdminSessions(
+        { userId: "admin-1", role: "ADMIN" },
+        { targetUserId: "admin-2" },
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN", statusCode: 403 });
     expect(mockedRefreshSessions.revokeAllUserSessions).not.toHaveBeenCalled();
   });
 
   it("prevents Super Admin from revoking another Super Admin's sessions", async () => {
     (mockedPrisma.user.findUnique as jest.Mock).mockResolvedValue({ role: "SUPER_ADMIN" });
-    await expect(service.revokeAdminSessions(
-      { userId: "super-1", role: "SUPER_ADMIN" },
-      { targetUserId: "super-2" },
-    )).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
+    await expect(
+      service.revokeAdminSessions(
+        { userId: "super-1", role: "SUPER_ADMIN" },
+        { targetUserId: "super-2" },
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
     expect(mockedRefreshSessions.revokeAllUserSessions).not.toHaveBeenCalled();
   });
 

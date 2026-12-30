@@ -12,7 +12,11 @@ function actor(request: { user?: AuthenticatedUser }) {
   return request.user;
 }
 
-function metadata(request: { ip?: string; socket?: { remoteAddress?: string }; get(name: string): string | undefined }) {
+function metadata(request: {
+  ip?: string;
+  socket?: { remoteAddress?: string };
+  get(name: string): string | undefined;
+}) {
   return {
     ipAddress: request.ip ?? request.socket?.remoteAddress ?? "",
     userAgent: request.get("user-agent") ?? undefined,
@@ -45,10 +49,7 @@ export async function acceptConsentController(
     {
       termsVersionId: string;
       consentType:
-        | "TERMS_OF_SERVICE"
-        | "PRIVACY_POLICY"
-        | "MARKETING_COMMUNICATIONS"
-        | "DATA_PROCESSING";
+        "TERMS_OF_SERVICE" | "PRIVACY_POLICY" | "MARKETING_COMMUNICATIONS" | "DATA_PROCESSING";
       deviceMetadata: Record<string, unknown>;
     }
   >,
@@ -84,10 +85,7 @@ export async function withdrawConsentController(
     unknown,
     {
       consentType:
-        | "TERMS_OF_SERVICE"
-        | "PRIVACY_POLICY"
-        | "MARKETING_COMMUNICATIONS"
-        | "DATA_PROCESSING";
+        "TERMS_OF_SERVICE" | "PRIVACY_POLICY" | "MARKETING_COMMUNICATIONS" | "DATA_PROCESSING";
     }
   >,
   response: Response,
@@ -194,13 +192,17 @@ export async function approveDataRequestController(
   try {
     const user = actor(request);
     const meta = metadata(request);
-    sendSuccess(response, await privacyService.approveDataRequest({
-      requestId: request.params.requestId,
-      actorId: user.userId,
-      actorRole: user.role,
-      auditReason: request.get("x-audit-reason") ?? "",
-      ...meta,
-    }), "Data request approved");
+    sendSuccess(
+      response,
+      await privacyService.approveDataRequest({
+        requestId: request.params.requestId,
+        actorId: user.userId,
+        actorRole: user.role,
+        auditReason: request.get("x-audit-reason") ?? "",
+        ...meta,
+      }),
+      "Data request approved",
+    );
   } catch (error) {
     next(error);
   }
@@ -214,13 +216,17 @@ export async function executeDataRequestController(
   try {
     const user = actor(request);
     const meta = metadata(request);
-    sendSuccess(response, await privacyService.executeDataRequest({
-      requestId: request.params.requestId,
-      actorId: user.userId,
-      actorRole: user.role,
-      auditReason: request.get("x-audit-reason") ?? "",
-      ...meta,
-    }), "Data request executed");
+    sendSuccess(
+      response,
+      await privacyService.executeDataRequest({
+        requestId: request.params.requestId,
+        actorId: user.userId,
+        actorRole: user.role,
+        auditReason: request.get("x-audit-reason") ?? "",
+        ...meta,
+      }),
+      "Data request executed",
+    );
   } catch (error) {
     next(error);
   }

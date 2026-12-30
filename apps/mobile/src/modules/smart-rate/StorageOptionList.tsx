@@ -19,7 +19,9 @@ export function StorageOptionList({
 }: Props): React.ReactElement {
   return (
     <View style={styles.section}>
-      <Text style={styles.heading}>{result ? "Storage and transport costs" : "Storage facility (optional)"}</Text>
+      <Text style={styles.heading}>
+        {result ? "Storage and transport costs" : "Storage facility (optional)"}
+      </Text>
       {!result ? (
         <>
           <FacilityRow
@@ -53,7 +55,14 @@ export function StorageOptionList({
             <>
               <Text style={styles.name}>{result.selectedFacility.name}</Text>
               <Text style={styles.detail}>{result.selectedFacility.address}</Text>
-              <CostLine label="Crop compatibility" value={result.selectedFacility.cropCompatibility === "COMPATIBLE" ? "Compatible" : "Unconfirmed"} />
+              <CostLine
+                label="Crop compatibility"
+                value={
+                  result.selectedFacility.cropCompatibility === "COMPATIBLE"
+                    ? "Compatible"
+                    : "Unconfirmed"
+                }
+              />
             </>
           ) : null}
           <CostLine
@@ -68,20 +77,36 @@ export function StorageOptionList({
           />
           <CostLine
             label="Storage"
-            value={result.storageCost.status === "AVAILABLE" ? `₹${result.storageCost.value}` : "Unavailable"}
+            value={
+              result.storageCost.status === "AVAILABLE"
+                ? `₹${result.storageCost.value}`
+                : "Unavailable"
+            }
           />
-          {result.storageCost.unit ? <Text style={styles.detail}>Rate unit: {result.storageCost.unit}</Text> : null}
+          {result.storageCost.unit ? (
+            <Text style={styles.detail}>Rate unit: {result.storageCost.unit}</Text>
+          ) : null}
           <CostLine
             label={`Transport · ${result.transportCost.distanceKm ?? "--"} km`}
-            value={result.transportCost.status === "AVAILABLE" ? `₹${result.transportCost.value}` : "Unavailable"}
+            value={
+              result.transportCost.status === "AVAILABLE"
+                ? `₹${result.transportCost.value}`
+                : "Unavailable"
+            }
           />
           <CostLine
             label="Estimated produce loss"
             value={`${(Number(result.expectedLoss.lossFraction) * 100).toFixed(2)}%`}
           />
-          {result.storageCost.reason ? <Text style={styles.detail}>{result.storageCost.reason}</Text> : null}
-          {result.capacityAvailability.reason ? <Text style={styles.detail}>{result.capacityAvailability.reason}</Text> : null}
-          {result.transportCost.reason ? <Text style={styles.detail}>{result.transportCost.reason}</Text> : null}
+          {result.storageCost.reason ? (
+            <Text style={styles.detail}>{result.storageCost.reason}</Text>
+          ) : null}
+          {result.capacityAvailability.reason ? (
+            <Text style={styles.detail}>{result.capacityAvailability.reason}</Text>
+          ) : null}
+          {result.transportCost.reason ? (
+            <Text style={styles.detail}>{result.transportCost.reason}</Text>
+          ) : null}
         </View>
       )}
     </View>
@@ -127,11 +152,35 @@ function CostLine({ label, value }: { label: string; value: string }): React.Rea
 const styles = StyleSheet.create({
   section: { marginBottom: 20 },
   heading: { color: authColors.ink, fontSize: 18, fontWeight: "800", marginBottom: 10 },
-  facility: { backgroundColor: authColors.white, borderColor: authColors.border, borderRadius: 10, borderWidth: 1, marginBottom: 8, padding: 14 },
+  facility: {
+    backgroundColor: authColors.white,
+    borderColor: authColors.border,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginBottom: 8,
+    padding: 14,
+  },
   facilitySelected: { borderColor: authColors.teal, borderWidth: 2 },
-  resultBlock: { backgroundColor: authColors.white, borderColor: authColors.border, borderRadius: 10, borderWidth: 1, padding: 14 },
+  resultBlock: {
+    backgroundColor: authColors.white,
+    borderColor: authColors.border,
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 14,
+  },
   name: { color: authColors.ink, fontSize: 15, fontWeight: "700" },
   detail: { color: authColors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  costLine: { alignItems: "flex-start", flexDirection: "row", justifyContent: "space-between", paddingVertical: 7 },
-  value: { color: authColors.ink, fontSize: 14, fontWeight: "700", marginLeft: 12, textAlign: "right" },
+  costLine: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 7,
+  },
+  value: {
+    color: authColors.ink,
+    fontSize: 14,
+    fontWeight: "700",
+    marginLeft: 12,
+    textAlign: "right",
+  },
 });

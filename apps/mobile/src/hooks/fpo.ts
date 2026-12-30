@@ -49,8 +49,13 @@ export function useFpoPayoutsQuery() {
 export function useReviewFpoMembershipMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ membershipId, status }: { membershipId: string; status: "APPROVED" | "REJECTED" }) =>
-      reviewFpoMembership(membershipId, status),
+    mutationFn: ({
+      membershipId,
+      status,
+    }: {
+      membershipId: string;
+      status: "APPROVED" | "REJECTED";
+    }) => reviewFpoMembership(membershipId, status),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: fpoQueryKeys.members }),
   });
 }

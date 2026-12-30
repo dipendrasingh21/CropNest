@@ -46,7 +46,7 @@ export const marketPriceService = {
   ): Promise<MarketPriceDto> {
     throw new AppError(
       "Manual market price creation is disabled. Market prices are now sourced from AGMARKNET government API.",
-      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 }
+      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 },
     );
   },
 
@@ -58,7 +58,7 @@ export const marketPriceService = {
   ): Promise<MarketPriceDto> {
     throw new AppError(
       "Manual market price updates are disabled. Market prices are now sourced from AGMARKNET government API.",
-      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 }
+      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 },
     );
   },
 
@@ -69,7 +69,7 @@ export const marketPriceService = {
   ): Promise<{ message: string }> {
     throw new AppError(
       "Manual market price deletion is disabled. Market prices are now sourced from AGMARKNET government API.",
-      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 }
+      { code: "MANUAL_MARKET_PRICE_DISABLED", statusCode: 403 },
     );
   },
 
@@ -168,9 +168,10 @@ export const marketPriceService = {
         ? new Date(query.startDate)
         : undefined;
     const endDateText = observationDate ?? query.endDate;
-    const endDateExclusive = endDateText && /^\d{4}-\d{2}-\d{2}$/.test(endDateText)
-      ? new Date(new Date(`${endDateText}T00:00:00.000Z`).getTime() + 86_400_000)
-      : undefined;
+    const endDateExclusive =
+      endDateText && /^\d{4}-\d{2}-\d{2}$/.test(endDateText)
+        ? new Date(new Date(`${endDateText}T00:00:00.000Z`).getTime() + 86_400_000)
+        : undefined;
     const endDate = endDateText && !endDateExclusive ? new Date(endDateText) : undefined;
 
     const [items, total] = await marketPriceRepository.findMany(

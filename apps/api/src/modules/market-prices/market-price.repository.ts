@@ -64,7 +64,8 @@ export const marketPriceRepository = {
     db: MarketPriceDb = prisma,
   ): Promise<MarketPriceUpsertResult> {
     if (observations.length === 0) return { inserted: 0, updated: 0, persisted: 0 };
-    const values = observations.map((observation) => Prisma.sql`(
+    const values = observations.map(
+      (observation) => Prisma.sql`(
       ${randomUUID()},
       ${observation.cropId},
       ${observation.varietyId},
@@ -79,7 +80,8 @@ export const marketPriceRepository = {
       ${observation.source},
       ${observation.isGovernmentData},
       CURRENT_TIMESTAMP
-    )`);
+    )`,
+    );
     const changed = await db.$queryRaw<Array<{ inserted: boolean }>>(Prisma.sql`
       INSERT INTO "MarketPrice" (
         "id", "cropId", "varietyId", "mandiId", "marketName", "district", "state",
@@ -158,9 +160,7 @@ export const marketPriceRepository = {
           : {}),
         ...(state !== undefined
           ? {
-              state: state?.trim()
-                ? { equals: state.trim(), mode: "insensitive" as const }
-                : null,
+              state: state?.trim() ? { equals: state.trim(), mode: "insensitive" as const } : null,
             }
           : {}),
         source: { equals: source, mode: "insensitive" },
@@ -259,7 +259,14 @@ export const marketPriceRepository = {
       endDate?: Date;
       endDateExclusive?: Date;
       excludeSources?: string[];
-      sortBy?: "priceDate" | "cropName" | "marketName" | "state" | "modalPrice" | "minimumPrice" | "maximumPrice";
+      sortBy?:
+        | "priceDate"
+        | "cropName"
+        | "marketName"
+        | "state"
+        | "modalPrice"
+        | "minimumPrice"
+        | "maximumPrice";
       sortOrder?: "asc" | "desc";
       governmentOnly?: boolean;
     },

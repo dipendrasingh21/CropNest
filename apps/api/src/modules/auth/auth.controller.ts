@@ -1,5 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
-import type { LoginRequest, RefreshTokenRequest, RegisterRequest } from "@scs/shared-types";
+import type {
+  AuthMeResponseDto,
+  LoginRequest,
+  RefreshTokenRequest,
+  RegisterRequest,
+} from "@scs/shared-types";
 import { AppError } from "../../common/errors";
 import { sendSuccess } from "../../common/response";
 import { authService } from "./auth.service";
@@ -21,7 +26,8 @@ export async function meController(
       {
         userId: user.userId,
         role: user.role,
-      },
+        permissions: await authService.getPermissions(user.userId, user.role),
+      } satisfies AuthMeResponseDto,
       "Authenticated user context",
     );
   } catch (error) {
@@ -73,7 +79,7 @@ export async function loginController(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const loginResponse = await authService.login(request.body);
+    const loginResponse = await authService.login(request.body, request.ip);
     sendSuccess(response, loginResponse, "Login successful");
   } catch (error) {
     next(error);

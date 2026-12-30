@@ -87,7 +87,7 @@ function formatDate(value: Date | string | null | undefined): string {
     day: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -166,7 +166,7 @@ export function SettingsPage() {
         {tabs.map((tab) => (
           <button
             key={tab.key}
-            className={`tab-button ${activeTab === tab.key ? 'tab-button--active' : ''}`}
+            className={`tab-button ${activeTab === tab.key ? "tab-button--active" : ""}`}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
@@ -174,7 +174,7 @@ export function SettingsPage() {
         ))}
       </div>
 
-      {activeTab === 'profile' && (
+      {activeTab === "profile" && (
         <ProfileTab
           profileAlert={profileAlert}
           setProfileAlert={setProfileAlert}
@@ -183,24 +183,18 @@ export function SettingsPage() {
           queryClient={queryClient}
         />
       )}
-      {activeTab === 'market' && (
+      {activeTab === "market" && (
         <MarketTab alert={marketAlert} setAlert={setMarketAlert} queryClient={queryClient} />
       )}
-      {activeTab === 'fees' && (
+      {activeTab === "fees" && (
         <FeesTab alert={feesAlert} setAlert={setFeesAlert} queryClient={queryClient} />
       )}
-      {activeTab === 'storage' && (
+      {activeTab === "storage" && (
         <StorageTab alert={storageAlert} setAlert={setStorageAlert} queryClient={queryClient} />
       )}
-      {activeTab === 'notifications' && (
-        <NotificationPreferencesTab />
-      )}
-      {activeTab === 'advanced' && (
-        <AdvancedTab
-          alert={advancedAlert}
-          setAlert={setAdvancedAlert}
-          queryClient={queryClient}
-        />
+      {activeTab === "notifications" && <NotificationPreferencesTab />}
+      {activeTab === "advanced" && (
+        <AdvancedTab alert={advancedAlert} setAlert={setAdvancedAlert} queryClient={queryClient} />
       )}
     </div>
   );
@@ -285,8 +279,7 @@ function NotificationPreferencesTab() {
                 <th scope="row">{category.label}</th>
                 {NOTIFICATION_CHANNELS.map((channel) => {
                   const preference = preferences.find(
-                    (item) =>
-                      item.category === category.value && item.channel === channel,
+                    (item) => item.category === category.value && item.channel === channel,
                   );
                   const configured = preference?.configured ?? channel === "EMAIL";
                   return (
@@ -305,9 +298,7 @@ function NotificationPreferencesTab() {
                           }
                         />
                       ) : (
-                        <span className="status-badge status-badge--muted">
-                          Not configured
-                        </span>
+                        <span className="status-badge status-badge--muted">Not configured</span>
                       )}
                     </td>
                   );
@@ -376,19 +367,14 @@ function AdvancedTab({
 
   const subsystems = healthQuery.data
     ? [...healthQuery.data.subsystems].sort(
-        (a, b) =>
-          HEALTH_SUBSYSTEM_ORDER.indexOf(a.name) - HEALTH_SUBSYSTEM_ORDER.indexOf(b.name),
+        (a, b) => HEALTH_SUBSYSTEM_ORDER.indexOf(a.name) - HEALTH_SUBSYSTEM_ORDER.indexOf(b.name),
       )
     : [];
 
   return (
     <div style={{ display: "grid", gap: 20 }}>
       {alert && (
-        <AlertBanner
-          type={alert.type}
-          message={alert.message}
-          onClose={() => setAlert(null)}
-        />
+        <AlertBanner type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
       )}
 
       <AdminCard
@@ -498,7 +484,9 @@ function AdvancedTab({
         confirmLabel={resetMutation.isPending ? "Resetting..." : "Reset settings"}
         onConfirm={() => resetMutation.mutate()}
         onCancel={() => setResetOpen(false)}
-        confirmDisabled={resetMutation.isPending || resetPreviewQuery.isLoading || !!resetPreviewQuery.error}
+        confirmDisabled={
+          resetMutation.isPending || resetPreviewQuery.isLoading || !!resetPreviewQuery.error
+        }
       >
         {resetPreviewQuery.isLoading ? (
           <p role="status">Loading reset preview...</p>
@@ -519,7 +507,9 @@ function AdvancedTab({
           </div>
         ) : (
           <div style={{ marginBottom: 16 }}>
-            <strong>Settings that will change: {resetPreviewQuery.data?.changed.length ?? 0}</strong>
+            <strong>
+              Settings that will change: {resetPreviewQuery.data?.changed.length ?? 0}
+            </strong>
             {resetPreviewQuery.data?.changed.length ? (
               <ul style={{ paddingLeft: 20, margin: "8px 0 16px" }}>
                 {resetPreviewQuery.data.changed.map((item) => (
@@ -668,10 +658,10 @@ function ProfileTab({
   if (profileQuery.error || !profileQuery.data) {
     return (
       <AdminCard title="Error loading profile">
-      <AlertBanner
-        type="error"
-        message={profileQuery.error?.message || "Unable to load profile data."}
-      />
+        <AlertBanner
+          type="error"
+          message={profileQuery.error?.message || "Unable to load profile data."}
+        />
       </AdminCard>
     );
   }
@@ -687,17 +677,31 @@ function ProfileTab({
           onClose={() => setProfileAlert(null)}
         />
       )}
-      
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
-        <AdminCard title="Account Overview" style={{ background: 'var(--surface)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', marginBottom: 20 }}>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))",
+          gap: "24px",
+        }}
+      >
+        <AdminCard
+          title="Account Overview"
+          style={{
+            background: "var(--surface)",
+            borderRadius: "16px",
+            padding: "24px",
+            border: "1px solid var(--border-subtle)",
+          }}
+        >
+          <div style={{ display: "flex", gap: "16px", alignItems: "flex-start", marginBottom: 20 }}>
             <div
               style={{
                 width: 72,
                 height: 72,
                 borderRadius: "50%",
                 background: "linear-gradient(135deg, #A33B08 0%, #802300 100%)",
-                color: 'white',
+                color: "white",
                 display: "grid",
                 placeItems: "center",
                 fontSize: "1.6rem",
@@ -708,11 +712,15 @@ function ProfileTab({
               {getInitials(profile.name)}
             </div>
             <div>
-              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: 'var(--text-primary)' }}>{profile.name}</div>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{profile.email ?? "No email"}</div>
+              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                {profile.name}
+              </div>
+              <div style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                {profile.email ?? "No email"}
+              </div>
               <div style={{ marginTop: 8 }}>
                 <StatusBadge status={profile.status as any} />
-                <span style={{ margin: "0 8px", color: 'var(--muted)' }}>·</span>
+                <span style={{ margin: "0 8px", color: "var(--muted)" }}>·</span>
                 <StatusBadge variant="info" label={profile.role} />
               </div>
             </div>
@@ -725,20 +733,20 @@ function ProfileTab({
                 <table>
                   <tbody>
                     <tr>
-                      <th style={{ width: 140, fontSize: '0.85rem' }}>Name</th>
-                      <td style={{ fontSize: '0.9rem' }}>{profile.name}</td>
+                      <th style={{ width: 140, fontSize: "0.85rem" }}>Name</th>
+                      <td style={{ fontSize: "0.9rem" }}>{profile.name}</td>
                     </tr>
                     <tr>
-                      <th style={{ fontSize: '0.85rem' }}>Email</th>
-                      <td style={{ fontSize: '0.9rem' }}>{profile.email ?? "—"}</td>
+                      <th style={{ fontSize: "0.85rem" }}>Email</th>
+                      <td style={{ fontSize: "0.9rem" }}>{profile.email ?? "—"}</td>
                     </tr>
                     <tr>
-                      <th style={{ fontSize: '0.85rem' }}>Phone</th>
-                      <td style={{ fontSize: '0.9rem' }}>{profile.phone ?? "—"}</td>
+                      <th style={{ fontSize: "0.85rem" }}>Phone</th>
+                      <td style={{ fontSize: "0.9rem" }}>{profile.phone ?? "—"}</td>
                     </tr>
                     <tr>
-                      <th style={{ fontSize: '0.85rem' }}>Last login</th>
-                      <td style={{ fontSize: '0.9rem' }}>{formatDate(profile.lastLoginAt)}</td>
+                      <th style={{ fontSize: "0.85rem" }}>Last login</th>
+                      <td style={{ fontSize: "0.9rem" }}>{formatDate(profile.lastLoginAt)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -747,7 +755,7 @@ function ProfileTab({
                 type="button"
                 className="secondary-button"
                 onClick={() => handleStartEdit(profile)}
-                style={{ width: '100%' }}
+                style={{ width: "100%" }}
               >
                 Edit Profile
               </button>
@@ -756,7 +764,9 @@ function ProfileTab({
             <div className="form-stack">
               <div className="section-divider" />
               <div className="form-field-2x">
-                <label className="form-label" htmlFor="edit-name">Name <span style={{ color: 'var(--danger)' }}>*</span></label>
+                <label className="form-label" htmlFor="edit-name">
+                  Name <span style={{ color: "var(--danger)" }}>*</span>
+                </label>
                 <input
                   id="edit-name"
                   className="form-input"
@@ -766,7 +776,9 @@ function ProfileTab({
                 />
               </div>
               <div className="form-field-2x">
-                <label className="form-label" htmlFor="edit-email">Email</label>
+                <label className="form-label" htmlFor="edit-email">
+                  Email
+                </label>
                 <input
                   id="edit-email"
                   className="form-input"
@@ -777,7 +789,9 @@ function ProfileTab({
                 />
               </div>
               <div className="form-field-2x">
-                <label className="form-label" htmlFor="edit-phone">Phone</label>
+                <label className="form-label" htmlFor="edit-phone">
+                  Phone
+                </label>
                 <input
                   id="edit-phone"
                   className="form-input"
@@ -786,7 +800,7 @@ function ProfileTab({
                   disabled={updateProfileMutation.isPending}
                 />
               </div>
-              <div style={{ display: 'flex', gap: '12px' }}>
+              <div style={{ display: "flex", gap: "12px" }}>
                 <button
                   type="button"
                   className="primary-button"
@@ -814,7 +828,15 @@ function ProfileTab({
         </AdminCard>
 
         <div style={{ display: "grid", gap: 24 }}>
-          <AdminCard title="Change Password" style={{ background: 'var(--surface)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-subtle)' }}>
+          <AdminCard
+            title="Change Password"
+            style={{
+              background: "var(--surface)",
+              borderRadius: "16px",
+              padding: "24px",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
             {passwordAlert && (
               <AlertBanner
                 type={passwordAlert.type}
@@ -824,8 +846,14 @@ function ProfileTab({
             )}
             <form className="form-stack" onSubmit={validateAndSubmitPassword}>
               <div className="form-field-2x">
-                <label className="form-label" htmlFor="current-pwd">Current Password <span style={{ color: 'var(--danger)' }}>*</span></label>
-                {pwdErrors.current && <p className="form-hint" style={{ color: 'var(--danger)' }}>{pwdErrors.current}</p>}
+                <label className="form-label" htmlFor="current-pwd">
+                  Current Password <span style={{ color: "var(--danger)" }}>*</span>
+                </label>
+                {pwdErrors.current && (
+                  <p className="form-hint" style={{ color: "var(--danger)" }}>
+                    {pwdErrors.current}
+                  </p>
+                )}
                 <input
                   id="current-pwd"
                   className="form-input"
@@ -836,8 +864,14 @@ function ProfileTab({
                 />
               </div>
               <div className="form-field-2x">
-                <label className="form-label" htmlFor="new-pwd">New Password <span style={{ color: 'var(--danger)' }}>*</span></label>
-                {pwdErrors.newPwd && <p className="form-hint" style={{ color: 'var(--danger)' }}>{pwdErrors.newPwd}</p>}
+                <label className="form-label" htmlFor="new-pwd">
+                  New Password <span style={{ color: "var(--danger)" }}>*</span>
+                </label>
+                {pwdErrors.newPwd && (
+                  <p className="form-hint" style={{ color: "var(--danger)" }}>
+                    {pwdErrors.newPwd}
+                  </p>
+                )}
                 <input
                   id="new-pwd"
                   className="form-input"
@@ -848,8 +882,14 @@ function ProfileTab({
                 />
               </div>
               <div className="form-field-2x">
-                <label className="form-label" htmlFor="confirm-pwd">Confirm New Password <span style={{ color: 'var(--danger)' }}>*</span></label>
-                {pwdErrors.confirm && <p className="form-hint" style={{ color: 'var(--danger)' }}>{pwdErrors.confirm}</p>}
+                <label className="form-label" htmlFor="confirm-pwd">
+                  Confirm New Password <span style={{ color: "var(--danger)" }}>*</span>
+                </label>
+                {pwdErrors.confirm && (
+                  <p className="form-hint" style={{ color: "var(--danger)" }}>
+                    {pwdErrors.confirm}
+                  </p>
+                )}
                 <input
                   id="confirm-pwd"
                   className="form-input"
@@ -863,7 +903,7 @@ function ProfileTab({
                 type="submit"
                 className="primary-button"
                 disabled={changePwdMutation.isPending}
-                style={{ width: '100%' }}
+                style={{ width: "100%" }}
               >
                 {changePwdMutation.isPending ? "Updating…" : "Update Password"}
               </button>
@@ -872,17 +912,23 @@ function ProfileTab({
 
           <AdminCard
             title="Danger Zone"
-            style={{ background: 'var(--danger-soft)', borderRadius: '16px', padding: '24px', border: '2px solid var(--danger)' }}
+            style={{
+              background: "var(--danger-soft)",
+              borderRadius: "16px",
+              padding: "24px",
+              border: "2px solid var(--danger)",
+            }}
           >
-            <p style={{ color: 'var(--text-secondary)', margin: "0 0 16px", fontSize: '0.9rem' }}>
-              Revoking all sessions will log out every active admin account (including this one) and require a fresh login.
+            <p style={{ color: "var(--text-secondary)", margin: "0 0 16px", fontSize: "0.9rem" }}>
+              Revoking all sessions will log out every active admin account (including this one) and
+              require a fresh login.
             </p>
             <button
               type="button"
               className="danger-button"
               onClick={() => setRevokeOpen(true)}
               disabled={revokeSessionsMutation.isPending}
-              style={{ width: '100%' }}
+              style={{ width: "100%" }}
             >
               {revokeSessionsMutation.isPending ? "Revoking…" : "🔐 Revoke All Sessions"}
             </button>
@@ -1030,7 +1076,10 @@ function MarketTab({
     return (
       <div style={{ display: "grid", gap: 18 }}>
         <AdminCard title="Market Price Source">
-          <AlertBanner type="error" message={query.error?.message || "Failed to load market price config."} />
+          <AlertBanner
+            type="error"
+            message={query.error?.message || "Failed to load market price config."}
+          />
         </AdminCard>
       </div>
     );
@@ -1050,19 +1099,22 @@ function MarketTab({
   return (
     <div style={{ display: "grid", gap: 24 }}>
       {alert && (
-        <AlertBanner
-          type={alert.type}
-          message={alert.message}
-          onClose={() => setAlert(null)}
-        />
+        <AlertBanner type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
       )}
       <AdminCard
         title="Market Price Configuration"
-        style={{ background: 'var(--surface)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-subtle)' }}
+        style={{
+          background: "var(--surface)",
+          borderRadius: "16px",
+          padding: "24px",
+          border: "1px solid var(--border-subtle)",
+        }}
       >
         <div className="form-stack">
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="market-price-source">Market Price Source</label>
+            <label className="form-label" htmlFor="market-price-source">
+              Market Price Source
+            </label>
             <select
               id="market-price-source"
               className="form-select"
@@ -1070,15 +1122,19 @@ function MarketTab({
               onChange={(event) => setSource(event.target.value as MarketPriceConfigDto["source"])}
               disabled={saveMutation.isPending}
             >
-              <option value="LOCAL_DATASTORE" disabled>Legacy local archive (sync disabled)</option>
+              <option value="LOCAL_DATASTORE" disabled>
+                Legacy local archive (sync disabled)
+              </option>
               <option value="AGMARKNET">AGMARKNET Integration</option>
               <option value="ENAM">e-NAM Integration</option>
             </select>
             <p className="form-hint">
-              Archived manual records remain preserved for audit and are excluded from government price explorer and Smart Rate. Choose an external government feed to fetch observations.
+              Archived manual records remain preserved for audit and are excluded from government
+              price explorer and Smart Rate. Choose an external government feed to fetch
+              observations.
             </p>
           </div>
-          
+
           <div className="form-field-2x">
             <label className="form-label">Enable Automated Refresh</label>
             <p className="form-hint">External sources sync every six hours when enabled</p>
@@ -1091,8 +1147,12 @@ function MarketTab({
           </div>
 
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="custom-url">Custom Provider Base URL</label>
-            <p className="form-hint">Override default endpoint (e.g., for proxies or mirrors). Must use HTTPS.</p>
+            <label className="form-label" htmlFor="custom-url">
+              Custom Provider Base URL
+            </label>
+            <p className="form-hint">
+              Override default endpoint (e.g., for proxies or mirrors). Must use HTTPS.
+            </p>
             <input
               id="custom-url"
               className="form-input"
@@ -1105,24 +1165,44 @@ function MarketTab({
 
           <div className="section-divider" />
 
-          <div style={{ 
-            padding: '16px', 
-            background: 'var(--cream)', 
-            borderRadius: '12px',
-            border: '1px solid var(--border-subtle)'
-          }}>
-            <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+          <div
+            style={{
+              padding: "16px",
+              background: "var(--cream)",
+              borderRadius: "12px",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            <h4
+              style={{
+                margin: "0 0 12px",
+                fontSize: "0.95rem",
+                fontWeight: 600,
+                color: "var(--text-primary)",
+              }}
+            >
               Last Sync Status
             </h4>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
               <div>
-                <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: 'var(--muted)' }}>Last Sync Time</p>
-                <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                <p style={{ margin: "0 0 4px", fontSize: "0.75rem", color: "var(--muted)" }}>
+                  Last Sync Time
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.9rem",
+                    fontWeight: 600,
+                    color: "var(--text-primary)",
+                  }}
+                >
                   {formatDate(data.lastSyncAt)}
                 </p>
               </div>
               <div>
-                <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: 'var(--muted)' }}>Status</p>
+                <p style={{ margin: "0 0 4px", fontSize: "0.75rem", color: "var(--muted)" }}>
+                  Status
+                </p>
                 <span className={`status-badge ${syncStatusClass}`}>
                   <span className="status-badge-dot"></span>
                   {data.lastSyncStatus || "NEVER"}
@@ -1134,9 +1214,13 @@ function MarketTab({
                 Could not load sync job status: {syncStatusQuery.error.message}
               </p>
             ) : syncStatusQuery.data ? (
-              <p role="status" style={{ margin: "12px 0 0", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+              <p
+                role="status"
+                style={{ margin: "12px 0 0", fontSize: "0.85rem", color: "var(--text-secondary)" }}
+              >
                 Latest job: {syncStatusQuery.data.status}
-                {syncStatusQuery.data.status === "QUEUED" || syncStatusQuery.data.status === "RUNNING"
+                {syncStatusQuery.data.status === "QUEUED" ||
+                syncStatusQuery.data.status === "RUNNING"
                   ? ` — ${syncStatusQuery.data.recordsReceived} received, ${syncStatusQuery.data.recordsValidated} validated, ${syncStatusQuery.data.recordsPersisted} matched, ${syncStatusQuery.data.recordsUnmatched} unmatched, ${syncStatusQuery.data.recordsRejected} rejected`
                   : ` — ${syncStatusQuery.data.recordsReceived} received, ${syncStatusQuery.data.recordsValidated} validated, ${syncStatusQuery.data.recordsPersisted} matched (${syncStatusQuery.data.recordsInserted} inserted, ${syncStatusQuery.data.recordsUpdated} updated), ${syncStatusQuery.data.recordsUnmatched} unmatched, ${syncStatusQuery.data.recordsRejected} failed`}
               </p>
@@ -1150,16 +1234,29 @@ function MarketTab({
 
           <div className="section-divider" />
 
-          <h4 style={{ margin: '0 0 12px', fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+          <h4
+            style={{
+              margin: "0 0 12px",
+              fontSize: "0.95rem",
+              fontWeight: 600,
+              color: "var(--text-primary)",
+            }}
+          >
             Verified Government Data Coverage
           </h4>
           {coverageQuery.error ? (
-            <AlertBanner type="error" message={`Could not load coverage statistics: ${coverageQuery.error.message}`} />
+            <AlertBanner
+              type="error"
+              message={`Could not load coverage statistics: ${coverageQuery.error.message}`}
+            />
           ) : coverageQuery.isLoading ? (
             <LoadingSkeleton lines={3} variant="card" />
           ) : coverageQuery.data ? (
             <>
-              <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
+              <div
+                className="kpi-grid"
+                style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}
+              >
                 {[
                   ["States", coverageQuery.data.states],
                   ["Districts", coverageQuery.data.districts],
@@ -1175,17 +1272,20 @@ function MarketTab({
                 ))}
               </div>
               <p className="form-hint">
-                Latest observation: {formatDate(coverageQuery.data.latestObservationDate)} · Last successful sync: {formatDate(coverageQuery.data.lastSuccessfulSyncAt)}
+                Latest observation: {formatDate(coverageQuery.data.latestObservationDate)} · Last
+                successful sync: {formatDate(coverageQuery.data.lastSuccessfulSyncAt)}
               </p>
               <p className="form-hint">
                 Unmatched rows are cumulative across sync attempts, not unique observations.
               </p>
             </>
           ) : (
-            <p className="form-hint">No government market-price coverage statistics are available.</p>
+            <p className="form-hint">
+              No government market-price coverage statistics are available.
+            </p>
           )}
 
-          <div style={{ display: 'flex', gap: '12px', marginTop: 16 }}>
+          <div style={{ display: "flex", gap: "12px", marginTop: 16 }}>
             <button
               type="button"
               className="primary-button"
@@ -1318,7 +1418,7 @@ function FeesTab({
         if (field === "isActive") return { ...commission, isActive: Boolean(value) };
         if (field === "percentage") return { ...commission, percentage: Number(value) };
         return { ...commission, fixedAmount: Number(value) };
-      })
+      }),
     );
   };
 
@@ -1336,7 +1436,10 @@ function FeesTab({
     return (
       <div style={{ display: "grid", gap: 18 }}>
         <AdminCard title="Commission & Fees">
-          <AlertBanner type="error" message={query.error?.message || "Failed to load commission config."} />
+          <AlertBanner
+            type="error"
+            message={query.error?.message || "Failed to load commission config."}
+          />
         </AdminCard>
       </div>
     );
@@ -1345,17 +1448,13 @@ function FeesTab({
   return (
     <div style={{ display: "grid", gap: 24 }}>
       {alert && (
-        <AlertBanner
-          type={alert.type}
-          message={alert.message}
-          onClose={() => setAlert(null)}
-        />
+        <AlertBanner type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
       )}
 
-      <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+      <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
         <div className="stat-card stat-card--green">
           <p className="stat-label">Active Fee Rules</p>
-          <p className="stat-value">{localCommissions.filter(c => c.isActive).length}</p>
+          <p className="stat-value">{localCommissions.filter((c) => c.isActive).length}</p>
           <p className="stat-footnote">Enabled configurations</p>
         </div>
         <div className="stat-card stat-card--blue">
@@ -1366,8 +1465,13 @@ function FeesTab({
         <div className="stat-card stat-card--amber">
           <p className="stat-label">Avg Rate</p>
           <p className="stat-value">
-            {(localCommissions.filter(c => c.isActive).reduce((sum, c) => sum + (c.percentage ?? 0), 0) / 
-              Math.max(1, localCommissions.filter(c => c.isActive).length)).toFixed(1)}%
+            {(
+              localCommissions
+                .filter((c) => c.isActive)
+                .reduce((sum, c) => sum + (c.percentage ?? 0), 0) /
+              Math.max(1, localCommissions.filter((c) => c.isActive).length)
+            ).toFixed(1)}
+            %
           </p>
           <p className="stat-footnote">Across active fees</p>
         </div>
@@ -1376,37 +1480,56 @@ function FeesTab({
       <AdminCard
         title="Commission & Fee Configuration"
         subtitle="Platform transaction fees and commission rates"
-        style={{ background: 'var(--surface)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-subtle)' }}
+        style={{
+          background: "var(--surface)",
+          borderRadius: "16px",
+          padding: "24px",
+          border: "1px solid var(--border-subtle)",
+        }}
       >
-        <div style={{ display: 'grid', gap: '20px' }}>
+        <div style={{ display: "grid", gap: "20px" }}>
           {localCommissions.map((commission) => (
             <div
               key={commission.name}
               style={{
-                padding: '20px',
-                background: commission.isActive ? 'var(--cream)' : 'var(--panel-alt)',
-                borderRadius: '12px',
-                border: `2px solid ${commission.isActive ? 'var(--primary)' : 'var(--border)'}`,
-                transition: 'all 0.2s ease'
+                padding: "20px",
+                background: commission.isActive ? "var(--cream)" : "var(--panel-alt)",
+                borderRadius: "12px",
+                border: `2px solid ${commission.isActive ? "var(--primary)" : "var(--border)"}`,
+                transition: "all 0.2s ease",
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "16px",
+                }}
+              >
                 <div>
-                  <h4 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <h4
+                    style={{
+                      margin: "0 0 4px",
+                      fontSize: "1rem",
+                      fontWeight: 600,
+                      color: "var(--text-primary)",
+                    }}
+                  >
                     {COMMISSION_LABELS[commission.name] || commission.name}
                   </h4>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                     {commission.name}
                   </p>
                 </div>
                 <Toggle
                   checked={commission.isActive}
-                  onChange={(checked) => updateCommission(commission.name, 'isActive', checked)}
+                  onChange={(checked) => updateCommission(commission.name, "isActive", checked)}
                   label={commission.isActive ? "Active" : "Inactive"}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                 <div className="form-field-2x">
                   <label className="form-label">Rate Percentage (%)</label>
                   <input
@@ -1416,7 +1539,13 @@ function FeesTab({
                     max="100"
                     step="0.1"
                     value={commission.percentage ?? 0}
-                    onChange={(e) => updateCommission(commission.name, 'percentage', parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      updateCommission(
+                        commission.name,
+                        "percentage",
+                        parseFloat(e.target.value) || 0,
+                      )
+                    }
                     disabled={!commission.isActive}
                   />
                 </div>
@@ -1428,7 +1557,13 @@ function FeesTab({
                     min="0"
                     step="1"
                     value={commission.fixedAmount ?? 0}
-                    onChange={(e) => updateCommission(commission.name, 'fixedAmount', parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      updateCommission(
+                        commission.name,
+                        "fixedAmount",
+                        parseFloat(e.target.value) || 0,
+                      )
+                    }
                     disabled={!commission.isActive}
                   />
                 </div>
@@ -1437,7 +1572,7 @@ function FeesTab({
           ))}
         </div>
 
-        <div className="section-divider" style={{ marginTop: '24px' }} />
+        <div className="section-divider" style={{ marginTop: "24px" }} />
 
         <button
           type="button"
@@ -1447,7 +1582,7 @@ function FeesTab({
             setConfirmOpen(true);
           }}
           disabled={saveMutation.isPending}
-          style={{ marginTop: '16px', width: '100%' }}
+          style={{ marginTop: "16px", width: "100%" }}
         >
           {saveMutation.isPending ? "Saving…" : "💾 Save Commission Configuration"}
         </button>
@@ -1532,7 +1667,10 @@ function StorageTab({
     return (
       <div style={{ display: "grid", gap: 18 }}>
         <AdminCard title="Storage & Hub Configuration">
-          <AlertBanner type="error" message={query.error?.message || "Failed to load storage config."} />
+          <AlertBanner
+            type="error"
+            message={query.error?.message || "Failed to load storage config."}
+          />
         </AdminCard>
       </div>
     );
@@ -1541,14 +1679,10 @@ function StorageTab({
   return (
     <div style={{ display: "grid", gap: 24 }}>
       {alert && (
-        <AlertBanner
-          type={alert.type}
-          message={alert.message}
-          onClose={() => setAlert(null)}
-        />
+        <AlertBanner type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
       )}
 
-      <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+      <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
         <div className="stat-card stat-card--blue">
           <p className="stat-label">Discovery Mode</p>
           <p className="stat-value">{defaultDiscoveryMode}</p>
@@ -1569,17 +1703,28 @@ function StorageTab({
       <AdminCard
         title="Storage Hub Configuration"
         subtitle="Default settings for cold storage facilities"
-        style={{ background: 'var(--surface)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-subtle)' }}
+        style={{
+          background: "var(--surface)",
+          borderRadius: "16px",
+          padding: "24px",
+          border: "1px solid var(--border-subtle)",
+        }}
       >
         <div className="form-stack">
           <div className="form-field-2x">
-            <label className="form-label" htmlFor="discovery-mode">Default Discovery Mode</label>
+            <label className="form-label" htmlFor="discovery-mode">
+              Default Discovery Mode
+            </label>
             <p className="form-hint">How the platform discovers eligible storage hubs</p>
             <select
               id="discovery-mode"
               className="form-select"
               value={defaultDiscoveryMode}
-              onChange={(event) => setDefaultDiscoveryMode(event.target.value as StorageHubConfigDto["defaultDiscoveryMode"])}
+              onChange={(event) =>
+                setDefaultDiscoveryMode(
+                  event.target.value as StorageHubConfigDto["defaultDiscoveryMode"],
+                )
+              }
               disabled={saveMutation.isPending}
             >
               <option value="GEO">Geographic proximity</option>
@@ -1589,15 +1734,21 @@ function StorageTab({
             </select>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
             <div className="form-field-2x">
-              <label className="form-label" htmlFor="selection-rule">Default Hub Selection Rule</label>
+              <label className="form-label" htmlFor="selection-rule">
+                Default Hub Selection Rule
+              </label>
               <p className="form-hint">How eligible hubs are ranked</p>
               <select
                 id="selection-rule"
                 className="form-select"
                 value={defaultHubSelectionRule}
-                onChange={(event) => setDefaultHubSelectionRule(event.target.value as StorageHubConfigDto["defaultHubSelectionRule"])}
+                onChange={(event) =>
+                  setDefaultHubSelectionRule(
+                    event.target.value as StorageHubConfigDto["defaultHubSelectionRule"],
+                  )
+                }
                 disabled={saveMutation.isPending}
               >
                 <option value="CLOSEST">Closest</option>
@@ -1607,7 +1758,9 @@ function StorageTab({
               </select>
             </div>
             <div className="form-field-2x">
-              <label className="form-label" htmlFor="operational-status">Default Operational Status</label>
+              <label className="form-label" htmlFor="operational-status">
+                Default Operational Status
+              </label>
               <p className="form-hint">Status assigned to new facilities</p>
               <input
                 id="operational-status"
@@ -1622,23 +1775,41 @@ function StorageTab({
 
           <div className="section-divider" />
 
-          <div style={{
-            padding: '20px',
-            background: 'var(--cream)',
-            borderRadius: '12px',
-            border: '1px solid var(--border-subtle)'
-          }}>
-            <h4 style={{ margin: '0 0 16px', fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+          <div
+            style={{
+              padding: "20px",
+              background: "var(--cream)",
+              borderRadius: "12px",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            <h4
+              style={{
+                margin: "0 0 16px",
+                fontSize: "0.95rem",
+                fontWeight: 600,
+                color: "var(--text-primary)",
+              }}
+            >
               Facility Approval Settings
             </h4>
-            
-            <div style={{ display: 'grid', gap: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+
+            <div style={{ display: "grid", gap: "16px" }}>
+              <div
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+              >
                 <div>
-                  <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                  <p
+                    style={{
+                      margin: "0 0 4px",
+                      fontWeight: 600,
+                      fontSize: "0.9rem",
+                      color: "var(--text-primary)",
+                    }}
+                  >
                     Require Verified Facilities
                   </p>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                     Only include facilities that have completed verification
                   </p>
                 </div>
@@ -1660,7 +1831,7 @@ function StorageTab({
               setConfirmOpen(true);
             }}
             disabled={saveMutation.isPending}
-            style={{ marginTop: '16px', width: '100%' }}
+            style={{ marginTop: "16px", width: "100%" }}
           >
             {saveMutation.isPending ? "Saving…" : "💾 Save Storage Configuration"}
           </button>

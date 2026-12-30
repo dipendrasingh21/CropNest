@@ -309,25 +309,25 @@ If secrets are accidentally committed to version control:
 
 ### API Variables
 
-| Variable                       | Required         | Description                  | Example                                |
-| ------------------------------ | ---------------- | ---------------------------- | -------------------------------------- |
-| `DATABASE_URL`                 | Yes              | PostgreSQL connection string | `postgresql://user:pass@host:5432/db`  |
-| `JWT_SECRET`                   | Yes              | JWT access token secret      | 32+ character random string            |
-| `JWT_REFRESH_SECRET`           | Yes              | JWT refresh token secret     | 32+ character random string            |
-| `JWT_ACCESS_EXPIRES_IN`        | Yes              | Access token lifetime        | `15m`                                  |
-| `JWT_REFRESH_EXPIRES_IN`       | Yes              | Refresh token lifetime       | `7d`                                   |
-| `REDIS_URL`                    | Yes              | Redis connection string      | `redis://host:6379`                    |
-| `PORT`                         | Yes              | Server port                  | `3000`                                 |
-| `NODE_ENV`                     | Yes              | Environment mode             | `development`, `staging`, `production` |
-| `CORS_ORIGIN`                  | Yes (production) | Allowed CORS origins         | `https://admin.example.com`            |
-| `RATE_LIMIT_WINDOW_MS`         | No               | Rate limit window            | `900000` (15 minutes)                  |
-| `RATE_LIMIT_MAX_REQUESTS`      | No               | General rate limit           | `1000`                                 |
-| `AUTH_RATE_LIMIT_MAX_REQUESTS` | No               | Auth rate limit              | `20`                                   |
-| `TRUST_PROXY`                  | No               | Trust proxy hops             | `1`                                    |
-| `AGMARKNET_API_KEY`            | No               | data.gov.in Agmarknet API key | Secret value; required for Agmarknet sync |
-| `ENAM_API_KEY`                 | No               | Configured e-NAM API credential | Store in deployment secrets                |
-| `ONESIGNAL_APP_ID`             | No               | OneSignal application ID      | OneSignal app identifier                |
-| `ONESIGNAL_REST_API_KEY`       | No               | OneSignal REST API key        | Store in deployment secrets             |
+| Variable                       | Required         | Description                     | Example                                   |
+| ------------------------------ | ---------------- | ------------------------------- | ----------------------------------------- |
+| `DATABASE_URL`                 | Yes              | PostgreSQL connection string    | `postgresql://user:pass@host:5432/db`     |
+| `JWT_SECRET`                   | Yes              | JWT access token secret         | 32+ character random string               |
+| `JWT_REFRESH_SECRET`           | Yes              | JWT refresh token secret        | 32+ character random string               |
+| `JWT_ACCESS_EXPIRES_IN`        | Yes              | Access token lifetime           | `15m`                                     |
+| `JWT_REFRESH_EXPIRES_IN`       | Yes              | Refresh token lifetime          | `7d`                                      |
+| `REDIS_URL`                    | Yes              | Redis connection string         | `redis://host:6379`                       |
+| `PORT`                         | Yes              | Server port                     | `3000`                                    |
+| `NODE_ENV`                     | Yes              | Environment mode                | `development`, `staging`, `production`    |
+| `CORS_ORIGIN`                  | Yes (production) | Allowed CORS origins            | `https://admin.example.com`               |
+| `RATE_LIMIT_WINDOW_MS`         | No               | Rate limit window               | `900000` (15 minutes)                     |
+| `RATE_LIMIT_MAX_REQUESTS`      | No               | General rate limit              | `1000`                                    |
+| `AUTH_RATE_LIMIT_MAX_REQUESTS` | No               | Auth rate limit                 | `20`                                      |
+| `TRUST_PROXY`                  | No               | Trust proxy hops                | `1`                                       |
+| `AGMARKNET_API_KEY`            | No               | data.gov.in Agmarknet API key   | Secret value; required for Agmarknet sync |
+| `ENAM_API_KEY`                 | No               | Configured e-NAM API credential | Store in deployment secrets               |
+| `ONESIGNAL_APP_ID`             | No               | OneSignal application ID        | OneSignal app identifier                  |
+| `ONESIGNAL_REST_API_KEY`       | No               | OneSignal REST API key          | Store in deployment secrets               |
 
 ### Web Admin Variables
 

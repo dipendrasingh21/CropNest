@@ -92,7 +92,10 @@ export function CropNestLayout({ user, onLogout }: CropNestLayoutProps) {
   };
 
   const renderNavigation = () => (
-    <nav aria-label="Admin navigation" className="sidebar-nav-scroll flex min-h-0 flex-1 flex-col gap-1.5 py-3">
+    <nav
+      aria-label="Admin navigation"
+      className="sidebar-nav-scroll flex min-h-0 flex-1 flex-col gap-1.5 py-3"
+    >
       {navigationItems.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -100,11 +103,13 @@ export function CropNestLayout({ user, onLogout }: CropNestLayoutProps) {
           end={to === "/admin/dashboard"}
           title={isSidebarCollapsed ? label : undefined}
           aria-label={isSidebarCollapsed ? label : undefined}
-          className={({ isActive }) => [
-            "sidebar-nav-link group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-            isActive ? "sidebar-nav-link--active" : "",
-            isSidebarCollapsed ? "sidebar-nav-link--collapsed justify-center px-0" : "",
-          ].join(" ")}
+          className={({ isActive }) =>
+            [
+              "sidebar-nav-link group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              isActive ? "sidebar-nav-link--active" : "",
+              isSidebarCollapsed ? "sidebar-nav-link--collapsed justify-center px-0" : "",
+            ].join(" ")
+          }
         >
           <Icon className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span className={isSidebarCollapsed ? "sr-only" : "truncate"}>{label}</span>
@@ -144,9 +149,7 @@ export function CropNestLayout({ user, onLogout }: CropNestLayoutProps) {
           <span className={isSidebarCollapsed ? "sr-only" : ""}>CropNext</span>
         </button>
         {renderNavigation()}
-        <div className="sidebar-signout-wrap">
-          {signOutButton()}
-        </div>
+        <div className="sidebar-signout-wrap">{signOutButton()}</div>
       </aside>
 
       <AnimatePresence>
@@ -174,14 +177,17 @@ export function CropNestLayout({ user, onLogout }: CropNestLayoutProps) {
                   <img src="/images/cropnext-logo.jpeg" alt="" />
                   <span>CropNext</span>
                 </div>
-                <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu" className="sidebar-mobile-close rounded-lg p-2 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="sidebar-mobile-close rounded-lg p-2 transition-colors"
+                >
                   <X className="h-5 w-5" />
                 </button>
               </div>
               {renderNavigation()}
-              <div className="sidebar-signout-wrap">
-                {signOutButton()}
-              </div>
+              <div className="sidebar-signout-wrap">{signOutButton()}</div>
             </motion.aside>
           </>
         )}
@@ -198,7 +204,9 @@ export function CropNestLayout({ user, onLogout }: CropNestLayoutProps) {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="truncate text-xl font-bold text-[#1F2937] md:text-2xl dark:text-[#E5EEE8]">{pageTitle}</h1>
+            <h1 className="truncate text-xl font-bold text-[#1F2937] md:text-2xl dark:text-[#E5EEE8]">
+              {pageTitle}
+            </h1>
           </div>
           <div className="flex shrink-0 items-center gap-3 md:gap-4">
             <button
@@ -220,9 +228,16 @@ export function CropNestLayout({ user, onLogout }: CropNestLayoutProps) {
               {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
             <div className="admin-user-pill flex items-center gap-3 rounded-xl border px-3 py-2 shadow-sm md:px-4">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-md" aria-hidden="true">{avatar}</span>
+              <span
+                className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-md"
+                aria-hidden="true"
+              >
+                {avatar}
+              </span>
               <div className="hidden min-w-0 sm:block">
-                <div className="max-w-40 truncate text-sm font-semibold leading-5">{displayName}</div>
+                <div className="max-w-40 truncate text-sm font-semibold leading-5">
+                  {displayName}
+                </div>
                 <div className="admin-user-role text-xs font-medium">{displayRole}</div>
               </div>
             </div>

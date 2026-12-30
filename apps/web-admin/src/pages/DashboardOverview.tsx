@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, type Variants } from 'framer-motion';
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { motion, type Variants } from "framer-motion";
 import {
   TrendingUp,
   TrendingDown,
@@ -14,10 +14,10 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-} from 'lucide-react';
-import { StatCard } from '@/components/StatCard';
-import { AdminCard } from '@/components/AdminCard';
-import { StatusBadge } from '@/components/StatusBadge';
+} from "lucide-react";
+import { StatCard } from "@/components/StatCard";
+import { AdminCard } from "@/components/AdminCard";
+import { StatusBadge } from "@/components/StatusBadge";
 
 // Types
 interface MarketTrend {
@@ -31,7 +31,7 @@ interface Booking {
   farmerName: string;
   cropType: string;
   quantity: number;
-  status: 'APPROVED' | 'PENDING' | 'REJECTED';
+  status: "APPROVED" | "PENDING" | "REJECTED";
 }
 
 interface ColdRoom {
@@ -39,26 +39,26 @@ interface ColdRoom {
   name: string;
   temperature: number;
   humidity: number;
-  status: 'NORMAL' | 'ALERT';
+  status: "NORMAL" | "ALERT";
 }
 
 interface PendingAction {
   id: string;
-  type: 'BOOKING' | 'VERIFICATION' | 'DISPUTE';
+  type: "BOOKING" | "VERIFICATION" | "DISPUTE";
   title: string;
-  priority: 'HIGH' | 'MEDIUM' | 'LOW';
+  priority: "HIGH" | "MEDIUM" | "LOW";
 }
 
 // Helper Components
 const getFormattedDate = (): string => {
   const now = new Date();
   const options: Intl.DateTimeFormatOptions = {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
+    weekday: "long",
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
   };
-  return now.toLocaleDateString('en-US', options);
+  return now.toLocaleDateString("en-US", options);
 };
 
 const MarketTrendCard: React.FC<{ trend: MarketTrend }> = ({ trend }) => {
@@ -72,8 +72,8 @@ const MarketTrendCard: React.FC<{ trend: MarketTrend }> = ({ trend }) => {
       <div
         className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
           isPositive
-            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-            : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+            : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
         }`}
       >
         {isPositive ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
@@ -85,9 +85,9 @@ const MarketTrendCard: React.FC<{ trend: MarketTrend }> = ({ trend }) => {
 
 const BookingRow: React.FC<{ booking: Booking }> = ({ booking }) => {
   const statusMap = {
-    APPROVED: { variant: 'success' as const, label: 'Approved' },
-    PENDING: { variant: 'pending' as const, label: 'Pending' },
-    REJECTED: { variant: 'danger' as const, label: 'Rejected' },
+    APPROVED: { variant: "success" as const, label: "Approved" },
+    PENDING: { variant: "pending" as const, label: "Pending" },
+    REJECTED: { variant: "danger" as const, label: "Rejected" },
   };
 
   return (
@@ -116,13 +116,13 @@ const BookingRow: React.FC<{ booking: Booking }> = ({ booking }) => {
 };
 
 const ColdRoomCard: React.FC<{ room: ColdRoom }> = ({ room }) => {
-  const isAlert = room.status === 'ALERT';
+  const isAlert = room.status === "ALERT";
   return (
     <div
       className={`p-4 rounded-xl border ${
         isAlert
-          ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
-          : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800'
+          ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+          : "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800"
       }`}
     >
       <div className="flex items-center justify-between mb-3">
@@ -140,16 +140,18 @@ const ColdRoomCard: React.FC<{ room: ColdRoom }> = ({ room }) => {
               <Thermometer size={12} />
               Temperature
             </span>
-            <span className={`font-medium ${isAlert ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'}`}>
+            <span
+              className={`font-medium ${isAlert ? "text-red-600 dark:text-red-400" : "text-slate-900 dark:text-slate-100"}`}
+            >
               {room.temperature}°C
             </span>
           </div>
           <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
-                isAlert ? 'bg-red-500' : 'bg-emerald-500'
+                isAlert ? "bg-red-500" : "bg-emerald-500"
               }`}
-              style={{ width: `${Math.min(Math.abs(room.temperature) / 10 * 100, 100)}%` }}
+              style={{ width: `${Math.min((Math.abs(room.temperature) / 10) * 100, 100)}%` }}
             />
           </div>
         </div>
@@ -162,12 +164,17 @@ const ColdRoomCard: React.FC<{ room: ColdRoom }> = ({ room }) => {
             <span className="font-medium text-slate-900 dark:text-slate-100">{room.humidity}%</span>
           </div>
           <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${room.humidity}%` }} />
+            <div
+              className="h-full bg-blue-500 rounded-full transition-all"
+              style={{ width: `${room.humidity}%` }}
+            />
           </div>
         </div>
       </div>
-      <p className={`text-xs mt-3 font-medium ${isAlert ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-        {isAlert ? '⚠️ Alert' : 'Normal'}
+      <p
+        className={`text-xs mt-3 font-medium ${isAlert ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}
+      >
+        {isAlert ? "⚠️ Alert" : "Normal"}
       </p>
     </div>
   );
@@ -175,9 +182,9 @@ const ColdRoomCard: React.FC<{ room: ColdRoom }> = ({ room }) => {
 
 const PendingActionItem: React.FC<{ action: PendingAction }> = ({ action }) => {
   const priorityColors = {
-    HIGH: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    MEDIUM: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    LOW: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    HIGH: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+    MEDIUM: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+    LOW: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
   };
 
   const typeIcons = {
@@ -192,7 +199,9 @@ const PendingActionItem: React.FC<{ action: PendingAction }> = ({ action }) => {
         {typeIcons[action.type]}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">{action.title}</p>
+        <p className="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">
+          {action.title}
+        </p>
         <span
           className={`inline-block mt-1.5 px-2 py-0.5 rounded text-xs font-medium ${priorityColors[action.priority]}`}
         >
@@ -212,29 +221,58 @@ export const DashboardOverview: React.FC = () => {
 
   // Mock data - replace with actual API calls
   const marketTrends: MarketTrend[] = [
-    { crop: 'Potato', change: 15, price: '₹1,200/qtl' },
-    { crop: 'Tomato', change: -5, price: '₹800/qtl' },
-    { crop: 'Onion', change: 8, price: '₹1,500/qtl' },
-    { crop: 'Wheat', change: 3, price: '₹2,100/qtl' },
+    { crop: "Potato", change: 15, price: "₹1,200/qtl" },
+    { crop: "Tomato", change: -5, price: "₹800/qtl" },
+    { crop: "Onion", change: 8, price: "₹1,500/qtl" },
+    { crop: "Wheat", change: 3, price: "₹2,100/qtl" },
   ];
 
   const recentBookings: Booking[] = [
-    { id: 'BK-9021', farmerName: 'Ramesh Kumar', cropType: 'Potato', quantity: 45, status: 'PENDING' },
-    { id: 'BK-9020', farmerName: 'Suresh Patel', cropType: 'Tomato', quantity: 30, status: 'APPROVED' },
-    { id: 'BK-9019', farmerName: 'Anita Devi', cropType: 'Onion', quantity: 25, status: 'APPROVED' },
-    { id: 'BK-9018', farmerName: 'Mohan Singh', cropType: 'Wheat', quantity: 50, status: 'PENDING' },
+    {
+      id: "BK-9021",
+      farmerName: "Ramesh Kumar",
+      cropType: "Potato",
+      quantity: 45,
+      status: "PENDING",
+    },
+    {
+      id: "BK-9020",
+      farmerName: "Suresh Patel",
+      cropType: "Tomato",
+      quantity: 30,
+      status: "APPROVED",
+    },
+    {
+      id: "BK-9019",
+      farmerName: "Anita Devi",
+      cropType: "Onion",
+      quantity: 25,
+      status: "APPROVED",
+    },
+    {
+      id: "BK-9018",
+      farmerName: "Mohan Singh",
+      cropType: "Wheat",
+      quantity: 50,
+      status: "PENDING",
+    },
   ];
 
   const coldRooms: ColdRoom[] = [
-    { id: 'CR-001', name: 'Cold Room 1', temperature: -2, humidity: 90, status: 'NORMAL' },
-    { id: 'CR-002', name: 'Cold Room 2', temperature: 8, humidity: 75, status: 'ALERT' },
+    { id: "CR-001", name: "Cold Room 1", temperature: -2, humidity: 90, status: "NORMAL" },
+    { id: "CR-002", name: "Cold Room 2", temperature: 8, humidity: 75, status: "ALERT" },
   ];
 
   const pendingActions: PendingAction[] = [
-    { id: 'PA-001', type: 'BOOKING', title: 'Approve Farmer Booking #BK-9021', priority: 'HIGH' },
-    { id: 'PA-002', type: 'VERIFICATION', title: 'Verify Transport Registration #TR-4521', priority: 'MEDIUM' },
-    { id: 'PA-003', type: 'DISPUTE', title: 'Review Dispute #DS-1023', priority: 'HIGH' },
-    { id: 'PA-004', type: 'BOOKING', title: 'Approve Farmer Booking #BK-9018', priority: 'MEDIUM' },
+    { id: "PA-001", type: "BOOKING", title: "Approve Farmer Booking #BK-9021", priority: "HIGH" },
+    {
+      id: "PA-002",
+      type: "VERIFICATION",
+      title: "Verify Transport Registration #TR-4521",
+      priority: "MEDIUM",
+    },
+    { id: "PA-003", type: "DISPUTE", title: "Review Dispute #DS-1023", priority: "HIGH" },
+    { id: "PA-004", type: "BOOKING", title: "Approve Farmer Booking #BK-9018", priority: "MEDIUM" },
   ];
 
   const containerVariants: Variants = {
@@ -254,7 +292,7 @@ export const DashboardOverview: React.FC = () => {
       y: 0,
       transition: {
         duration: 0.3,
-        ease: 'easeOut',
+        ease: "easeOut",
       },
     },
   };
@@ -277,9 +315,7 @@ export const DashboardOverview: React.FC = () => {
                   <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
                     Welcome back, Ritik 👋
                   </h1>
-                  <p className="text-emerald-100 text-sm sm:text-base">
-                    {getFormattedDate()}
-                  </p>
+                  <p className="text-emerald-100 text-sm sm:text-base">{getFormattedDate()}</p>
                   <p className="text-emerald-200/80 text-sm mt-2">
                     Here is what's happening across your cold storages and mandi rates today.
                   </p>
@@ -310,7 +346,7 @@ export const DashboardOverview: React.FC = () => {
               <StatCard
                 label="Total Revenue"
                 value="₹4,85,000"
-                trend={{ value: '12.5%', positive: true, label: 'this month' }}
+                trend={{ value: "12.5%", positive: true, label: "this month" }}
                 accent="green"
                 icon={<DollarSign size={22} className="text-[#2E7D32]" />}
                 className="hover:-translate-y-1 hover:shadow-lg transition-all duration-200 border border-emerald-100 dark:border-slate-800 rounded-2xl"
@@ -343,10 +379,7 @@ export const DashboardOverview: React.FC = () => {
           </motion.div>
 
           {/* Two Column Layout */}
-          <motion.div
-            variants={itemVariants}
-            className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-          >
+          <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left Column - Main Focus */}
             <div className="lg:col-span-2 space-y-6">
               {/* Market Trends Card */}

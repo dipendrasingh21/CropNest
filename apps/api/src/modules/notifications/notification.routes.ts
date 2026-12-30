@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import {
   createSystemNotificationController,
   deleteNotificationController,
@@ -43,4 +44,9 @@ notificationRouter.delete("/:notificationId", deleteNotificationController);
  */
 
 // Create system notification (ADMIN only)
-notificationRouter.post("/system", requireRole("ADMIN"), createSystemNotificationController);
+notificationRouter.post(
+  "/system",
+  requireRole("ADMIN"),
+  adminPermissionForAdminActorMiddleware,
+  createSystemNotificationController,
+);

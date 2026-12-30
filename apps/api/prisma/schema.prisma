@@ -316,6 +316,8 @@ model User {
   id String @id @default(cuid())
   phone String? @unique
   email String? @unique
+  username String? @unique
+  loginId String @unique @default(dbgenerated())
   passwordHash String?
   name String
   role UserRole

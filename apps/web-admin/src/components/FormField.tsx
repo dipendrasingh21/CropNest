@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface FormFieldProps {
   label?: React.ReactNode;
@@ -17,20 +17,20 @@ export const FormField: React.FC<FormFieldProps> = ({
   required,
   htmlFor,
   children,
-  className = '',
+  className = "",
 }) => {
   return (
     <div className={`form-field-2x ${className}`.trim()}>
       {label && (
         <label className="form-label" htmlFor={htmlFor}>
           {label}
-          {required && <span style={{ color: 'var(--danger)', marginLeft: 2 }}> *</span>}
+          {required && <span style={{ color: "var(--danger)", marginLeft: 2 }}> *</span>}
         </label>
       )}
       <div>{children}</div>
       {hint && !error && <p className="form-hint">{hint}</p>}
       {error && (
-        <p className="form-hint" style={{ color: 'var(--danger)', margin: '4px 0 0' }}>
+        <p className="form-hint" style={{ color: "var(--danger)", margin: "4px 0 0" }}>
           {error}
         </p>
       )}

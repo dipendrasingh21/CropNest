@@ -1,6 +1,9 @@
 import { apiClient } from "../../api";
 import type { ApiResponse } from "../../api/types";
-import type { SmartRateAnalysisResponse, SmartRateAnalyzeRequest } from "../../modules/smart-rate/types";
+import type {
+  SmartRateAnalysisResponse,
+  SmartRateAnalyzeRequest,
+} from "../../modules/smart-rate/types";
 
 export async function analyzeSmartRate(
   input: SmartRateAnalyzeRequest,

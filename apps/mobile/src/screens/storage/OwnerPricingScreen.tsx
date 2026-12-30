@@ -1,5 +1,13 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
@@ -19,7 +27,7 @@ export function OwnerPricingScreen(): React.ReactElement {
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const { facilityId } = route.params;
-  
+
   const { data: prices, isLoading, error, refetch } = useOwnerFacilityPricingQuery(facilityId);
   const { data: facility } = useOwnerFacilityQuery(facilityId);
 
@@ -27,7 +35,7 @@ export function OwnerPricingScreen(): React.ReactElement {
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyTitle}>No Pricing Yet</Text>
       <Text style={styles.emptyText}>This facility doesn't have any pricing plans yet.</Text>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.emptyButton}
         onPress={() => navigation.navigate("CreatePricing", { facilityId })}
       >
@@ -56,22 +64,25 @@ export function OwnerPricingScreen(): React.ReactElement {
     >
       <View style={styles.priceHeader}>
         <Text style={styles.priceName}>{price.name || "Pricing Plan"}</Text>
-        <View style={[
-          styles.statusBadge,
-          price.isActive ? styles.statusActive : styles.statusInactive
-        ]}>
+        <View
+          style={[styles.statusBadge, price.isActive ? styles.statusActive : styles.statusInactive]}
+        >
           <Text style={styles.statusText}>{price.isActive ? "Active" : "Inactive"}</Text>
         </View>
       </View>
       <View style={styles.priceDetails}>
         <View style={styles.detailItem}>
           <Text style={styles.detailLabel}>Price</Text>
-          <Text style={styles.detailValue}>₹{parseFloat(price.price).toFixed(2)}/{price.unit}</Text>
+          <Text style={styles.detailValue}>
+            ₹{parseFloat(price.price).toFixed(2)}/{price.unit}
+          </Text>
         </View>
         {price.minimumQuantityKg && (
           <View style={styles.detailItem}>
             <Text style={styles.detailLabel}>Min. Qty</Text>
-            <Text style={styles.detailValue}>{(parseFloat(price.minimumQuantityKg) / 1000).toFixed(1)}t</Text>
+            <Text style={styles.detailValue}>
+              {(parseFloat(price.minimumQuantityKg) / 1000).toFixed(1)}t
+            </Text>
           </View>
         )}
       </View>
@@ -100,27 +111,23 @@ export function OwnerPricingScreen(): React.ReactElement {
   }
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={refetch} />
-      }
+      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
     >
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Pricing</Text>
           {facility && <Text style={styles.subtitle}>{facility.name}</Text>}
         </View>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.addButton}
           onPress={() => navigation.navigate("CreatePricing", { facilityId })}
         >
           <Text style={styles.addButtonText}>+ Add Pricing</Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.pricesList}>
-        {prices.map(renderPriceCard)}
-      </View>
+      <View style={styles.pricesList}>{prices.map(renderPriceCard)}</View>
     </ScrollView>
   );
 }

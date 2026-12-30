@@ -30,7 +30,9 @@ export async function sendUserPushNotification(
 
   if (!response.ok) {
     const details = (await response.json().catch(() => null)) as OneSignalResponse | null;
-    throw new Error(`OneSignal push failed (${response.status}): ${JSON.stringify(details?.errors ?? "provider error")}`);
+    throw new Error(
+      `OneSignal push failed (${response.status}): ${JSON.stringify(details?.errors ?? "provider error")}`,
+    );
   }
   return true;
 }

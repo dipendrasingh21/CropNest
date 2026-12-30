@@ -1,10 +1,23 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
 import type { CreateStorageFacilityRequest } from "@scs/shared-types";
-import { useCreateOwnerFacilityMutation, useUpdateOwnerFacilityMutation, useOwnerFacilityQuery } from "../../hooks/storage";
+import {
+  useCreateOwnerFacilityMutation,
+  useUpdateOwnerFacilityMutation,
+  useOwnerFacilityQuery,
+} from "../../hooks/storage";
 
 type StorageOwnerStackParamList = {
   CreateFacility: undefined;
@@ -19,7 +32,7 @@ export function OwnerFacilityFormScreen(): React.ReactElement {
   const navigation = useNavigation<NavigationProp>();
   const isEdit = route.name === "EditFacility";
   const facilityId = isEdit ? (route as RouteProps).params?.facilityId : undefined;
-  
+
   const createMutation = useCreateOwnerFacilityMutation();
   const updateMutation = useUpdateOwnerFacilityMutation();
   const { data: existingFacility } = useOwnerFacilityQuery(facilityId || "");
@@ -41,7 +54,7 @@ export function OwnerFacilityFormScreen(): React.ReactElement {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.address.trim()) newErrors.address = "Address is required";
     if (!formData.district.trim()) newErrors.district = "District is required";
@@ -68,7 +81,9 @@ export function OwnerFacilityFormScreen(): React.ReactElement {
         state: formData.state,
         pincode: formData.pincode || undefined,
         totalCapacityKg: parseFloat(formData.totalCapacityKg),
-        availableCapacityKg: formData.availableCapacityKg ? parseFloat(formData.availableCapacityKg) : undefined,
+        availableCapacityKg: formData.availableCapacityKg
+          ? parseFloat(formData.availableCapacityKg)
+          : undefined,
         storageTypeId: formData.storageTypeId,
       };
 
@@ -211,7 +226,9 @@ export function OwnerFacilityFormScreen(): React.ReactElement {
           {isSubmitting ? (
             <ActivityIndicator color="#ffffff" />
           ) : (
-            <Text style={styles.submitButtonText}>{isEdit ? "Update Facility" : "Create Facility"}</Text>
+            <Text style={styles.submitButtonText}>
+              {isEdit ? "Update Facility" : "Create Facility"}
+            </Text>
           )}
         </TouchableOpacity>
       </View>

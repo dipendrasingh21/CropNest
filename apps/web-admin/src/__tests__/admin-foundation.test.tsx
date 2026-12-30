@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -278,6 +278,7 @@ const mocked = vi.hoisted(() => ({
   request: vi.fn(),
   get: vi.fn(),
   post: vi.fn(),
+  authMe: vi.fn(),
 }));
 
 function CurrentRoute() {
@@ -289,7 +290,12 @@ vi.mock("axios", () => ({
   default: {
     post: mocked.post,
     create: () => ({
-      request: mocked.request,
+      request: (config: { method?: string; url?: string }) => {
+        if (config.method === "get" && config.url === "/auth/me") {
+          return mocked.authMe(config);
+        }
+        return mocked.request(config);
+      },
       get: mocked.get,
       post: mocked.post,
       interceptors: { response: { use: vi.fn() }, request: { use: vi.fn() } },
@@ -303,6 +309,19 @@ describe("admin foundation", () => {
     mocked.request.mockReset();
     mocked.get.mockReset();
     mocked.post.mockReset();
+    mocked.authMe.mockReset();
+    mocked.authMe.mockImplementation(() => {
+      const session = JSON.parse(localStorage.getItem("scs-admin-session") ?? "null");
+      return Promise.resolve({
+        data: {
+          data: {
+            userId: session?.user?.id ?? "admin-1",
+            role: session?.user?.role ?? "ADMIN",
+            permissions: [],
+          },
+        },
+      });
+    });
   });
 
   it("renders the login screen for unauthenticated users", () => {
@@ -314,6 +333,48 @@ describe("admin foundation", () => {
 
     expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
     expect(screen.queryByText(/powered by precision technology/i)).not.toBeInTheDocument();
+  });
+
+  it("does not render protected pages until /auth/me verifies the stored session", async () => {
+    localStorage.setItem(
+      "scs-admin-session",
+      JSON.stringify({
+        user: { ...mockLoginResponse.data.user },
+        accessToken: "admin-access-token",
+        refreshToken: "admin-refresh-token",
+      }),
+    );
+    let resolveMe!: (response: unknown) => void;
+    mocked.authMe.mockReturnValue(
+      new Promise((resolve) => {
+        resolveMe = resolve;
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/admin/dashboard"]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(/verifying administrator session/i);
+    expect(screen.queryByRole("complementary", { name: /sidebar navigation/i })).toBeNull();
+
+    await act(async () => {
+      resolveMe({
+        data: {
+          data: {
+            userId: "admin-1",
+            role: "ADMIN",
+            permissions: [],
+          },
+        },
+      });
+    });
+
+    expect(
+      await screen.findByRole("complementary", { name: /sidebar navigation/i }),
+    ).toBeInTheDocument();
   });
 
   it("shows unframed audit summaries without KPI cards", async () => {
@@ -368,7 +429,9 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole("heading", { name: /system & audit logs/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /system & audit logs/i }),
+    ).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Total Events")).toBeInTheDocument());
     expect(screen.getByText("Total Events")).toBeInTheDocument();
     expect(screen.getByText("Critical Actions")).toBeInTheDocument();
@@ -412,7 +475,7 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    const sidebar = screen.getByRole("complementary", { name: /sidebar navigation/i });
+    const sidebar = await screen.findByRole("complementary", { name: /sidebar navigation/i });
     expect(within(sidebar).getByText("CropNext")).toBeInTheDocument();
     expect(within(sidebar).queryByText(/admin vault/i)).not.toBeInTheDocument();
     await user.click(within(sidebar).getByRole("button", { name: /collapse sidebar/i }));
@@ -467,7 +530,10 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText(/email or username/i), "admin@example.com");
+    await user.type(
+      screen.getByLabelText(/email, phone, username, or login id/i),
+      "admin@example.com",
+    );
     await user.type(screen.getByLabelText(/password/i), "Password123");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
@@ -481,7 +547,9 @@ describe("admin foundation", () => {
     expect(screen.getByRole("heading", { name: /facility status/i })).toBeInTheDocument();
     expect(container.querySelectorAll(".dashboard-area-point")).toHaveLength(7);
     expect(container.querySelector(".dashboard-chart-segment")).toHaveAttribute("tabindex", "0");
-    expect(container.querySelector(".dashboard-area-point title")?.textContent).toMatch(/₹3,000|₹27,000/);
+    expect(container.querySelector(".dashboard-area-point title")?.textContent).toMatch(
+      /₹3,000|₹27,000/,
+    );
 
     mocked.post.mockResolvedValue({ data: { data: { loggedOut: true } } });
     await user.click(screen.getByRole("button", { name: /sign out/i }));
@@ -523,7 +591,10 @@ describe("admin foundation", () => {
         <AppRoutes />
       </MemoryRouter>,
     );
-    await user.type(screen.getByLabelText(/email or username/i), "super@example.com");
+    await user.type(
+      screen.getByLabelText(/email, phone, username, or login id/i),
+      "super@example.com",
+    );
     await user.type(screen.getByLabelText(/password/i), "Password123");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
@@ -558,7 +629,7 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/access denied|forbidden/i)).toBeInTheDocument();
+    expect(await screen.findByText(/access denied|forbidden/i)).toBeInTheDocument();
   });
 
   it("shows the dashboard analytics loading and error states", async () => {
@@ -589,15 +660,21 @@ describe("admin foundation", () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText(/email or username/i), "admin@example.com");
+    await user.type(
+      screen.getByLabelText(/email, phone, username, or login id/i),
+      "admin@example.com",
+    );
     await user.type(screen.getByLabelText(/password/i), "Password123");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole("heading", { name: /dashboard data could not be loaded/i }),
-      ).toBeInTheDocument();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", { name: /dashboard data could not be loaded/i }),
+        ).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
   });
 
   it("loads the admin settings control center from the real settings endpoints", async () => {
@@ -666,17 +743,11 @@ describe("admin foundation", () => {
         });
       }
 
-      if (
-        config.method === "get" &&
-        config.url === "/admin/settings/market-price/sync/active"
-      ) {
+      if (config.method === "get" && config.url === "/admin/settings/market-price/sync/active") {
         return Promise.resolve({ data: { success: true, data: null } });
       }
 
-      if (
-        config.method === "get" &&
-        config.url === "/admin/settings/market-price/sync/jobs"
-      ) {
+      if (config.method === "get" && config.url === "/admin/settings/market-price/sync/jobs") {
         return Promise.resolve({
           data: { success: true, data: { items: [], total: 0, page: 1, pageSize: 1 } },
         });
@@ -687,8 +758,22 @@ describe("admin foundation", () => {
           data: {
             success: true,
             data: [
-              { name: "BUYER_PLATFORM_FEE", type: "PERCENTAGE", percentage: 1.5, fixedAmount: null, isActive: true, updatedAt: null },
-              { name: "FARMER_COMMISSION", type: "PERCENTAGE", percentage: 2, fixedAmount: null, isActive: true, updatedAt: null },
+              {
+                name: "BUYER_PLATFORM_FEE",
+                type: "PERCENTAGE",
+                percentage: 1.5,
+                fixedAmount: null,
+                isActive: true,
+                updatedAt: null,
+              },
+              {
+                name: "FARMER_COMMISSION",
+                type: "PERCENTAGE",
+                percentage: 2,
+                fixedAmount: null,
+                isActive: true,
+                updatedAt: null,
+              },
             ],
           },
         });
@@ -746,7 +831,9 @@ describe("admin foundation", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /settings & configuration/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /settings & configuration/i }),
+      ).toBeInTheDocument();
     });
 
     expect(screen.getByText(/profile & account/i)).toBeInTheDocument();
@@ -1041,12 +1128,16 @@ describe("admin foundation", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: /add new admin/i }));
-    expect(screen.getByRole("heading", { name: /confirm super admin password/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /confirm super admin password/i }),
+    ).toBeInTheDocument();
     const passwordInput = screen.getByLabelText(/super admin password/i);
     expect(passwordInput).toHaveAttribute("type", "password");
     await user.type(passwordInput, "correct-password");
     await user.click(screen.getByRole("button", { name: /verify & continue/i }));
-    expect(await screen.findByRole("heading", { name: /create administrator/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /create administrator/i }),
+    ).toBeInTheDocument();
     expect(document.getElementById("new-admin-name")).toBeInTheDocument();
     expect(document.getElementById("new-admin-email")).toBeInTheDocument();
   });
@@ -1061,8 +1152,22 @@ describe("admin foundation", () => {
       success: true,
       data: {
         items: [
-          { ...mockUsersResponse.data.items[0], id: "managed-admin", name: "Managed Admin", role: "ADMIN", email: "managed@example.com", phone: null },
-          { ...mockUsersResponse.data.items[0], id: "protected-super", name: "Other Super Admin", role: "SUPER_ADMIN", email: "other-super@example.com", phone: null },
+          {
+            ...mockUsersResponse.data.items[0],
+            id: "managed-admin",
+            name: "Managed Admin",
+            role: "ADMIN",
+            email: "managed@example.com",
+            phone: null,
+          },
+          {
+            ...mockUsersResponse.data.items[0],
+            id: "protected-super",
+            name: "Other Super Admin",
+            role: "SUPER_ADMIN",
+            email: "other-super@example.com",
+            phone: null,
+          },
         ],
         total: 2,
         page: 1,
@@ -1124,8 +1229,12 @@ describe("admin foundation", () => {
       expect(screen.getByRole("heading", { name: /facility management/i })).toBeInTheDocument();
     });
 
-    expect(screen.getByRole("heading", { name: /verification status breakdown/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /facility verification status breakdown/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /verification status breakdown/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /facility verification status breakdown/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/total storage capacity/i)).toBeInTheDocument();
     expect(screen.getByText(/green valley cold storage/i)).toBeInTheDocument();
     expect(screen.getByText(/delta rural hub/i)).toBeInTheDocument();
@@ -1502,7 +1611,9 @@ describe("admin foundation", () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByRole("heading", { name: /sensor status distribution/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /sensor status distribution/i }),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/temp sensor a/i).length).toBeGreaterThan(0);
     await userEvent.setup().click(screen.getByRole("button", { name: /active alerts/i }));
     expect(screen.getAllByText(/high temperature alert/i).length).toBeGreaterThan(0);
@@ -1553,17 +1664,11 @@ describe("admin foundation", () => {
         });
       }
 
-      if (
-        config.method === "get" &&
-        config.url === "/admin/settings/market-price/sync/active"
-      ) {
+      if (config.method === "get" && config.url === "/admin/settings/market-price/sync/active") {
         return Promise.resolve({ data: { success: true, data: null } });
       }
 
-      if (
-        config.method === "get" &&
-        config.url === "/admin/settings/market-price/sync/jobs"
-      ) {
+      if (config.method === "get" && config.url === "/admin/settings/market-price/sync/jobs") {
         return Promise.resolve({
           data: { success: true, data: { items: [], total: 0, page: 1, pageSize: 10 } },
         });
@@ -1597,14 +1702,18 @@ describe("admin foundation", () => {
     });
 
     expect(screen.getByText(/tomato/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /agmarknet observation explorer/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /agmarknet observation explorer/i }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("State")).toBeInTheDocument();
     expect(screen.getByLabelText("District")).toBeInTheDocument();
     expect(screen.getByLabelText("City or mandi")).toBeInTheDocument();
     expect(screen.getByLabelText("Crop ID")).toBeInTheDocument();
     expect(screen.getByLabelText("Variety name")).toBeInTheDocument();
     expect(screen.getByLabelText("Observation date")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /add market price|edit price|delete price/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /add market price|edit price|delete price/i }),
+    ).not.toBeInTheDocument();
     expect(screen.getAllByText(/coimbatore/i).length).toBeGreaterThan(0);
     expect(screen.getByText("AGMARKNET")).toBeInTheDocument();
 
@@ -1765,9 +1874,13 @@ describe("admin foundation", () => {
     expect(screen.getByRole("heading", { name: /storage capacity/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /platform activity/i })).toBeInTheDocument();
     expect(container.querySelectorAll(".analytics-area-point")).toHaveLength(7);
-    expect(container.querySelectorAll(".analytics-chart-panel--users .analytics-donut-segment")).toHaveLength(5);
+    expect(
+      container.querySelectorAll(".analytics-chart-panel--users .analytics-donut-segment"),
+    ).toHaveLength(5);
     expect(container.querySelectorAll(".analytics-activity-bar")).toHaveLength(6);
-    expect(container.querySelector(".analytics-donut-segment title")?.textContent).toContain("Farmers: 80 users (53.3%)");
+    expect(container.querySelector(".analytics-donut-segment title")?.textContent).toContain(
+      "Farmers: 80 users (53.3%)",
+    );
     expect(container.querySelector(".analytics-area-point")).toHaveAttribute("tabindex", "0");
     expect(container.querySelector(".analytics-activity-bar")).toHaveAttribute("tabindex", "0");
   });
@@ -1932,9 +2045,13 @@ describe("admin foundation", () => {
     });
 
     const statusSelect = screen.getByLabelText("Update Status");
-    expect(within(statusSelect).queryByRole("option", { name: "REFUNDED" })).not.toBeInTheDocument();
+    expect(
+      within(statusSelect).queryByRole("option", { name: "REFUNDED" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Escrow ledger" })).toHaveTextContent("HOLD-001");
-    expect(screen.getByRole("region", { name: "Escrow ledger" })).toHaveTextContent("Weight variance under review");
+    expect(screen.getByRole("region", { name: "Escrow ledger" })).toHaveTextContent(
+      "Weight variance under review",
+    );
     expect(screen.getByText("Refunded: ₹250")).toBeInTheDocument();
 
     await user.selectOptions(statusSelect, "PROCESSING");
@@ -1982,7 +2099,13 @@ describe("admin foundation", () => {
                   deliveryAddress: "Market Road, Delhi",
                   pickupAt: null,
                   deliveredAt: null,
-                  order: { id: "order-1", orderNumber: "ORD-2026-001", status: "PENDING", buyer: { id: "buyer-1", name: "Ravi Kumar" }, farmer: { id: "farmer-1", name: "Sunita Devi" } },
+                  order: {
+                    id: "order-1",
+                    orderNumber: "ORD-2026-001",
+                    status: "PENDING",
+                    buyer: { id: "buyer-1", name: "Ravi Kumar" },
+                    farmer: { id: "farmer-1", name: "Sunita Devi" },
+                  },
                   transporter: null,
                   vehicle: null,
                   createdAt: "2026-01-15T10:00:00.000Z",
@@ -2011,7 +2134,13 @@ describe("admin foundation", () => {
               deliveryAddress: "Market Road, Delhi",
               pickupAt: null,
               deliveredAt: null,
-              order: { id: "order-1", orderNumber: "ORD-2026-001", status: "PENDING", buyer: { id: "buyer-1", name: "Ravi Kumar" }, farmer: { id: "farmer-1", name: "Sunita Devi" } },
+              order: {
+                id: "order-1",
+                orderNumber: "ORD-2026-001",
+                status: "PENDING",
+                buyer: { id: "buyer-1", name: "Ravi Kumar" },
+                farmer: { id: "farmer-1", name: "Sunita Devi" },
+              },
               transporter: null,
               vehicle: null,
               createdAt: "2026-01-15T10:00:00.000Z",
@@ -2085,7 +2214,9 @@ describe("admin foundation", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /orders could not be loaded/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /orders could not be loaded/i }),
+      ).toBeInTheDocument();
     });
 
     const retryButton = screen.getByRole("button", { name: /retry/i });
@@ -2194,7 +2325,10 @@ describe("admin foundation", () => {
             status: 400,
             data: {
               success: false,
-              error: { code: "INVALID_STATE_TRANSITION", message: "Cannot transition from COMPLETED to PENDING" },
+              error: {
+                code: "INVALID_STATE_TRANSITION",
+                message: "Cannot transition from COMPLETED to PENDING",
+              },
             },
           },
         });
@@ -2243,7 +2377,12 @@ describe("admin foundation", () => {
                     amount: "5000.00",
                     status: "SUCCESS",
                     currency: "INR",
-                    order: { id: "order-2", orderNumber: "ORD-2026-002", status: "SUCCESS", buyer: { id: "buyer-2", name: "Priya Singh" } },
+                    order: {
+                      id: "order-2",
+                      orderNumber: "ORD-2026-002",
+                      status: "SUCCESS",
+                      buyer: { id: "buyer-2", name: "Priya Singh" },
+                    },
                     createdAt: "2026-01-16T10:00:00.000Z",
                     updatedAt: "2026-01-16T10:00:00.000Z",
                   },
@@ -2268,7 +2407,12 @@ describe("admin foundation", () => {
                   amount: "12500.00",
                   status: "PENDING",
                   currency: "INR",
-                  order: { id: "order-1", orderNumber: "ORD-2026-001", status: "PENDING", buyer: { id: "buyer-1", name: "Ravi Kumar" } },
+                  order: {
+                    id: "order-1",
+                    orderNumber: "ORD-2026-001",
+                    status: "PENDING",
+                    buyer: { id: "buyer-1", name: "Ravi Kumar" },
+                  },
                   createdAt: "2026-01-15T10:00:00.000Z",
                   updatedAt: "2026-01-15T10:00:00.000Z",
                 },
@@ -2331,9 +2475,19 @@ describe("admin foundation", () => {
                     deliveryAddress: "Market B, Bangalore",
                     pickupAt: "2026-01-16T08:00:00.000Z",
                     deliveredAt: "2026-01-16T14:00:00.000Z",
-                    order: { id: "order-2", orderNumber: "ORD-2026-002", status: "DELIVERED", buyer: { id: "buyer-2", name: "Priya Singh" }, farmer: { id: "farmer-2", name: "Kumar Reddy" } },
+                    order: {
+                      id: "order-2",
+                      orderNumber: "ORD-2026-002",
+                      status: "DELIVERED",
+                      buyer: { id: "buyer-2", name: "Priya Singh" },
+                      farmer: { id: "farmer-2", name: "Kumar Reddy" },
+                    },
                     transporter: { id: "transporter-1", companyName: "Fast Logistics" },
-                    vehicle: { id: "vehicle-1", vehicleNumber: "KA-01-AB-1234", vehicleType: "TRUCK" },
+                    vehicle: {
+                      id: "vehicle-1",
+                      vehicleNumber: "KA-01-AB-1234",
+                      vehicleType: "TRUCK",
+                    },
                     createdAt: "2026-01-16T07:00:00.000Z",
                     updatedAt: "2026-01-16T14:00:00.000Z",
                   },
@@ -2361,7 +2515,13 @@ describe("admin foundation", () => {
                   deliveryAddress: "Market Road, Delhi",
                   pickupAt: null,
                   deliveredAt: null,
-                  order: { id: "order-1", orderNumber: "ORD-2026-001", status: "PENDING", buyer: { id: "buyer-1", name: "Ravi Kumar" }, farmer: { id: "farmer-1", name: "Sunita Devi" } },
+                  order: {
+                    id: "order-1",
+                    orderNumber: "ORD-2026-001",
+                    status: "PENDING",
+                    buyer: { id: "buyer-1", name: "Ravi Kumar" },
+                    farmer: { id: "farmer-1", name: "Sunita Devi" },
+                  },
                   transporter: null,
                   vehicle: null,
                   createdAt: "2026-01-15T10:00:00.000Z",

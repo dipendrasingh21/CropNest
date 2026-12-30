@@ -4,20 +4,20 @@ This document replaces the earlier all-phases-pending checklist, which no longer
 
 ## Phase status
 
-| Phase | Source status | Remaining proof / work |
-|---|---|---|
-| 0. Project structure | Implemented | Clean install and CI verification |
-| 1. Foundation | Substantial implementation present | Clean typecheck/build, configuration validation, operational checks |
-| 2. Authentication | Implemented modules and mobile auth screens present | Verify all role registration, token refresh, reset/OTP providers and security tests in staging |
-| 3. Storage | API modules and owner/farmer screens present | End-to-end booking, capacity concurrency and real facility data verification |
-| 4. Produce lots | API modules and farmer screens present | Full lot lifecycle, QC evidence and storage movement verification |
-| 5. Marketplace | API modules and buyer/farmer screens present | Offer negotiation, inventory consistency and full E2E verification |
-| 6. Orders & payments | Order/payment modules and screens present | Payment provider sandbox, webhook signature/replay protection, reconciliation and refunds |
-| 7. Transport | API module and transporter screens present | GPS provider integration, live tracking, proof-of-delivery and invoice verification |
-| 8. Market intelligence | Market-price and Smart Rate modules/screens present | Sync reliability, source provenance, data quality and forecast validation |
-| 9. IoT | IoT module and telemetry screens present | Broker/device integration, alert acknowledgement, time-series dashboards and hardware tests |
-| 10. AI | Partial Smart Rate/recommendation functionality may exist | Document and validate model-backed predictions; do not label heuristic outputs as AI |
-| 11. Operations & release | Partial admin and operational tooling present | Resolve admin unfinished actions, clean CI, Android release, monitoring, backups and deployment drill |
+| Phase                    | Source status                                             | Remaining proof / work                                                                                |
+| ------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 0. Project structure     | Implemented                                               | Clean install and CI verification                                                                     |
+| 1. Foundation            | Substantial implementation present                        | Clean typecheck/build, configuration validation, operational checks                                   |
+| 2. Authentication        | Implemented modules and mobile auth screens present       | Verify all role registration, token refresh, reset/OTP providers and security tests in staging        |
+| 3. Storage               | API modules and owner/farmer screens present              | End-to-end booking, capacity concurrency and real facility data verification                          |
+| 4. Produce lots          | API modules and farmer screens present                    | Full lot lifecycle, QC evidence and storage movement verification                                     |
+| 5. Marketplace           | API modules and buyer/farmer screens present              | Offer negotiation, inventory consistency and full E2E verification                                    |
+| 6. Orders & payments     | Order/payment modules and screens present                 | Payment provider sandbox, webhook signature/replay protection, reconciliation and refunds             |
+| 7. Transport             | API module and transporter screens present                | GPS provider integration, live tracking, proof-of-delivery and invoice verification                   |
+| 8. Market intelligence   | Market-price and Smart Rate modules/screens present       | Sync reliability, source provenance, data quality and forecast validation                             |
+| 9. IoT                   | IoT module and telemetry screens present                  | Broker/device integration, alert acknowledgement, time-series dashboards and hardware tests           |
+| 10. AI                   | Partial Smart Rate/recommendation functionality may exist | Document and validate model-backed predictions; do not label heuristic outputs as AI                  |
+| 11. Operations & release | Partial admin and operational tooling present             | Resolve admin unfinished actions, clean CI, Android release, monitoring, backups and deployment drill |
 
 ## Known gaps from the current audit
 

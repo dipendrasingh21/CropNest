@@ -20,6 +20,8 @@ const baseUser = {
   id: "transporter-user-1",
   phone: "+91-9876543210",
   email: "driver@example.com",
+  username: null,
+  loginId: "CN-000001",
   name: "Raj Transport",
   role: "TRANSPORTER" as const,
   status: "ACTIVE" as const,

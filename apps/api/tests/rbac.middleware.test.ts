@@ -64,7 +64,9 @@ describe("requireRole", () => {
 
     requireRole("SUPER_ADMIN")(request, {} as any, next);
 
-    expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: "FORBIDDEN", statusCode: 403 }));
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "FORBIDDEN", statusCode: 403 }),
+    );
   });
 
   it("rejects a matching role after its assignment is disabled", async () => {

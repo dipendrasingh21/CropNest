@@ -22,6 +22,8 @@ const user = {
   id: "user-1",
   phone: null,
   email: "storage-owner@example.com",
+  username: null,
+  loginId: "CN-000001",
   name: "Test Storage Owner",
   role: "STORAGE_OWNER" as const,
   status: "ACTIVE" as const,

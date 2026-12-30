@@ -123,15 +123,40 @@ function SummaryLine({ label, value }: { label: string; value: string }): React.
 }
 
 const styles = StyleSheet.create({
-  sectionTitle: { color: authColors.ink, fontSize: 18, fontWeight: "800", marginBottom: 10, marginTop: 8 },
-  lotRow: { backgroundColor: authColors.white, borderColor: authColors.border, borderRadius: 10, borderWidth: 1, marginBottom: 8, padding: 14 },
+  sectionTitle: {
+    color: authColors.ink,
+    fontSize: 18,
+    fontWeight: "800",
+    marginBottom: 10,
+    marginTop: 8,
+  },
+  lotRow: {
+    backgroundColor: authColors.white,
+    borderColor: authColors.border,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginBottom: 8,
+    padding: 14,
+  },
   selectedRow: { borderColor: authColors.teal, borderWidth: 2 },
   lotName: { color: authColors.ink, fontSize: 16, fontWeight: "700" },
   hint: { color: authColors.muted, fontSize: 14, lineHeight: 20 },
-  lotSummary: { backgroundColor: authColors.tealLight, borderRadius: 10, marginBottom: 20, marginTop: 8, padding: 14 },
+  lotSummary: {
+    backgroundColor: authColors.tealLight,
+    borderRadius: 10,
+    marginBottom: 20,
+    marginTop: 8,
+    padding: 14,
+  },
   summaryTitle: { color: authColors.ink, fontSize: 15, fontWeight: "800", marginBottom: 7 },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
   summaryLabel: { color: authColors.muted, fontSize: 14 },
-  summaryValue: { color: authColors.ink, fontSize: 14, fontWeight: "600", maxWidth: "62%", textAlign: "right" },
+  summaryValue: {
+    color: authColors.ink,
+    fontSize: 14,
+    fontWeight: "600",
+    maxWidth: "62%",
+    textAlign: "right",
+  },
   validation: { color: authColors.danger, fontSize: 13, marginBottom: 12, marginTop: -8 },
 });

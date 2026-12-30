@@ -25,8 +25,8 @@ export function signAccessToken(
     { sub: input.sub, role: input.role, scopeKey: input.scopeKey, type: "access" },
     env.jwtSecret,
     {
-    algorithm: "HS256",
-    expiresIn: env.jwtAccessExpiresIn as SignOptions["expiresIn"],
+      algorithm: "HS256",
+      expiresIn: env.jwtAccessExpiresIn as SignOptions["expiresIn"],
     },
   );
 }

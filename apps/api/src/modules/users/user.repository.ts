@@ -1,10 +1,13 @@
 import { prisma } from "../../lib/prisma";
+import { normalizePhoneNumber } from "@scs/validation";
 import type { PublicUserDto, UserRole } from "@scs/shared-types";
 
 const PUBLIC_USER_SELECT = {
   id: true,
   phone: true,
   email: true,
+  username: true,
+  loginId: true,
   name: true,
   role: true,
   status: true,
@@ -19,6 +22,7 @@ type CreateUserData = {
   name: string;
   email?: string;
   phone?: string;
+  username?: string;
   passwordHash: string;
   role: UserRole;
   createdAtIp?: string;
@@ -40,6 +44,7 @@ export const userRepository = {
         name: data.name,
         email: data.email,
         phone: data.phone,
+        username: data.username,
         passwordHash: data.passwordHash,
         role: data.role,
         createdAtIp: data.createdAtIp,
@@ -90,13 +95,37 @@ export const userRepository = {
     }) as Promise<AuthenticationUser | null>;
   },
 
+  async findByUsernameForAuthentication(username: string): Promise<AuthenticationUser | null> {
+    return prisma.user.findUnique({
+      where: { username },
+      select: AUTHENTICATION_USER_SELECT,
+    }) as Promise<AuthenticationUser | null>;
+  },
+
+  async findByLoginIdForAuthentication(loginId: string): Promise<AuthenticationUser | null> {
+    return prisma.user.findUnique({
+      where: { loginId },
+      select: AUTHENTICATION_USER_SELECT,
+    }) as Promise<AuthenticationUser | null>;
+  },
+
   async findByIdentifier(identifier: string): Promise<PublicUserDto | null> {
     const normalizedIdentifier = identifier.trim();
-    const user = normalizedIdentifier.includes("@")
-      ? await this.findByEmail(normalizedIdentifier.toLowerCase())
-      : await this.findByPhone(normalizedIdentifier);
+    if (normalizedIdentifier.includes("@")) {
+      return this.findByEmail(normalizedIdentifier.toLowerCase());
+    }
 
-    return user;
+    const normalizedPhone = normalizePhoneNumber(normalizedIdentifier);
+    if (/^\+?\d{10,15}$/.test(normalizedPhone)) {
+      return this.findByPhone(normalizedPhone);
+    }
+
+    return prisma.user.findUnique({
+      where: /^CN-\d{6,}$/i.test(normalizedIdentifier)
+        ? { loginId: normalizedIdentifier.toUpperCase() }
+        : { username: normalizedIdentifier.toLowerCase() },
+      select: PUBLIC_USER_SELECT,
+    }) as Promise<PublicUserDto | null>;
   },
 
   async updateLastLogin(id: string): Promise<PublicUserDto> {
@@ -113,6 +142,10 @@ export const userRepository = {
 
   async existsByPhone(phone: string): Promise<boolean> {
     return Boolean(await prisma.user.findUnique({ where: { phone }, select: { id: true } }));
+  },
+
+  async existsByUsername(username: string): Promise<boolean> {
+    return Boolean(await prisma.user.findUnique({ where: { username }, select: { id: true } }));
   },
 
   async listUsers(params: {
@@ -139,6 +172,8 @@ export const userRepository = {
               { name: { contains: search, mode: "insensitive" } },
               { email: { contains: search, mode: "insensitive" } },
               { phone: { contains: search, mode: "insensitive" } },
+              { username: { contains: search, mode: "insensitive" } },
+              { loginId: { contains: search, mode: "insensitive" } },
             ],
           }
         : {}),

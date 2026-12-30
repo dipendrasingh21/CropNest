@@ -44,8 +44,20 @@ function RoleDonutChart({
         </div>
       </div>
       <div className="analytics-donut-layout">
-        <svg className="analytics-donut" viewBox="0 0 220 220" role="img" aria-label={`Registered users by role, ${displayedTotal} total`}>
-          <circle cx="110" cy="110" r={radius} fill="none" stroke="var(--chart-track)" strokeWidth="25" />
+        <svg
+          className="analytics-donut"
+          viewBox="0 0 220 220"
+          role="img"
+          aria-label={`Registered users by role, ${displayedTotal} total`}
+        >
+          <circle
+            cx="110"
+            cy="110"
+            r={radius}
+            fill="none"
+            stroke="var(--chart-track)"
+            strokeWidth="25"
+          />
           {segments.map((segment) => {
             const percentage = displayedTotal > 0 ? (segment.count / displayedTotal) * 100 : 0;
             const segmentLength = (percentage / 100) * circumference;
@@ -67,21 +79,33 @@ function RoleDonutChart({
                 tabIndex={0}
                 aria-label={`${segment.label}: ${segment.count} users (${percentage.toFixed(1)}%)`}
               >
-                <title>{segment.label}: {segment.count} users ({percentage.toFixed(1)}%)</title>
+                <title>
+                  {segment.label}: {segment.count} users ({percentage.toFixed(1)}%)
+                </title>
               </circle>
             );
           })}
-          <text className="analytics-donut-total" x="110" y="106" textAnchor="middle">{displayedTotal.toLocaleString()}</text>
-          <text className="analytics-donut-caption" x="110" y="130" textAnchor="middle">Users</text>
+          <text className="analytics-donut-total" x="110" y="106" textAnchor="middle">
+            {displayedTotal.toLocaleString()}
+          </text>
+          <text className="analytics-donut-caption" x="110" y="130" textAnchor="middle">
+            Users
+          </text>
         </svg>
         <div className="analytics-chart-legend analytics-chart-legend--vertical">
           {segments.map((segment) => {
             const percentage = displayedTotal > 0 ? (segment.count / displayedTotal) * 100 : 0;
             return (
-              <span key={segment.label} tabIndex={0} title={`${segment.label}: ${segment.count} users (${percentage.toFixed(1)}%)`}>
+              <span
+                key={segment.label}
+                tabIndex={0}
+                title={`${segment.label}: ${segment.count} users (${percentage.toFixed(1)}%)`}
+              >
                 <i style={{ backgroundColor: segment.color }} />
                 <span>{segment.label}</span>
-                <strong>{segment.count.toLocaleString()} <small>{percentage.toFixed(1)}%</small></strong>
+                <strong>
+                  {segment.count.toLocaleString()} <small>{percentage.toFixed(1)}%</small>
+                </strong>
               </span>
             );
           })}
@@ -127,7 +151,12 @@ function GmvAreaChart({ currentGmv }: { currentGmv: number }) {
         </div>
         <strong className="analytics-chart-total">{formatAmount(currentGmv)}</strong>
       </div>
-      <svg className="analytics-area-chart" viewBox="0 0 780 300" role="img" aria-label="Sample platform GMV trend for the last seven days">
+      <svg
+        className="analytics-area-chart"
+        viewBox="0 0 780 300"
+        role="img"
+        aria-label="Sample platform GMV trend for the last seven days"
+      >
         <defs>
           <linearGradient id="analytics-gmv-fill" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="#A33B08" stopOpacity="0.3" />
@@ -139,7 +168,9 @@ function GmvAreaChart({ currentGmv }: { currentGmv: number }) {
           return (
             <g className="analytics-chart-axis" key={tick}>
               <line x1={plot.left} x2={plot.left + plot.width} y1={y} y2={y} />
-              <text x={plot.left - 12} y={y + 4} textAnchor="end">{formatAmount(tick)}</text>
+              <text x={plot.left - 12} y={y + 4} textAnchor="end">
+                {formatAmount(tick)}
+              </text>
             </g>
           );
         })}
@@ -148,11 +179,24 @@ function GmvAreaChart({ currentGmv }: { currentGmv: number }) {
         {points.map((point, index) => {
           const date = dates[index];
           if (!date) return null;
-          const exactDate = date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+          const exactDate = date.toLocaleDateString(undefined, {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+          });
           return (
             <g key={date.toISOString()}>
-              <circle className="analytics-area-point" cx={point.x} cy={point.y} r="5" tabIndex={0} aria-label={`${exactDate}: ${formatAmount(point.value)}`}>
-                <title>{exactDate}: {formatAmount(point.value)}</title>
+              <circle
+                className="analytics-area-point"
+                cx={point.x}
+                cy={point.y}
+                r="5"
+                tabIndex={0}
+                aria-label={`${exactDate}: ${formatAmount(point.value)}`}
+              >
+                <title>
+                  {exactDate}: {formatAmount(point.value)}
+                </title>
               </circle>
               <text className="analytics-chart-date" x={point.x} y="272" textAnchor="middle">
                 {date.toLocaleDateString(undefined, { weekday: "short" })}
@@ -165,7 +209,15 @@ function GmvAreaChart({ currentGmv }: { currentGmv: number }) {
   );
 }
 
-function CapacityDonutChart({ used, total, facilities }: { used: number; total: number; facilities: number }) {
+function CapacityDonutChart({
+  used,
+  total,
+  facilities,
+}: {
+  used: number;
+  total: number;
+  facilities: number;
+}) {
   const available = Math.max(0, total - used);
   const percentage = total > 0 ? Math.min(100, (used / total) * 100) : 0;
   const radius = 68;
@@ -182,9 +234,26 @@ function CapacityDonutChart({ used, total, facilities }: { used: number; total: 
         </div>
       </div>
       <div className="analytics-donut-layout analytics-capacity-layout">
-        <svg className="analytics-donut" viewBox="0 0 220 220" role="img" aria-label={`Storage capacity ${percentage.toFixed(1)} percent occupied`}>
-          <circle className="analytics-donut-track" cx="110" cy="110" r={radius} fill="none" stroke="var(--chart-track)" strokeWidth="25" tabIndex={0} aria-label={`Available: ${available.toLocaleString()} kg (${availablePercentage.toFixed(1)}%)`}>
-            <title>Available: {available.toLocaleString()} kg ({availablePercentage.toFixed(1)}%)</title>
+        <svg
+          className="analytics-donut"
+          viewBox="0 0 220 220"
+          role="img"
+          aria-label={`Storage capacity ${percentage.toFixed(1)} percent occupied`}
+        >
+          <circle
+            className="analytics-donut-track"
+            cx="110"
+            cy="110"
+            r={radius}
+            fill="none"
+            stroke="var(--chart-track)"
+            strokeWidth="25"
+            tabIndex={0}
+            aria-label={`Available: ${available.toLocaleString()} kg (${availablePercentage.toFixed(1)}%)`}
+          >
+            <title>
+              Available: {available.toLocaleString()} kg ({availablePercentage.toFixed(1)}%)
+            </title>
           </circle>
           <circle
             className="analytics-donut-segment"
@@ -199,21 +268,37 @@ function CapacityDonutChart({ used, total, facilities }: { used: number; total: 
             tabIndex={0}
             aria-label={`Used: ${used.toLocaleString()} kg (${percentage.toFixed(1)}%)`}
           >
-            <title>Used: {used.toLocaleString()} kg ({percentage.toFixed(1)}%)</title>
+            <title>
+              Used: {used.toLocaleString()} kg ({percentage.toFixed(1)}%)
+            </title>
           </circle>
-          <text className="analytics-donut-total" x="110" y="106" textAnchor="middle">{percentage.toFixed(1)}%</text>
-          <text className="analytics-donut-caption" x="110" y="130" textAnchor="middle">occupied</text>
+          <text className="analytics-donut-total" x="110" y="106" textAnchor="middle">
+            {percentage.toFixed(1)}%
+          </text>
+          <text className="analytics-donut-caption" x="110" y="130" textAnchor="middle">
+            occupied
+          </text>
         </svg>
         <div className="analytics-chart-legend analytics-chart-legend--vertical">
-          <span tabIndex={0} title={`Used: ${used.toLocaleString()} kg (${percentage.toFixed(1)}%)`}>
+          <span
+            tabIndex={0}
+            title={`Used: ${used.toLocaleString()} kg (${percentage.toFixed(1)}%)`}
+          >
             <i className="analytics-legend-used" />
             <span>Used</span>
-            <strong>{used.toLocaleString()} kg <small>{percentage.toFixed(1)}%</small></strong>
+            <strong>
+              {used.toLocaleString()} kg <small>{percentage.toFixed(1)}%</small>
+            </strong>
           </span>
-          <span tabIndex={0} title={`Available: ${available.toLocaleString()} kg (${availablePercentage.toFixed(1)}%)`}>
+          <span
+            tabIndex={0}
+            title={`Available: ${available.toLocaleString()} kg (${availablePercentage.toFixed(1)}%)`}
+          >
             <i className="analytics-legend-available" />
             <span>Available</span>
-            <strong>{available.toLocaleString()} kg <small>{availablePercentage.toFixed(1)}%</small></strong>
+            <strong>
+              {available.toLocaleString()} kg <small>{availablePercentage.toFixed(1)}%</small>
+            </strong>
           </span>
         </div>
       </div>
@@ -221,7 +306,11 @@ function CapacityDonutChart({ used, total, facilities }: { used: number; total: 
   );
 }
 
-function ActivityBarChart({ metrics }: { metrics: { label: string; value: number; color: string }[] }) {
+function ActivityBarChart({
+  metrics,
+}: {
+  metrics: { label: string; value: number; color: string }[];
+}) {
   const plot = { left: 76, top: 28, width: 650, height: 215 };
   const maxValue = Math.max(1, ...metrics.map((metric) => metric.value));
   const step = maxValue <= 10 ? 1 : Math.ceil(maxValue / 3 / 10) * 10;
@@ -238,17 +327,32 @@ function ActivityBarChart({ metrics }: { metrics: { label: string; value: number
           <p>Current totals across key operations</p>
         </div>
       </div>
-      <svg className="analytics-activity-chart" viewBox="0 0 780 320" role="img" aria-label="Current platform activity counts by category">
+      <svg
+        className="analytics-activity-chart"
+        viewBox="0 0 780 320"
+        role="img"
+        aria-label="Current platform activity counts by category"
+      >
         {ticks.map((tick) => {
           const y = plot.top + plot.height - (tick / scaleMax) * plot.height;
           return (
             <g className="analytics-chart-axis" key={tick}>
               <line x1={plot.left} x2={plot.left + plot.width} y1={y} y2={y} />
-              <text x={plot.left - 12} y={y + 4} textAnchor="end">{tick.toLocaleString()}</text>
+              <text x={plot.left - 12} y={y + 4} textAnchor="end">
+                {tick.toLocaleString()}
+              </text>
             </g>
           );
         })}
-        <text className="analytics-axis-title" x="18" y="140" transform="rotate(-90 18 140)" textAnchor="middle">Count</text>
+        <text
+          className="analytics-axis-title"
+          x="18"
+          y="140"
+          transform="rotate(-90 18 140)"
+          textAnchor="middle"
+        >
+          Count
+        </text>
         {metrics.map((metric, index) => {
           const barHeight = (metric.value / scaleMax) * plot.height;
           const x = plot.left + groupWidth * index + (groupWidth - barWidth) / 2;
@@ -257,16 +361,45 @@ function ActivityBarChart({ metrics }: { metrics: { label: string; value: number
           return (
             <g key={metric.label}>
               {metric.value > 0 ? (
-                <rect className="analytics-activity-bar" x={x} y={y} width={barWidth} height={barHeight} rx="7" fill={metric.color} tabIndex={0} aria-label={`${metric.label}: ${metric.value}`}>
-                  <title>{metric.label}: {metric.value.toLocaleString()}</title>
+                <rect
+                  className="analytics-activity-bar"
+                  x={x}
+                  y={y}
+                  width={barWidth}
+                  height={barHeight}
+                  rx="7"
+                  fill={metric.color}
+                  tabIndex={0}
+                  aria-label={`${metric.label}: ${metric.value}`}
+                >
+                  <title>
+                    {metric.label}: {metric.value.toLocaleString()}
+                  </title>
                 </rect>
               ) : (
-                <circle className="analytics-activity-zero" cx={centerX} cy={plot.top + plot.height} r="4" fill={metric.color} tabIndex={0} aria-label={`${metric.label}: 0`}>
+                <circle
+                  className="analytics-activity-zero"
+                  cx={centerX}
+                  cy={plot.top + plot.height}
+                  r="4"
+                  fill={metric.color}
+                  tabIndex={0}
+                  aria-label={`${metric.label}: 0`}
+                >
                   <title>{metric.label}: 0</title>
                 </circle>
               )}
-              <text className="analytics-bar-value" x={centerX} y={Math.max(plot.top + 14, y - 9)} textAnchor="middle">{metric.value.toLocaleString()}</text>
-              <text className="analytics-chart-date" x={centerX} y="280" textAnchor="middle">{metric.label}</text>
+              <text
+                className="analytics-bar-value"
+                x={centerX}
+                y={Math.max(plot.top + 14, y - 9)}
+                textAnchor="middle"
+              >
+                {metric.value.toLocaleString()}
+              </text>
+              <text className="analytics-chart-date" x={centerX} y="280" textAnchor="middle">
+                {metric.label}
+              </text>
             </g>
           );
         })}
@@ -283,14 +416,23 @@ export function PlatformAnalyticsPage() {
   });
 
   if (analyticsQuery.isLoading) {
-    return <LoadingState title="Loading Platform Analytics" message="Fetching platform metrics from the backend API..." />;
+    return (
+      <LoadingState
+        title="Loading Platform Analytics"
+        message="Fetching platform metrics from the backend API..."
+      />
+    );
   }
 
   if (analyticsQuery.isError || !analyticsQuery.data) {
     return (
       <ErrorState
         title="Analytics data could not be loaded"
-        message={analyticsQuery.error instanceof Error ? analyticsQuery.error.message : "Analytics data is unavailable."}
+        message={
+          analyticsQuery.error instanceof Error
+            ? analyticsQuery.error.message
+            : "Analytics data is unavailable."
+        }
         onRetry={() => void analyticsQuery.refetch()}
       />
     );
@@ -322,7 +464,9 @@ export function PlatformAnalyticsPage() {
         <div className="page-header-row">
           <div>
             <h2 className="page-header-title">Platform Analytics</h2>
-            <p className="page-header-subtitle">Live platform metrics with clear role, capacity, and activity breakdowns</p>
+            <p className="page-header-subtitle">
+              Live platform metrics with clear role, capacity, and activity breakdowns
+            </p>
           </div>
           <button
             className="secondary-button"
@@ -345,7 +489,9 @@ export function PlatformAnalyticsPage() {
         />
         <ActivityBarChart metrics={operationalMetrics} />
       </section>
-      <p className="analytics-data-note">GMV history is illustrative; the headline aggregate is live platform data.</p>
+      <p className="analytics-data-note">
+        GMV history is illustrative; the headline aggregate is live platform data.
+      </p>
     </div>
   );
 }

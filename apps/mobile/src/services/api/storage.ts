@@ -83,9 +83,7 @@ export function getStorageFacilityPricing(facilityId: string): Promise<StoragePr
 
 // Owner-specific endpoints
 export function getOwnerFacilities(): Promise<StorageFacilityDto[]> {
-  return unwrap(
-    apiClient.get<ApiResponse<StorageFacilityDto[]>>("/storage-owner/facilities"),
-  );
+  return unwrap(apiClient.get<ApiResponse<StorageFacilityDto[]>>("/storage-owner/facilities"));
 }
 
 export function getOwnerFacility(facilityId: string): Promise<StorageFacilityDto> {
@@ -97,9 +95,7 @@ export function getOwnerFacility(facilityId: string): Promise<StorageFacilityDto
 export function createOwnerFacility(
   data: CreateStorageFacilityRequest,
 ): Promise<StorageFacilityDto> {
-  return unwrap(
-    apiClient.post<ApiResponse<StorageFacilityDto>>("/storage-owner/facilities", data),
-  );
+  return unwrap(apiClient.post<ApiResponse<StorageFacilityDto>>("/storage-owner/facilities", data));
 }
 
 export function updateOwnerFacility(
@@ -233,10 +229,9 @@ export function getOwnerBookings(params?: {
   pageSize?: number;
 }): Promise<{ items: BookingSummaryDto[]; page: number; pageSize: number; total: number }> {
   return unwrap(
-    apiClient.get<ApiResponse<{ items: BookingSummaryDto[]; page: number; pageSize: number; total: number }>>(
-      "/storage-owner/bookings",
-      { params },
-    ),
+    apiClient.get<
+      ApiResponse<{ items: BookingSummaryDto[]; page: number; pageSize: number; total: number }>
+    >("/storage-owner/bookings", { params }),
   );
 }
 
@@ -251,9 +246,6 @@ export function updateOwnerBookingStatus(
   data: UpdateBookingStatusRequest,
 ): Promise<BookingDetailDto> {
   return unwrap(
-    apiClient.patch<ApiResponse<BookingDetailDto>>(
-      `/storage-owner/bookings/${bookingId}`,
-      data,
-    ),
+    apiClient.patch<ApiResponse<BookingDetailDto>>(`/storage-owner/bookings/${bookingId}`, data),
   );
 }

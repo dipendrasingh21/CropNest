@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface TabDefinition {
   key: string;
@@ -24,7 +24,7 @@ export const Tabs: React.FC<TabsProps & { children?: React.ReactNode }> = ({
   tabs,
   activeKey,
   onChange,
-  className = '',
+  className = "",
   children,
 }) => {
   return (
@@ -38,10 +38,10 @@ export const Tabs: React.FC<TabsProps & { children?: React.ReactNode }> = ({
               type="button"
               role="tab"
               aria-selected={isActive}
-              className={`tabs-trigger ${isActive ? 'active' : ''}`.trim()}
+              className={`tabs-trigger ${isActive ? "active" : ""}`.trim()}
               onClick={() => onChange(tab.key)}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && <span className="badge-chip">{tab.badge}</span>}
               </span>
@@ -58,7 +58,7 @@ export const TabsPanel: React.FC<TabsPanelProps> = ({
   activeKey,
   panelKey,
   children,
-  className = '',
+  className = "",
 }) => {
   if (activeKey !== panelKey) return null;
   return (

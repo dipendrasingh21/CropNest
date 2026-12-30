@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface AdminCardProps {
   title?: React.ReactNode;
@@ -14,7 +14,7 @@ export const AdminCard: React.FC<AdminCardProps> = ({
   subtitle,
   actions,
   children,
-  className = '',
+  className = "",
   style,
 }) => {
   const hasHeader = title || subtitle || actions;
@@ -26,7 +26,7 @@ export const AdminCard: React.FC<AdminCardProps> = ({
           <div>
             {title && <h3 className="admin-card-title">{title}</h3>}
             {subtitle && (
-              <div style={{ color: 'var(--muted)', marginTop: 4, fontSize: '0.9rem' }}>
+              <div style={{ color: "var(--muted)", marginTop: 4, fontSize: "0.9rem" }}>
                 {subtitle}
               </div>
             )}

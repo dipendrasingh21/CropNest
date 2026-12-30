@@ -2,6 +2,7 @@ import { Router } from "express";
 import { analyticsQuerySchema } from "@scs/validation";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
+import { adminPermissionForAdminActorMiddleware } from "../../middleware/admin-permission.middleware";
 import { validateQuery } from "../../middleware/validation.middleware";
 import {
   getFarmerAnalyticsController,
@@ -18,6 +19,7 @@ analyticsRouter.use(authMiddleware);
 analyticsRouter.get(
   "/farmer",
   requireRole("FARMER", "ADMIN"),
+  adminPermissionForAdminActorMiddleware,
   validateQuery(analyticsQuerySchema),
   getFarmerAnalyticsController,
 );
@@ -26,6 +28,7 @@ analyticsRouter.get(
 analyticsRouter.get(
   "/storage-owner",
   requireRole("STORAGE_OWNER", "ADMIN"),
+  adminPermissionForAdminActorMiddleware,
   validateQuery(analyticsQuerySchema),
   getStorageOwnerAnalyticsController,
 );
@@ -34,6 +37,7 @@ analyticsRouter.get(
 analyticsRouter.get(
   "/platform",
   requireRole("ADMIN"),
+  adminPermissionForAdminActorMiddleware,
   validateQuery(analyticsQuerySchema),
   getPlatformAnalyticsController,
 );

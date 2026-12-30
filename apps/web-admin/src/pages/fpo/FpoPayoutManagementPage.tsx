@@ -70,7 +70,10 @@ export function FpoPayoutManagementPage() {
     try {
       setOrganizations(await fetchAdminFpoOrganizations<FpoOrganization[]>());
     } catch (loadError) {
-      toast.showError("FPO organizations could not be loaded", loadError instanceof Error ? loadError.message : "Unable to load FPOs.");
+      toast.showError(
+        "FPO organizations could not be loaded",
+        loadError instanceof Error ? loadError.message : "Unable to load FPOs.",
+      );
     }
   }, [toast]);
 
@@ -84,16 +87,25 @@ export function FpoPayoutManagementPage() {
   const review = async (item: FpoPayout, decision: "APPROVED" | "REJECTED") => {
     const reviewNote = reviewNotes[item.id]?.trim() ?? "";
     if (reviewNote.length < 5) {
-      toast.showError("Review note required", "Enter at least 5 characters before reviewing this payout.");
+      toast.showError(
+        "Review note required",
+        "Enter at least 5 characters before reviewing this payout.",
+      );
       return;
     }
     setActiveAction(item.id);
     try {
       await reviewAdminFpoPayout(item.id, { status: decision, reviewNote });
-      toast.showSuccess(decision === "APPROVED" ? "Payout approved" : "Payout rejected", "The payout review was recorded.");
+      toast.showSuccess(
+        decision === "APPROVED" ? "Payout approved" : "Payout rejected",
+        "The payout review was recorded.",
+      );
       await load();
     } catch (actionError) {
-      toast.showError("Payout review failed", actionError instanceof Error ? actionError.message : "Unable to review payout.");
+      toast.showError(
+        "Payout review failed",
+        actionError instanceof Error ? actionError.message : "Unable to review payout.",
+      );
     } finally {
       setActiveAction(null);
     }
@@ -102,16 +114,25 @@ export function FpoPayoutManagementPage() {
   const recordPaid = async (item: FpoPayout) => {
     const paymentReference = paymentReferences[item.id]?.trim() ?? "";
     if (paymentReference.length < 3) {
-      toast.showError("Payment reference required", "Enter the reference for the external manual transfer.");
+      toast.showError(
+        "Payment reference required",
+        "Enter the reference for the external manual transfer.",
+      );
       return;
     }
     setActiveAction(item.id);
     try {
       await recordAdminFpoPayout(item.id, { paymentReference });
-      toast.showSuccess("Manual payout recorded", "The transfer reference has been saved; no transfer was initiated by CropNest.");
+      toast.showSuccess(
+        "Manual payout recorded",
+        "The transfer reference has been saved; no transfer was initiated by CropNest.",
+      );
       await load();
     } catch (actionError) {
-      toast.showError("Payout recording failed", actionError instanceof Error ? actionError.message : "Unable to record payout.");
+      toast.showError(
+        "Payout recording failed",
+        actionError instanceof Error ? actionError.message : "Unable to record payout.",
+      );
     } finally {
       setActiveAction(null);
     }
@@ -131,17 +152,29 @@ export function FpoPayoutManagementPage() {
       toast.showSuccess("FPO created", "The organization is pending verification.");
       await loadOrganizations();
     } catch (createError) {
-      toast.showError("FPO creation failed", createError instanceof Error ? createError.message : "Unable to create the organization.");
+      toast.showError(
+        "FPO creation failed",
+        createError instanceof Error ? createError.message : "Unable to create the organization.",
+      );
     }
   };
 
-  const setOrganizationVerification = async (fpoId: string, verificationStatus: "VERIFIED" | "REJECTED") => {
+  const setOrganizationVerification = async (
+    fpoId: string,
+    verificationStatus: "VERIFIED" | "REJECTED",
+  ) => {
     try {
       await updateAdminFpoVerification(fpoId, { verificationStatus });
-      toast.showSuccess("FPO status updated", `Organization marked ${verificationStatus.toLowerCase()}.`);
+      toast.showSuccess(
+        "FPO status updated",
+        `Organization marked ${verificationStatus.toLowerCase()}.`,
+      );
       await loadOrganizations();
     } catch (updateError) {
-      toast.showError("FPO status update failed", updateError instanceof Error ? updateError.message : "Unable to update organization.");
+      toast.showError(
+        "FPO status update failed",
+        updateError instanceof Error ? updateError.message : "Unable to update organization.",
+      );
     }
   };
 
@@ -151,7 +184,10 @@ export function FpoPayoutManagementPage() {
         <div className="page-header-row">
           <div>
             <h2 className="page-header-title">FPO Payout Review</h2>
-            <p className="page-header-subtitle">Review requests and record externally completed transfers. CropNest does not transfer funds.</p>
+            <p className="page-header-subtitle">
+              Review requests and record externally completed transfers. CropNest does not transfer
+              funds.
+            </p>
           </div>
           <label className="form-field">
             <span className="form-label">Status</span>
@@ -162,49 +198,103 @@ export function FpoPayoutManagementPage() {
               onChange={(event) => setStatus(event.target.value as PayoutStatus | "ALL")}
             >
               <option value="ALL">All statuses</option>
-              {statuses.map((value) => <option key={value} value={value}>{value}</option>)}
+              {statuses.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
             </select>
           </label>
         </div>
       </div>
 
-      <section className="panel" aria-labelledby="fpo-organization-heading" style={{ marginBottom: 24 }}>
+      <section
+        className="panel"
+        aria-labelledby="fpo-organization-heading"
+        style={{ marginBottom: 24 }}
+      >
         <div className="panel-header">
           <div>
             <h3 id="fpo-organization-heading">FPO Organizations</h3>
-            <p>Create an organization for an existing active FPO-role account, then verify its registration.</p>
+            <p>
+              Create an organization for an existing active FPO-role account, then verify its
+              registration.
+            </p>
           </div>
         </div>
         <div className="filter-bar">
           <label className="form-field">
             <span className="form-label">Organization name</span>
-            <input className="form-input" value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} />
+            <input
+              className="form-input"
+              value={organizationName}
+              onChange={(event) => setOrganizationName(event.target.value)}
+            />
           </label>
           <label className="form-field">
             <span className="form-label">Manager user ID</span>
-            <input className="form-input" value={managerUserId} onChange={(event) => setManagerUserId(event.target.value)} />
+            <input
+              className="form-input"
+              value={managerUserId}
+              onChange={(event) => setManagerUserId(event.target.value)}
+            />
           </label>
           <label className="form-field">
             <span className="form-label">Registration number</span>
-            <input className="form-input" value={registrationNumber} onChange={(event) => setRegistrationNumber(event.target.value)} />
+            <input
+              className="form-input"
+              value={registrationNumber}
+              onChange={(event) => setRegistrationNumber(event.target.value)}
+            />
           </label>
-          <button className="primary-button" disabled={!organizationName.trim() || !managerUserId.trim()} onClick={() => void createOrganization()}>Create FPO</button>
+          <button
+            className="primary-button"
+            disabled={!organizationName.trim() || !managerUserId.trim()}
+            onClick={() => void createOrganization()}
+          >
+            Create FPO
+          </button>
         </div>
         <div className="data-table-wrap">
           <table>
-            <thead><tr><th>Organization</th><th>Manager</th><th>Members</th><th>Verification</th><th>Actions</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Organization</th>
+                <th>Manager</th>
+                <th>Members</th>
+                <th>Verification</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
             <tbody>
               {organizations.map((organization) => (
                 <tr key={organization.id}>
-                  <td>{organization.name}<div>{organization.registrationNumber ?? "No registration number"}</div></td>
+                  <td>
+                    {organization.name}
+                    <div>{organization.registrationNumber ?? "No registration number"}</div>
+                  </td>
                   <td>{organization.memberships[0]?.user.name ?? "Manager unavailable"}</td>
                   <td>{organization._count.memberships}</td>
                   <td>{organization.verificationStatus}</td>
                   <td>
                     {organization.verificationStatus !== "VERIFIED" ? (
-                      <button className="primary-button" onClick={() => void setOrganizationVerification(organization.id, "VERIFIED")}>Verify</button>
+                      <button
+                        className="primary-button"
+                        onClick={() =>
+                          void setOrganizationVerification(organization.id, "VERIFIED")
+                        }
+                      >
+                        Verify
+                      </button>
                     ) : (
-                      <button className="danger-button" onClick={() => void setOrganizationVerification(organization.id, "REJECTED")}>Revoke verification</button>
+                      <button
+                        className="danger-button"
+                        onClick={() =>
+                          void setOrganizationVerification(organization.id, "REJECTED")
+                        }
+                      >
+                        Revoke verification
+                      </button>
                     )}
                   </td>
                 </tr>
@@ -215,8 +305,16 @@ export function FpoPayoutManagementPage() {
       </section>
 
       {isLoading ? <LoadingState message="Loading payout requests..." /> : null}
-      {error ? <ErrorState title="Payouts could not be loaded" message={error} onRetry={() => void load()} /> : null}
-      {!isLoading && !error && items.length === 0 ? <EmptyState message="No payout requests match this status." /> : null}
+      {error ? (
+        <ErrorState
+          title="Payouts could not be loaded"
+          message={error}
+          onRetry={() => void load()}
+        />
+      ) : null}
+      {!isLoading && !error && items.length === 0 ? (
+        <EmptyState message="No payout requests match this status." />
+      ) : null}
 
       {!isLoading && !error && items.length > 0 ? (
         <div className="data-table-wrap">
@@ -238,39 +336,76 @@ export function FpoPayoutManagementPage() {
                     <div>{item.member.name}</div>
                     <small>{item.member.phone ?? item.member.email ?? "No contact listed"}</small>
                   </td>
-                  <td>{item.currency} {item.amount}</td>
+                  <td>
+                    {item.currency} {item.amount}
+                  </td>
                   <td>{item.reason}</td>
                   <td>{item.status}</td>
                   <td>
                     {item.status === "PENDING" ? (
                       <div className="form-stack">
-                        <label className="sr-only" htmlFor={`review-note-${item.id}`}>Review note for {item.member.name}</label>
+                        <label className="sr-only" htmlFor={`review-note-${item.id}`}>
+                          Review note for {item.member.name}
+                        </label>
                         <textarea
                           id={`review-note-${item.id}`}
                           className="form-textarea"
                           value={reviewNotes[item.id] ?? ""}
-                          onChange={(event) => setReviewNotes((current) => ({ ...current, [item.id]: event.target.value }))}
+                          onChange={(event) =>
+                            setReviewNotes((current) => ({
+                              ...current,
+                              [item.id]: event.target.value,
+                            }))
+                          }
                           placeholder="Review note"
                         />
                         <div className="page-header-actions">
-                          <button className="primary-button" disabled={activeAction === item.id} onClick={() => void review(item, "APPROVED")}>Approve</button>
-                          <button className="danger-button" disabled={activeAction === item.id} onClick={() => void review(item, "REJECTED")}>Reject</button>
+                          <button
+                            className="primary-button"
+                            disabled={activeAction === item.id}
+                            onClick={() => void review(item, "APPROVED")}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            className="danger-button"
+                            disabled={activeAction === item.id}
+                            onClick={() => void review(item, "REJECTED")}
+                          >
+                            Reject
+                          </button>
                         </div>
                       </div>
                     ) : item.status === "APPROVED" ? (
                       <div className="form-stack">
-                        <label className="sr-only" htmlFor={`payment-ref-${item.id}`}>Manual payment reference for {item.member.name}</label>
+                        <label className="sr-only" htmlFor={`payment-ref-${item.id}`}>
+                          Manual payment reference for {item.member.name}
+                        </label>
                         <input
                           id={`payment-ref-${item.id}`}
                           className="form-input"
                           value={paymentReferences[item.id] ?? ""}
-                          onChange={(event) => setPaymentReferences((current) => ({ ...current, [item.id]: event.target.value }))}
+                          onChange={(event) =>
+                            setPaymentReferences((current) => ({
+                              ...current,
+                              [item.id]: event.target.value,
+                            }))
+                          }
                           placeholder="External transfer reference"
                         />
-                        <button className="primary-button" disabled={activeAction === item.id} onClick={() => void recordPaid(item)}>Record paid</button>
+                        <button
+                          className="primary-button"
+                          disabled={activeAction === item.id}
+                          onClick={() => void recordPaid(item)}
+                        >
+                          Record paid
+                        </button>
                       </div>
                     ) : (
-                      <div>{item.reviewNote ?? "—"}{item.paymentReference ? <div>Ref: {item.paymentReference}</div> : null}</div>
+                      <div>
+                        {item.reviewNote ?? "—"}
+                        {item.paymentReference ? <div>Ref: {item.paymentReference}</div> : null}
+                      </div>
                     )}
                   </td>
                 </tr>

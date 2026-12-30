@@ -73,13 +73,7 @@ export async function readMobileSession(): Promise<AuthSessionState | null> {
     return null;
   }
 
-  const {
-    createdAt,
-    updatedAt,
-    lastLoginAt,
-    suspensionEndDate,
-    ...userFields
-  } = parsedUser;
+  const { createdAt, updatedAt, lastLoginAt, suspensionEndDate, ...userFields } = parsedUser;
 
   return {
     accessToken,
@@ -117,9 +111,7 @@ function setToken(key: string, value: string): Promise<void> {
 }
 
 function deleteToken(key: string): Promise<void> {
-  return Platform.OS === "web"
-    ? AsyncStorage.removeItem(key)
-    : SecureStore.deleteItemAsync(key);
+  return Platform.OS === "web" ? AsyncStorage.removeItem(key) : SecureStore.deleteItemAsync(key);
 }
 
 function isStoredUser(value: unknown): value is StoredUser {

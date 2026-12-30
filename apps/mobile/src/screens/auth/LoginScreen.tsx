@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useMutation } from "@tanstack/react-query";
 import { login, getAuthErrorMessage } from "../../auth";
 import { loginSchema } from "@scs/validation";

@@ -119,10 +119,9 @@ describe("Smart Rate decision engine", () => {
   });
 
   it("converts 3500 INR per quintal to 35 INR/kg and values 5000 kg at 175000 INR", async () => {
-    jest.mocked(marketPriceRepository.findMany).mockResolvedValue([
-      [10, 20, 30, 40, 50].map((day) => priceRecord(day, "3500")),
-      5,
-    ] as never);
+    jest
+      .mocked(marketPriceRepository.findMany)
+      .mockResolvedValue([[10, 20, 30, 40, 50].map((day) => priceRecord(day, "3500")), 5] as never);
 
     const result = await smartRateService.decide("farmer-1", {
       ...baseInput,
@@ -235,10 +234,12 @@ describe("Smart Rate decision engine", () => {
 
   it("uses an explicit manual transport quote only when STEP 55 is unavailable", async () => {
     jest.mocked(farmerRepository.findProduceLotForSmartRate).mockResolvedValue(ownedLot() as never);
-    jest.mocked(marketPriceRepository.findMany).mockResolvedValue([
-      [5, 4, 3, 2, 1].map((daysAgo, index) => priceRecord(daysAgo, `${1000 + index * 100}`)),
-      5,
-    ] as never);
+    jest
+      .mocked(marketPriceRepository.findMany)
+      .mockResolvedValue([
+        [5, 4, 3, 2, 1].map((daysAgo, index) => priceRecord(daysAgo, `${1000 + index * 100}`)),
+        5,
+      ] as never);
     jest.mocked(storageService.getPublicFacility).mockResolvedValue({
       id: "facility-1",
       name: "North Cold Store",
@@ -257,7 +258,13 @@ describe("Smart Rate decision engine", () => {
       reason: "Rate card unavailable",
     } as never);
 
-    const result = await smartRateService.calculateStore("farmer-1", "lot-1", 2, "facility-1", 12.34);
+    const result = await smartRateService.calculateStore(
+      "farmer-1",
+      "lot-1",
+      2,
+      "facility-1",
+      12.34,
+    );
 
     expect(result.transportCost).toMatchObject({
       status: "AVAILABLE",
@@ -283,7 +290,9 @@ describe("Smart Rate decision engine", () => {
       confidenceLevel: "LOW",
       observations: 5,
     });
-    expect(result.store.forecast.basis).toContain("shifted by the first-to-last average daily trend");
+    expect(result.store.forecast.basis).toContain(
+      "shifted by the first-to-last average daily trend",
+    );
     expect(result.decision.recommendation).toBe("INSUFFICIENT_DATA");
   });
 
@@ -454,10 +463,9 @@ describe("Smart Rate decision engine", () => {
 
   it("calculates current sell-now realization with Decimal-safe quintal conversion", async () => {
     jest.mocked(farmerRepository.findProduceLotForSmartRate).mockResolvedValue(ownedLot() as never);
-    jest.mocked(marketPriceRepository.findMany).mockResolvedValue([
-      [1, 2, 3, 4, 5].map((day) => priceRecord(day, "1235.50")),
-      5,
-    ] as never);
+    jest
+      .mocked(marketPriceRepository.findMany)
+      .mockResolvedValue([[1, 2, 3, 4, 5].map((day) => priceRecord(day, "1235.50")), 5] as never);
 
     const result = await smartRateService.calculateSellNow("farmer-1", "lot-1");
 
@@ -526,13 +534,15 @@ describe("Smart Rate decision engine", () => {
 
   it("prefers the farmer's district mandi and requests no more than 90 days of history", async () => {
     jest.mocked(farmerRepository.findProduceLotForSmartRate).mockResolvedValue(ownedLot() as never);
-    jest.mocked(marketPriceRepository.findMany).mockResolvedValue([
-      [
-        priceRecord(1, "2400", "Agra Mandi", "District", "State"),
-        priceRecord(0, "3200", "Delhi Azadpur Mandi", "Delhi", "Other State"),
-      ],
-      2,
-    ] as never);
+    jest
+      .mocked(marketPriceRepository.findMany)
+      .mockResolvedValue([
+        [
+          priceRecord(1, "2400", "Agra Mandi", "District", "State"),
+          priceRecord(0, "3200", "Delhi Azadpur Mandi", "Delhi", "Other State"),
+        ],
+        2,
+      ] as never);
 
     const result = await smartRateService.calculateSellNow("farmer-1", "lot-1");
 
@@ -619,7 +629,11 @@ describe("Smart Rate decision engine", () => {
     expect(result.status).toBe("ESTIMATED");
     expect(result.priceForecast).toMatchObject({ status: "ESTIMATED", observations: 5 });
     expect(result.futurePriceRangePerKg).toEqual({ low: "13.00000", high: "15.00000" });
-    expect(result.transportCost).toMatchObject({ status: "AVAILABLE", value: "1.00", distanceKm: "22.40" });
+    expect(result.transportCost).toMatchObject({
+      status: "AVAILABLE",
+      value: "1.00",
+      distanceKm: "22.40",
+    });
     expect(result.selectedFacility).toMatchObject({
       id: "facility-1",
       name: "North Cold Store",
@@ -693,7 +707,11 @@ describe("Smart Rate decision engine", () => {
   });
 
   it("recommends storage only when the low net range clears the decision margin", () => {
-    const sellNow = { status: "AVAILABLE", currentNetRealization: "100.00", reasoning: [] } as never;
+    const sellNow = {
+      status: "AVAILABLE",
+      currentNetRealization: "100.00",
+      reasoning: [],
+    } as never;
     const storeOption = {
       status: "ESTIMATED",
       futureNetRealizationRange: { low: "106.00", high: "120.00" },
@@ -776,16 +794,22 @@ describe("Smart Rate decision engine", () => {
   });
 
   it("applies disclosed Decimal loss assumptions by crop category", () => {
-    expect(estimateStorageLoss({ cropId: "crop-1", cropSlug: "potato", durationDays: 30 })).toMatchObject({
+    expect(
+      estimateStorageLoss({ cropId: "crop-1", cropSlug: "potato", durationDays: 30 }),
+    ).toMatchObject({
       category: "PERISHABLE",
       lossFraction: "0.04",
       status: "ESTIMATED",
     });
-    expect(estimateStorageLoss({ cropId: "crop-1", cropSlug: "wheat", durationDays: 30 })).toMatchObject({
+    expect(
+      estimateStorageLoss({ cropId: "crop-1", cropSlug: "wheat", durationDays: 30 }),
+    ).toMatchObject({
       category: "GRAIN",
       lossFraction: "0.01",
     });
-    expect(estimateStorageLoss({ cropId: "crop-1", cropSlug: "unknown", durationDays: 30 })).toMatchObject({
+    expect(
+      estimateStorageLoss({ cropId: "crop-1", cropSlug: "unknown", durationDays: 30 }),
+    ).toMatchObject({
       category: "GENERAL",
       lossFraction: "0.02",
       source: "RULE_BASED_ASSUMPTION",
@@ -799,10 +823,19 @@ describe("Smart Rate decision engine", () => {
       storageFacilityId: "clx1234567890123456789013",
     };
     expect(smartRateAnalyzeSchema.parse(validRequest).durationDays).toBe(30);
-    expect(smartRateAnalyzeSchema.parse({ ...validRequest, manualTransportCost: "12.50" }).manualTransportCost).toBe(12.5);
-    expect(smartRateAnalyzeSchema.safeParse({ ...validRequest, manualTransportCost: -1 }).success).toBe(false);
-    expect(smartRateAnalyzeSchema.parse({ ...validRequest, storageFacilityId: null }).storageFacilityId).toBeNull();
-    expect(smartRateAnalyzeSchema.safeParse({ ...validRequest, durationDays: 0 }).success).toBe(false);
+    expect(
+      smartRateAnalyzeSchema.parse({ ...validRequest, manualTransportCost: "12.50" })
+        .manualTransportCost,
+    ).toBe(12.5);
+    expect(
+      smartRateAnalyzeSchema.safeParse({ ...validRequest, manualTransportCost: -1 }).success,
+    ).toBe(false);
+    expect(
+      smartRateAnalyzeSchema.parse({ ...validRequest, storageFacilityId: null }).storageFacilityId,
+    ).toBeNull();
+    expect(smartRateAnalyzeSchema.safeParse({ ...validRequest, durationDays: 0 }).success).toBe(
+      false,
+    );
   });
 
   it("rejects malformed IDs, conflicting lot inputs, and missing storage duration", () => {

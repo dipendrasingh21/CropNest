@@ -42,14 +42,16 @@ describe("Super Admin admin creation", () => {
       .mockResolvedValueOnce({ role: "ADMIN" })
       .mockResolvedValueOnce({ id: "super-2", role: "SUPER_ADMIN", status: "ACTIVE" });
 
-    await expect(adminUsersService.blockUser("super-2", "Policy violation with details", "admin-1"))
-      .rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
+    await expect(
+      adminUsersService.blockUser("super-2", "Policy violation with details", "admin-1"),
+    ).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
     expect(mockedPrisma.$transaction).not.toHaveBeenCalled();
   });
 
   it("prevents any actor from blocking their own account", async () => {
-    await expect(adminUsersService.blockUser("admin-1", "Policy violation with details", "admin-1"))
-      .rejects.toMatchObject({ code: "SELF_BLOCK_FORBIDDEN", statusCode: 403 });
+    await expect(
+      adminUsersService.blockUser("admin-1", "Policy violation with details", "admin-1"),
+    ).rejects.toMatchObject({ code: "SELF_BLOCK_FORBIDDEN", statusCode: 403 });
     expect(mockedPrisma.user.findUnique).not.toHaveBeenCalled();
   });
 
@@ -73,25 +75,26 @@ describe("Super Admin admin creation", () => {
     (mockedPrisma.user.findUnique as jest.Mock)
       .mockResolvedValueOnce({ role: "SUPER_ADMIN" })
       .mockResolvedValueOnce({ ...blockedUser, status: "ACTIVE", role: "ADMIN" });
-    (mockedPrisma.$transaction as jest.Mock).mockImplementation(async (callback) => callback({
-      user: { update: jest.fn().mockResolvedValue(blockedUser) },
-      refreshSession: { updateMany: jest.fn().mockResolvedValue({ count: 2 }) },
-    }));
+    (mockedPrisma.$transaction as jest.Mock).mockImplementation(async (callback) =>
+      callback({
+        user: { update: jest.fn().mockResolvedValue(blockedUser) },
+        refreshSession: { updateMany: jest.fn().mockResolvedValue({ count: 2 }) },
+      }),
+    );
     (mockedAuditLog.create as jest.Mock).mockResolvedValue({ id: "audit-block" });
 
-    await adminUsersService.blockUser(
-      "admin-2",
-      "Serious policy violation details",
-      "super-1",
-      { ip: "127.0.0.1" },
-    );
+    await adminUsersService.blockUser("admin-2", "Serious policy violation details", "super-1", {
+      ip: "127.0.0.1",
+    });
 
-    expect(mockedAuditLog.create).toHaveBeenCalledWith(expect.objectContaining({
-      userId: "super-1",
-      action: "USER_BANNED",
-      entityId: "admin-2",
-      reason: "Serious policy violation details",
-    }));
+    expect(mockedAuditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "super-1",
+        action: "USER_BANNED",
+        entityId: "admin-2",
+        reason: "Serious policy violation details",
+      }),
+    );
   });
 
   it("requires a SUPER_ADMIN and verifies their password", async () => {
@@ -101,8 +104,9 @@ describe("Super Admin admin creation", () => {
     });
     mockedVerifyPassword.mockResolvedValue(true);
 
-    await expect(adminUsersService.verifySuperAdminPassword("super-1", "correct-password"))
-      .resolves.toBeUndefined();
+    await expect(
+      adminUsersService.verifySuperAdminPassword("super-1", "correct-password"),
+    ).resolves.toBeUndefined();
     expect(mockedVerifyPassword).toHaveBeenCalledWith("correct-password", "stored-hash");
   });
 
@@ -113,8 +117,9 @@ describe("Super Admin admin creation", () => {
     });
     mockedVerifyPassword.mockResolvedValue(false);
 
-    await expect(adminUsersService.verifySuperAdminPassword("super-1", "wrong-password"))
-      .rejects.toMatchObject({ code: "INVALID_CREDENTIALS", statusCode: 401 });
+    await expect(
+      adminUsersService.verifySuperAdminPassword("super-1", "wrong-password"),
+    ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS", statusCode: 401 });
   });
 
   it("creates only an active, verified ADMIN after re-verifying the Super Admin password", async () => {
@@ -150,50 +155,61 @@ describe("Super Admin admin creation", () => {
     );
 
     expect(result.role).toBe("ADMIN");
-    expect(mockedPrisma.user.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({
-        name: "New Admin",
-        email: "new.admin@example.com",
-        passwordHash: "new-password-hash",
-        role: "ADMIN",
-        status: "ACTIVE",
-        verificationStatus: "VERIFIED",
+    expect(mockedPrisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          name: "New Admin",
+          email: "new.admin@example.com",
+          passwordHash: "new-password-hash",
+          role: "ADMIN",
+          status: "ACTIVE",
+          verificationStatus: "VERIFIED",
+        }),
       }),
-    }));
+    );
   });
 
   it("rejects regular admins from creating admin accounts", async () => {
-    await expect(adminUsersService.createAdmin(
-      { userId: "admin-1", role: "ADMIN" },
-      { name: "New Admin", email: "new@example.com", password: "password123", role: "ADMIN", superAdminPassword: "password123" },
-    )).rejects.toMatchObject({ code: "FORBIDDEN", statusCode: 403 });
+    await expect(
+      adminUsersService.createAdmin(
+        { userId: "admin-1", role: "ADMIN" },
+        {
+          name: "New Admin",
+          email: "new@example.com",
+          password: "password123",
+          role: "ADMIN",
+          superAdminPassword: "password123",
+        },
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN", statusCode: 403 });
     expect(mockedPrisma.user.create).not.toHaveBeenCalled();
   });
 
-    it("rejects a regular ADMIN from blocking another ADMIN", async () => {
-      (mockedPrisma.user.findUnique as jest.Mock)
-        .mockResolvedValueOnce({ role: "ADMIN" })
-        .mockResolvedValueOnce({ id: "admin-2", role: "ADMIN", status: "ACTIVE" });
+  it("rejects a regular ADMIN from blocking another ADMIN", async () => {
+    (mockedPrisma.user.findUnique as jest.Mock)
+      .mockResolvedValueOnce({ role: "ADMIN" })
+      .mockResolvedValueOnce({ id: "admin-2", role: "ADMIN", status: "ACTIVE" });
 
-      await expect(adminUsersService.blockUser("admin-2", "Policy violation with details", "admin-1"))
-        .rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
-      expect(mockedPrisma.$transaction).not.toHaveBeenCalled();
+    await expect(
+      adminUsersService.blockUser("admin-2", "Policy violation with details", "admin-1"),
+    ).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
+    expect(mockedPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects edits to SUPER_ADMIN accounts even when requested by SUPER_ADMIN", async () => {
+    (mockedPrisma.user.findUnique as jest.Mock).mockResolvedValue({
+      id: "super-2",
+      role: "SUPER_ADMIN",
+      name: "Another Super Admin",
+      email: "another-super@example.com",
+      phone: null,
     });
 
-    it("rejects edits to SUPER_ADMIN accounts even when requested by SUPER_ADMIN", async () => {
-      (mockedPrisma.user.findUnique as jest.Mock).mockResolvedValue({
-        id: "super-2",
-        role: "SUPER_ADMIN",
-        name: "Another Super Admin",
-        email: "another-super@example.com",
-        phone: null,
-      });
-
-      await expect(adminUsersService.updateManagedUser(
-        { userId: "super-1", role: "SUPER_ADMIN" },
-        "super-2",
-        { name: "Changed Name" },
-      )).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
-      expect(mockedPrisma.user.update).not.toHaveBeenCalled();
-    });
+    await expect(
+      adminUsersService.updateManagedUser({ userId: "super-1", role: "SUPER_ADMIN" }, "super-2", {
+        name: "Changed Name",
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN_TARGET", statusCode: 403 });
+    expect(mockedPrisma.user.update).not.toHaveBeenCalled();
+  });
 });

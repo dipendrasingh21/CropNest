@@ -4,6 +4,8 @@ const user = {
   id: "user-1",
   phone: null,
   email: "farmer@example.com",
+  username: null,
+  loginId: "CN-000001",
   name: "Test Farmer",
   role: "FARMER" as const,
   status: "ACTIVE" as const,

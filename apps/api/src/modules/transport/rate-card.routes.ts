@@ -7,7 +7,12 @@ import {
 } from "@scs/validation";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { requireRole } from "../../middleware/role.middleware";
-import { validateBody, validateParams, validateQuery } from "../../middleware/validation.middleware";
+import { adminPermissionMiddleware } from "../../middleware/admin-permission.middleware";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../../middleware/validation.middleware";
 import {
   createTransportRateCardController,
   listTransportRateCardsController,
@@ -15,7 +20,7 @@ import {
 } from "./rate-card.controller";
 
 export const transportRateCardAdminRouter = Router();
-transportRateCardAdminRouter.use(authMiddleware, requireRole("ADMIN"));
+transportRateCardAdminRouter.use(authMiddleware, requireRole("ADMIN"), adminPermissionMiddleware);
 transportRateCardAdminRouter.post(
   "/",
   validateBody(transportRateCardCreateSchema),

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 
 export interface SearchInputProps {
   value: string;
@@ -13,9 +13,9 @@ export interface SearchInputProps {
 export const SearchInput: React.FC<SearchInputProps> = ({
   value,
   onChange,
-  placeholder = 'Search…',
+  placeholder = "Search…",
   debounceMs = 250,
-  className = '',
+  className = "",
   id,
   ariaLabel,
 }) => {

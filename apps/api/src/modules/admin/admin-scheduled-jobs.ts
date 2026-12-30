@@ -62,39 +62,47 @@ export function startAdminScheduledJobs(): void {
   if (jobsStarted) return;
   jobsStarted = true;
   startMarketPriceSyncWorker();
-  scheduledTasks.push(cron.schedule("5 2 * * *", () => void runMarketPriceSync(), {
-    timezone: process.env.TZ || "Asia/Kolkata",
-  }));
-  scheduledTasks.push(cron.schedule(
-    "5 * * * *",
-    () => {
-      void adminUsersService.expireTemporaryBlocks().catch((error: unknown) => {
-        console.error("Scheduled temporary suspension expiry failed:", error);
-      });
-    },
-    { timezone: process.env.TZ || "Asia/Kolkata" },
-  ));
-  scheduledTasks.push(cron.schedule(
-    "10 * * * *",
-    () => {
-      void Promise.all([
-        enforcementService.expireScheduled(),
-        verificationService.expireReviews(),
-      ]).catch((error: unknown) => {
-        console.error("Scheduled verification or enforcement expiry failed:", error);
-      });
-    },
-    { timezone: process.env.TZ || "Asia/Kolkata" },
-  ));
-  scheduledTasks.push(cron.schedule(
-    "20 * * * *",
-    () => {
-      void custodyService.markDueSplitsReadyForPsp().catch((error: unknown) => {
-        console.error("Scheduled escrow ledger settlement failed:", error);
-      });
-    },
-    { timezone: process.env.TZ || "Asia/Kolkata" },
-  ));
+  scheduledTasks.push(
+    cron.schedule("5 2 * * *", () => void runMarketPriceSync(), {
+      timezone: process.env.TZ || "Asia/Kolkata",
+    }),
+  );
+  scheduledTasks.push(
+    cron.schedule(
+      "5 * * * *",
+      () => {
+        void adminUsersService.expireTemporaryBlocks().catch((error: unknown) => {
+          console.error("Scheduled temporary suspension expiry failed:", error);
+        });
+      },
+      { timezone: process.env.TZ || "Asia/Kolkata" },
+    ),
+  );
+  scheduledTasks.push(
+    cron.schedule(
+      "10 * * * *",
+      () => {
+        void Promise.all([
+          enforcementService.expireScheduled(),
+          verificationService.expireReviews(),
+        ]).catch((error: unknown) => {
+          console.error("Scheduled verification or enforcement expiry failed:", error);
+        });
+      },
+      { timezone: process.env.TZ || "Asia/Kolkata" },
+    ),
+  );
+  scheduledTasks.push(
+    cron.schedule(
+      "20 * * * *",
+      () => {
+        void custodyService.markDueSplitsReadyForPsp().catch((error: unknown) => {
+          console.error("Scheduled escrow ledger settlement failed:", error);
+        });
+      },
+      { timezone: process.env.TZ || "Asia/Kolkata" },
+    ),
+  );
 }
 
 export function stopAdminScheduledJobs(): void {

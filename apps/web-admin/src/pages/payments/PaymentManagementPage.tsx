@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import type { PaymentStatus } from "@scs/shared-types";
-import {
-  fetchAdminPayment,
-  fetchAdminPayments,
-  updateAdminPaymentStatus,
-} from "@/api/client";
+import { fetchAdminPayment, fetchAdminPayments, updateAdminPaymentStatus } from "@/api/client";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
@@ -29,34 +25,34 @@ function formatDate(value?: string | Date | null): string {
     day: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
-function formatAmount(amount: string, currency: string = 'INR'): string {
+function formatAmount(amount: string, currency: string = "INR"): string {
   const num = Number(amount);
   if (Number.isNaN(num)) return amount;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
     currency: currency,
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(num);
 }
 
 function getPaymentStatusClass(status: string): string {
   const statusColors: Record<string, string> = {
-    PENDING: 'status-badge--warning',
-    PROCESSING: 'status-badge--info',
-    SUCCESS: 'status-badge--success',
-    FAILED: 'status-badge--danger',
-    REFUNDED: 'status-badge--muted',
-    PARTIALLY_REFUNDED: 'status-badge--warning',
-    HELD: 'status-badge--warning',
-    RELEASED: 'status-badge--success',
-    FROZEN: 'status-badge--danger',
-    DISPUTED: 'status-badge--danger',
+    PENDING: "status-badge--warning",
+    PROCESSING: "status-badge--info",
+    SUCCESS: "status-badge--success",
+    FAILED: "status-badge--danger",
+    REFUNDED: "status-badge--muted",
+    PARTIALLY_REFUNDED: "status-badge--warning",
+    HELD: "status-badge--warning",
+    RELEASED: "status-badge--success",
+    FROZEN: "status-badge--danger",
+    DISPUTED: "status-badge--danger",
   };
-  return statusColors[status] || 'status-badge--muted';
+  return statusColors[status] || "status-badge--muted";
 }
 
 interface AdminPaymentItem {
@@ -165,7 +161,9 @@ export function PaymentManagementPage() {
     event.preventDefault();
     if (!selectedPayment || !mutationStatus) return;
     if (auditReason.trim().length < 10 || !/^\d{6}$/.test(mfaCode)) {
-      setMutationNotice("Enter an audit reason (at least 10 characters) and a valid 6-digit MFA code.");
+      setMutationNotice(
+        "Enter an audit reason (at least 10 characters) and a valid 6-digit MFA code.",
+      );
       return;
     }
     setMutationLoading(true);
@@ -196,22 +194,55 @@ export function PaymentManagementPage() {
 
   // Calculate KPIs
   const totalGMV = payments
-    .filter(p => p.status === 'SUCCESS')
+    .filter((p) => p.status === "SUCCESS")
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const paymentStatusData: ChartSlice[] = [
-    { name: "Success", value: payments.filter((payment) => payment.status === "SUCCESS").length, color: "#16A34A" },
-    { name: "Failed", value: payments.filter((payment) => payment.status === "FAILED").length, color: "#DC2626" },
-    { name: "Pending", value: payments.filter((payment) => payment.status === "PENDING").length, color: "#D97706" },
-    { name: "Processing", value: payments.filter((payment) => payment.status === "PROCESSING").length, color: "#2563EB" },
-    { name: "Refunded", value: payments.filter((payment) => ["REFUNDED", "PARTIALLY_REFUNDED"].includes(payment.status)).length, color: "#7C3AED" },
+    {
+      name: "Success",
+      value: payments.filter((payment) => payment.status === "SUCCESS").length,
+      color: "#16A34A",
+    },
+    {
+      name: "Failed",
+      value: payments.filter((payment) => payment.status === "FAILED").length,
+      color: "#DC2626",
+    },
+    {
+      name: "Pending",
+      value: payments.filter((payment) => payment.status === "PENDING").length,
+      color: "#D97706",
+    },
+    {
+      name: "Processing",
+      value: payments.filter((payment) => payment.status === "PROCESSING").length,
+      color: "#2563EB",
+    },
+    {
+      name: "Refunded",
+      value: payments.filter((payment) =>
+        ["REFUNDED", "PARTIALLY_REFUNDED"].includes(payment.status),
+      ).length,
+      color: "#7C3AED",
+    },
   ];
 
   if (isLoading) {
-    return <LoadingState title="Loading Payment Management" message="Fetching payments from the admin API…" />;
+    return (
+      <LoadingState
+        title="Loading Payment Management"
+        message="Fetching payments from the admin API…"
+      />
+    );
   }
 
   if (error) {
-    return <ErrorState title="Payments could not be loaded" message={error} onRetry={() => void loadPayments()} />;
+    return (
+      <ErrorState
+        title="Payments could not be loaded"
+        message={error}
+        onRetry={() => void loadPayments()}
+      />
+    );
   }
 
   return (
@@ -229,8 +260,16 @@ export function PaymentManagementPage() {
 
       <div className="admin-kpi-chart-layout">
         <div className="admin-kpi-column">
-          <AdminMetricCard label="Total Transactions" value={total} detail="Matching current filter" />
-          <AdminMetricCard label="Total GMV" value={formatAmount(totalGMV.toString())} detail="Current page successful" />
+          <AdminMetricCard
+            label="Total Transactions"
+            value={total}
+            detail="Matching current filter"
+          />
+          <AdminMetricCard
+            label="Total GMV"
+            value={formatAmount(totalGMV.toString())}
+            detail="Current page successful"
+          />
         </div>
         <section className="admin-chart-panel" aria-label="Payment status distribution">
           <header className="admin-chart-panel-header">
@@ -240,7 +279,12 @@ export function PaymentManagementPage() {
             </div>
           </header>
           <div className="admin-status-chart-body">
-            <AdminDonutChart data={paymentStatusData} centerValue={payments.length} centerLabel="Payments" chartLabel="Payment status distribution" />
+            <AdminDonutChart
+              data={paymentStatusData}
+              centerValue={payments.length}
+              centerLabel="Payments"
+              chartLabel="Payment status distribution"
+            />
             <AdminChartLegend data={paymentStatusData} />
           </div>
         </section>
@@ -252,11 +296,13 @@ export function PaymentManagementPage() {
           aria-label="Payment status filter"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as PaymentStatus | "ALL")}
-          style={{ minWidth: '180px' }}
+          style={{ minWidth: "180px" }}
         >
           <option value="ALL">All statuses</option>
           {PAYMENT_STATUSES.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
         </select>
       </div>
@@ -269,31 +315,51 @@ export function PaymentManagementPage() {
             <table>
               <thead>
                 <tr>
-                  <th style={{ width: '16%' }}>Payment #</th>
-                  <th style={{ width: '14%' }}>Type</th>
-                  <th style={{ width: '14%' }}>Amount</th>
-                  <th style={{ width: '13%' }}>Status</th>
-                  <th style={{ width: '16%' }}>Order #</th>
-                  <th style={{ width: '14%' }}>Buyer</th>
-                  <th style={{ width: '13%' }}>Created</th>
-                  <th style={{ width: '10%' }}>Action</th>
+                  <th style={{ width: "16%" }}>Payment #</th>
+                  <th style={{ width: "14%" }}>Type</th>
+                  <th style={{ width: "14%" }}>Amount</th>
+                  <th style={{ width: "13%" }}>Status</th>
+                  <th style={{ width: "16%" }}>Order #</th>
+                  <th style={{ width: "14%" }}>Buyer</th>
+                  <th style={{ width: "13%" }}>Created</th>
+                  <th style={{ width: "10%" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {payments.map((payment) => (
                   <tr key={payment.id}>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--primary)', fontFamily: 'monospace' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                          color: "var(--primary)",
+                          fontFamily: "monospace",
+                        }}
+                      >
                         {payment.paymentNumber}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
+                      <div
+                        style={{
+                          fontSize: "0.85rem",
+                          color: "var(--text-secondary)",
+                          textTransform: "uppercase",
+                          fontWeight: 600,
+                        }}
+                      >
                         {payment.type}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.95rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         {formatAmount(payment.amount, payment.currency)}
                       </div>
                     </td>
@@ -305,26 +371,33 @@ export function PaymentManagementPage() {
                     </td>
                     <td>
                       {payment.order?.orderNumber ? (
-                        <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--primary)', fontFamily: 'monospace' }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: "0.85rem",
+                            color: "var(--primary)",
+                            fontFamily: "monospace",
+                          }}
+                        >
                           {payment.order.orderNumber}
                         </div>
                       ) : (
-                        <span style={{ color: 'var(--muted)' }}>—</span>
+                        <span style={{ color: "var(--muted)" }}>—</span>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                      <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
                         {payment.order?.buyer?.name ?? "—"}
                       </div>
                     </td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <td style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                       {formatDate(payment.createdAt)}
                     </td>
                     <td>
                       <button
                         onClick={() => void openDetail(payment.id)}
                         className="ghost-button"
-                        style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                        style={{ padding: "6px 12px", fontSize: "0.85rem" }}
                       >
                         View
                       </button>
@@ -344,7 +417,11 @@ export function PaymentManagementPage() {
                 <button
                   className="page-btn"
                   disabled={page <= 1}
-                  onClick={() => { const next = page - 1; setPage(next); void loadPayments(next); }}
+                  onClick={() => {
+                    const next = page - 1;
+                    setPage(next);
+                    void loadPayments(next);
+                  }}
                 >
                   Previous
                 </button>
@@ -352,7 +429,11 @@ export function PaymentManagementPage() {
                 <button
                   className="page-btn"
                   disabled={page >= totalPages}
-                  onClick={() => { const next = page + 1; setPage(next); void loadPayments(next); }}
+                  onClick={() => {
+                    const next = page + 1;
+                    setPage(next);
+                    void loadPayments(next);
+                  }}
                 >
                   Next
                 </button>
@@ -367,121 +448,324 @@ export function PaymentManagementPage() {
           <div className="drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-header">
               <h3 className="drawer-title">Payment Details — {selectedPayment.paymentNumber}</h3>
-              <button onClick={() => setSelectedPayment(null)} className="drawer-close-btn" aria-label="Close">
+              <button
+                onClick={() => setSelectedPayment(null)}
+                className="drawer-close-btn"
+                aria-label="Close"
+              >
                 ✕
               </button>
             </div>
             <div className="drawer-body">
               {detailLoading ? (
-                <p style={{ color: 'var(--text-secondary)' }}>Loading payment details…</p>
+                <p style={{ color: "var(--text-secondary)" }}>Loading payment details…</p>
               ) : detailError ? (
-                <p style={{ color: 'var(--danger)' }}>{detailError}</p>
+                <p style={{ color: "var(--danger)" }}>{detailError}</p>
               ) : (
                 <>
-                  <div style={{ display: 'grid', gap: '16px', marginBottom: '24px' }}>
+                  <div style={{ display: "grid", gap: "16px", marginBottom: "24px" }}>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Payment ID</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.85rem' }}>{selectedPayment.id}</p>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Payment ID
+                      </strong>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: "var(--text-secondary)",
+                          fontFamily: "monospace",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        {selectedPayment.id}
+                      </p>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Status</strong>
-                      <span className={`status-badge ${getPaymentStatusClass(selectedPayment.status)}`}>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Status
+                      </strong>
+                      <span
+                        className={`status-badge ${getPaymentStatusClass(selectedPayment.status)}`}
+                      >
                         <span className="status-badge-dot"></span>
                         {selectedPayment.status}
                       </span>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Type</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', textTransform: 'uppercase', fontWeight: 600 }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Type
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "0.9rem",
+                            textTransform: "uppercase",
+                            fontWeight: 600,
+                          }}
+                        >
                           {selectedPayment.type}
                         </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Amount</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Amount
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "1.1rem",
+                            fontWeight: 600,
+                          }}
+                        >
                           {formatAmount(selectedPayment.amount, selectedPayment.currency)}
                         </p>
-                        <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '0.8rem' }}>
-                          Refunded: {formatAmount(selectedPayment.refundedAmount ?? "0", selectedPayment.currency)}
+                        <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: "0.8rem" }}>
+                          Refunded:{" "}
+                          {formatAmount(
+                            selectedPayment.refundedAmount ?? "0",
+                            selectedPayment.currency,
+                          )}
                         </p>
                       </div>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Order Details</strong>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Order Details
+                      </strong>
                       {selectedPayment.order ? (
                         <>
-                          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', fontFamily: 'monospace' }}>
+                          <p
+                            style={{
+                              margin: 0,
+                              color: "var(--text-secondary)",
+                              fontSize: "0.9rem",
+                              fontFamily: "monospace",
+                            }}
+                          >
                             {selectedPayment.order.orderNumber}
                           </p>
-                          <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '0.75rem' }}>
-                            Status: <span className={`status-badge ${getPaymentStatusClass(selectedPayment.order.status)}`} style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                          <p
+                            style={{
+                              margin: "4px 0 0",
+                              color: "var(--muted)",
+                              fontSize: "0.75rem",
+                            }}
+                          >
+                            Status:{" "}
+                            <span
+                              className={`status-badge ${getPaymentStatusClass(selectedPayment.order.status)}`}
+                              style={{ fontSize: "0.7rem", padding: "2px 8px" }}
+                            >
                               {selectedPayment.order.status}
                             </span>
                           </p>
                         </>
                       ) : (
-                        <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>
+                        <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.9rem" }}>
                           {selectedPayment.orderId ?? "No associated order"}
                         </p>
                       )}
                     </div>
-                    <section aria-label="Escrow ledger" style={{ padding: 16, background: 'var(--cream)', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
-                      <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                    <section
+                      aria-label="Escrow ledger"
+                      style={{
+                        padding: 16,
+                        background: "var(--cream)",
+                        borderRadius: 12,
+                        border: "1px solid var(--border-subtle)",
+                      }}
+                    >
+                      <h4
+                        style={{
+                          margin: "0 0 12px",
+                          fontSize: "0.9rem",
+                          fontWeight: 600,
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         Escrow ledger
                       </h4>
                       {selectedPayment.order?.escrowAccount ? (
                         <>
-                          <p style={{ margin: '0 0 8px' }}>
-                            Status: <span className={`status-badge ${getPaymentStatusClass(selectedPayment.order.escrowAccount.status)}`}>
+                          <p style={{ margin: "0 0 8px" }}>
+                            Status:{" "}
+                            <span
+                              className={`status-badge ${getPaymentStatusClass(selectedPayment.order.escrowAccount.status)}`}
+                            >
                               {selectedPayment.order.escrowAccount.status}
                             </span>
                           </p>
-                          <p style={{ margin: '4px 0' }}>Receipt: {selectedPayment.order.escrowAccount.holdReceiptNumber ?? "—"}</p>
-                          <p style={{ margin: '4px 0' }}>Total: {formatAmount(selectedPayment.order.escrowAccount.totalAmount, selectedPayment.currency)}</p>
-                          <p style={{ margin: '4px 0' }}>Held: {formatAmount(selectedPayment.order.escrowAccount.heldAmount, selectedPayment.currency)}</p>
-                          <p style={{ margin: '4px 0' }}>Released: {formatAmount(selectedPayment.order.escrowAccount.releasedAmount, selectedPayment.currency)}</p>
-                          <p style={{ margin: '4px 0' }}>Refunded: {formatAmount(selectedPayment.order.escrowAccount.refundedAmount, selectedPayment.currency)}</p>
+                          <p style={{ margin: "4px 0" }}>
+                            Receipt: {selectedPayment.order.escrowAccount.holdReceiptNumber ?? "—"}
+                          </p>
+                          <p style={{ margin: "4px 0" }}>
+                            Total:{" "}
+                            {formatAmount(
+                              selectedPayment.order.escrowAccount.totalAmount,
+                              selectedPayment.currency,
+                            )}
+                          </p>
+                          <p style={{ margin: "4px 0" }}>
+                            Held:{" "}
+                            {formatAmount(
+                              selectedPayment.order.escrowAccount.heldAmount,
+                              selectedPayment.currency,
+                            )}
+                          </p>
+                          <p style={{ margin: "4px 0" }}>
+                            Released:{" "}
+                            {formatAmount(
+                              selectedPayment.order.escrowAccount.releasedAmount,
+                              selectedPayment.currency,
+                            )}
+                          </p>
+                          <p style={{ margin: "4px 0" }}>
+                            Refunded:{" "}
+                            {formatAmount(
+                              selectedPayment.order.escrowAccount.refundedAmount,
+                              selectedPayment.currency,
+                            )}
+                          </p>
                           {selectedPayment.order.escrowAccount.fullyReleasedAt ? (
-                            <p style={{ margin: '8px 0 0' }}>Released at: {formatDate(selectedPayment.order.escrowAccount.fullyReleasedAt)}</p>
+                            <p style={{ margin: "8px 0 0" }}>
+                              Released at:{" "}
+                              {formatDate(selectedPayment.order.escrowAccount.fullyReleasedAt)}
+                            </p>
                           ) : null}
-                          {selectedPayment.order.escrowAccount.freezeReason || selectedPayment.order.escrowAccount.disputeReason ? (
-                            <p role="note" style={{ margin: '8px 0 0', color: 'var(--danger)' }}>
-                              Hold reason: {selectedPayment.order.escrowAccount.freezeReason ?? selectedPayment.order.escrowAccount.disputeReason}
+                          {selectedPayment.order.escrowAccount.freezeReason ||
+                          selectedPayment.order.escrowAccount.disputeReason ? (
+                            <p role="note" style={{ margin: "8px 0 0", color: "var(--danger)" }}>
+                              Hold reason:{" "}
+                              {selectedPayment.order.escrowAccount.freezeReason ??
+                                selectedPayment.order.escrowAccount.disputeReason}
                             </p>
                           ) : null}
                         </>
                       ) : (
-                        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+                        <p style={{ margin: 0, color: "var(--text-secondary)" }}>
                           No escrow ledger entry is recorded for this order.
                         </p>
                       )}
                     </section>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Buyer</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Buyer
+                      </strong>
+                      <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}>
                         {selectedPayment.order?.buyer?.name ?? "—"}
                       </p>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Created</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatDate(selectedPayment.createdAt)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Created
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
+                          {formatDate(selectedPayment.createdAt)}
+                        </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Updated</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatDate(selectedPayment.updatedAt)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Updated
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
+                          {formatDate(selectedPayment.updatedAt)}
+                        </p>
                       </div>
                     </div>
                   </div>
 
                   <div className="section-divider" />
-                  
-                  <div style={{ marginTop: 16, padding: '16px', background: 'var(--cream)', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
-                    <h4 style={{ margin: '0 0 8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+
+                  <div
+                    style={{
+                      marginTop: 16,
+                      padding: "16px",
+                      background: "var(--cream)",
+                      borderRadius: "12px",
+                      border: "1px solid var(--border-subtle)",
+                    }}
+                  >
+                    <h4
+                      style={{
+                        margin: "0 0 8px",
+                        fontSize: "0.9rem",
+                        fontWeight: 600,
+                        color: "var(--text-primary)",
+                      }}
+                    >
                       Gateway Transaction Logs
                     </h4>
-                    <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "0.85rem",
+                        color: "var(--text-secondary)",
+                        fontStyle: "italic",
+                      }}
+                    >
                       No gateway integration logs available. Manual reconciliation required.
                     </p>
                   </div>
@@ -489,9 +773,20 @@ export function PaymentManagementPage() {
                   {allowedTransitions.length > 0 && (
                     <form onSubmit={(e) => void handleStatusUpdate(e)} style={{ marginTop: 24 }}>
                       <div className="section-divider" />
-                      <h4 style={{ margin: '16px 0 12px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>Update Status</h4>
+                      <h4
+                        style={{
+                          margin: "16px 0 12px",
+                          fontSize: "1rem",
+                          fontWeight: 600,
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Update Status
+                      </h4>
                       <div className="form-field-2x">
-                        <label className="form-label" htmlFor="payment-status-select">Update Status</label>
+                        <label className="form-label" htmlFor="payment-status-select">
+                          Update Status
+                        </label>
                         <select
                           id="payment-status-select"
                           className="form-select"
@@ -500,12 +795,16 @@ export function PaymentManagementPage() {
                         >
                           <option value="">— Select transition —</option>
                           {allowedTransitions.map((s) => (
-                            <option key={s} value={s}>{s}</option>
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
                           ))}
                         </select>
                       </div>
                       <div className="form-field-2x">
-                        <label className="form-label" htmlFor="payment-audit-reason">Audit reason (minimum 10 characters)</label>
+                        <label className="form-label" htmlFor="payment-audit-reason">
+                          Audit reason (minimum 10 characters)
+                        </label>
                         <textarea
                           id="payment-audit-reason"
                           className="form-textarea"
@@ -517,7 +816,9 @@ export function PaymentManagementPage() {
                         />
                       </div>
                       <div className="form-field-2x">
-                        <label className="form-label" htmlFor="payment-mfa-code">Authenticator code</label>
+                        <label className="form-label" htmlFor="payment-mfa-code">
+                          Authenticator code
+                        </label>
                         <input
                           id="payment-mfa-code"
                           className="form-input"
@@ -527,34 +828,55 @@ export function PaymentManagementPage() {
                           maxLength={6}
                           required
                           value={mfaCode}
-                          onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                          onChange={(event) =>
+                            setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                          }
                         />
                       </div>
                       {mutationNotice && (
-                        <p style={{ 
-                          margin: '12px 0 0', 
-                          padding: '8px 12px', 
-                          borderRadius: '8px',
-                          background: mutationNotice.includes("successfully") ? 'var(--success-soft)' : 'var(--danger-soft)',
-                          color: mutationNotice.includes("successfully") ? '#047857' : 'var(--danger)',
-                          fontSize: '0.9rem'
-                        }}>
+                        <p
+                          style={{
+                            margin: "12px 0 0",
+                            padding: "8px 12px",
+                            borderRadius: "8px",
+                            background: mutationNotice.includes("successfully")
+                              ? "var(--success-soft)"
+                              : "var(--danger-soft)",
+                            color: mutationNotice.includes("successfully")
+                              ? "#047857"
+                              : "var(--danger)",
+                            fontSize: "0.9rem",
+                          }}
+                        >
                           {mutationNotice}
                         </p>
                       )}
                       <button
                         type="submit"
                         className="primary-button"
-                        disabled={mutationLoading || !mutationStatus || auditReason.trim().length < 10 || !/^\d{6}$/.test(mfaCode)}
-                        style={{ marginTop: 12, width: '100%' }}
+                        disabled={
+                          mutationLoading ||
+                          !mutationStatus ||
+                          auditReason.trim().length < 10 ||
+                          !/^\d{6}$/.test(mfaCode)
+                        }
+                        style={{ marginTop: 12, width: "100%" }}
                       >
                         {mutationLoading ? "Updating…" : "Update Status"}
                       </button>
                     </form>
                   )}
                   {allowedTransitions.length === 0 && (
-                    <div style={{ marginTop: 16, padding: '12px', background: 'var(--info-soft)', borderRadius: '8px', border: '1px solid var(--info)' }}>
-                      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--info)' }}>
+                    <div
+                      style={{
+                        marginTop: 16,
+                        padding: "12px",
+                        background: "var(--info-soft)",
+                        borderRadius: "8px",
+                        border: "1px solid var(--info)",
+                      }}
+                    >
+                      <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--info)" }}>
                         No further admin status transitions are available for this payment.
                       </p>
                     </div>
@@ -563,7 +885,7 @@ export function PaymentManagementPage() {
                   <button
                     type="button"
                     className="secondary-button"
-                    style={{ marginTop: 16, width: '100%' }}
+                    style={{ marginTop: 16, width: "100%" }}
                     disabled
                     title="Razorpay gateway orders, webhooks, and settlement data are not integrated yet."
                   >

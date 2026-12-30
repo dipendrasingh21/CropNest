@@ -1,5 +1,13 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { StorageFacilityDto } from "@scs/shared-types";
@@ -20,7 +28,7 @@ export function OwnerFacilitiesScreen(): React.ReactElement {
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyTitle}>No Facilities Yet</Text>
       <Text style={styles.emptyText}>You haven't registered any storage facilities.</Text>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.emptyButton}
         onPress={() => navigation.navigate("CreateFacility")}
       >
@@ -49,22 +57,30 @@ export function OwnerFacilitiesScreen(): React.ReactElement {
     >
       <View style={styles.facilityHeader}>
         <Text style={styles.facilityName}>{facility.name}</Text>
-        <View style={[
-          styles.statusBadge,
-          facility.status === "ACTIVE" ? styles.statusActive : styles.statusInactive
-        ]}>
+        <View
+          style={[
+            styles.statusBadge,
+            facility.status === "ACTIVE" ? styles.statusActive : styles.statusInactive,
+          ]}
+        >
           <Text style={styles.statusText}>{facility.status}</Text>
         </View>
       </View>
-      <Text style={styles.facilityAddress}>{facility.address}, {facility.district}</Text>
+      <Text style={styles.facilityAddress}>
+        {facility.address}, {facility.district}
+      </Text>
       <View style={styles.facilityStats}>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Capacity</Text>
-          <Text style={styles.statValue}>{(parseFloat(facility.totalCapacityKg) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.statValue}>
+            {(parseFloat(facility.totalCapacityKg) / 1000).toFixed(1)}t
+          </Text>
         </View>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Available</Text>
-          <Text style={styles.statValue}>{(parseFloat(facility.availableCapacityKg) / 1000).toFixed(1)}t</Text>
+          <Text style={styles.statValue}>
+            {(parseFloat(facility.availableCapacityKg) / 1000).toFixed(1)}t
+          </Text>
         </View>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Chambers</Text>
@@ -92,24 +108,20 @@ export function OwnerFacilitiesScreen(): React.ReactElement {
   }
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={refetch} />
-      }
+      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
     >
       <View style={styles.header}>
         <Text style={styles.title}>My Facilities</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.addButton}
           onPress={() => navigation.navigate("CreateFacility")}
         >
           <Text style={styles.addButtonText}>+ Add Facility</Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.facilitiesList}>
-        {facilities.map(renderFacilityCard)}
-      </View>
+      <View style={styles.facilitiesList}>{facilities.map(renderFacilityCard)}</View>
     </ScrollView>
   );
 }

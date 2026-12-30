@@ -41,15 +41,19 @@ export function calculateScheduledFee(
   } else if (schedule.rateType === "TIERED") {
     const conditions = schedule.conditions;
     const tiers =
-      conditions && typeof conditions === "object" && !Array.isArray(conditions) &&
-      "tiers" in conditions && Array.isArray(conditions.tiers)
+      conditions &&
+      typeof conditions === "object" &&
+      !Array.isArray(conditions) &&
+      "tiers" in conditions &&
+      Array.isArray(conditions.tiers)
         ? conditions.tiers
         : [];
     const tier = tiers.find((candidate) => {
       if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return false;
       const item = candidate as Record<string, unknown>;
       const minimum = typeof item.minAmount === "number" ? item.minAmount : 0;
-      const maximum = typeof item.maxAmount === "number" ? item.maxAmount : Number.POSITIVE_INFINITY;
+      const maximum =
+        typeof item.maxAmount === "number" ? item.maxAmount : Number.POSITIVE_INFINITY;
       return base.gte(minimum) && base.lte(maximum);
     }) as Record<string, unknown> | undefined;
     if (!tier || typeof tier.rateValue !== "number" || !Number.isFinite(tier.rateValue)) {
@@ -68,7 +72,10 @@ export function calculateScheduledFee(
 
   if (schedule.minAmount != null) fee = Prisma.Decimal.max(fee, decimal(schedule.minAmount));
   if (schedule.maxAmount != null) fee = Prisma.Decimal.min(fee, decimal(schedule.maxAmount));
-  return Prisma.Decimal.max(fee, new Prisma.Decimal(0)).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  return Prisma.Decimal.max(fee, new Prisma.Decimal(0)).toDecimalPlaces(
+    2,
+    Prisma.Decimal.ROUND_HALF_UP,
+  );
 }
 
 export function findFpoDiscountTier(

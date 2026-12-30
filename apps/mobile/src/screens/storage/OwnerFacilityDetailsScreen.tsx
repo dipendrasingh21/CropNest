@@ -1,5 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
@@ -19,7 +26,7 @@ export function OwnerFacilityDetailsScreen(): React.ReactElement {
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const { facilityId } = route.params;
-  
+
   const { data: facility, isLoading, error } = useOwnerFacilityQuery(facilityId);
   const { data: chambers } = useOwnerFacilityChambersQuery(facilityId);
 
@@ -47,10 +54,12 @@ export function OwnerFacilityDetailsScreen(): React.ReactElement {
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.facilityName}>{facility.name}</Text>
-        <View style={[
-          styles.statusBadge,
-          facility.status === "ACTIVE" ? styles.statusActive : styles.statusInactive
-        ]}>
+        <View
+          style={[
+            styles.statusBadge,
+            facility.status === "ACTIVE" ? styles.statusActive : styles.statusInactive,
+          ]}
+        >
           <Text style={styles.statusText}>{facility.status}</Text>
         </View>
       </View>
@@ -59,7 +68,9 @@ export function OwnerFacilityDetailsScreen(): React.ReactElement {
         <Text style={styles.sectionTitle}>Location</Text>
         <Text style={styles.address}>{facility.address}</Text>
         {facility.village && <Text style={styles.address}>{facility.village}</Text>}
-        <Text style={styles.address}>{facility.district}, {facility.state}</Text>
+        <Text style={styles.address}>
+          {facility.district}, {facility.state}
+        </Text>
         {facility.pincode && <Text style={styles.address}>PIN: {facility.pincode}</Text>}
       </View>
 
@@ -68,11 +79,15 @@ export function OwnerFacilityDetailsScreen(): React.ReactElement {
         <View style={styles.capacityGrid}>
           <View style={styles.capacityItem}>
             <Text style={styles.capacityLabel}>Total</Text>
-            <Text style={styles.capacityValue}>{(parseFloat(facility.totalCapacityKg) / 1000).toFixed(1)}t</Text>
+            <Text style={styles.capacityValue}>
+              {(parseFloat(facility.totalCapacityKg) / 1000).toFixed(1)}t
+            </Text>
           </View>
           <View style={styles.capacityItem}>
             <Text style={styles.capacityLabel}>Available</Text>
-            <Text style={styles.capacityValue}>{(parseFloat(facility.availableCapacityKg) / 1000).toFixed(1)}t</Text>
+            <Text style={styles.capacityValue}>
+              {(parseFloat(facility.availableCapacityKg) / 1000).toFixed(1)}t
+            </Text>
           </View>
           <View style={styles.capacityItem}>
             <Text style={styles.capacityLabel}>Chambers</Text>
@@ -103,19 +118,19 @@ export function OwnerFacilityDetailsScreen(): React.ReactElement {
       </View>
 
       <View style={styles.actions}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.actionButton}
           onPress={() => navigation.navigate("OwnerChambers", { facilityId })}
         >
           <Text style={styles.actionButtonText}>Manage Chambers</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.actionButton}
           onPress={() => navigation.navigate("OwnerPricing", { facilityId })}
         >
           <Text style={styles.actionButtonText}>Manage Pricing</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={[styles.actionButton, styles.editButton]}
           onPress={() => navigation.navigate("EditFacility", { facilityId })}
         >

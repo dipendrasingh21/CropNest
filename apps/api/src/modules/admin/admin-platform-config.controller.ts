@@ -5,7 +5,9 @@ import { sendSuccess } from "../../common/response";
 import { prisma } from "../../lib/prisma";
 import { immutableAuditLogService } from "../audit-logs/immutable-audit-log.service";
 
-type ActorRequest = Request & { user?: { userId: string; role: import("@scs/shared-types").UserRole } };
+type ActorRequest = Request & {
+  user?: { userId: string; role: import("@scs/shared-types").UserRole };
+};
 type FeeInput = {
   feeType: "CANCELLATION" | "CONVENIENCE" | "SERVICE";
   name: string;

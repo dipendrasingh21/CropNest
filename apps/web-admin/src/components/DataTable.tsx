@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface DataTableColumn<TColumn extends string, TItem> {
   key: TColumn;
@@ -22,32 +22,32 @@ export interface DataTableProps<TColumn extends string, TItem> {
 
 function DataTableInner<TColumn extends string, TItem>(
   props: DataTableProps<TColumn, TItem>,
-  ref: React.ForwardedRef<HTMLDivElement>
+  ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const {
     columns,
     items,
     rowKey,
     loading = false,
-    emptyTitle = 'No data',
-    emptySubtitle = 'There are no records to display.',
+    emptyTitle = "No data",
+    emptySubtitle = "There are no records to display.",
     onRowClick,
-    className = '',
+    className = "",
   } = props;
 
   const hasStickyFirst = columns.some((c) => c.sticky);
   const skeletonCount = 5;
 
   return (
-    <div ref={ref} className={`data-table-wrap ${hasStickyFirst ? 'data-table-sticky-first' : ''} ${className}`.trim()}>
+    <div
+      ref={ref}
+      className={`data-table-wrap ${hasStickyFirst ? "data-table-sticky-first" : ""} ${className}`.trim()}
+    >
       <table>
         <thead>
           <tr>
             {columns.map((col) => (
-              <th
-                key={String(col.key)}
-                style={{ width: col.width }}
-              >
+              <th key={String(col.key)} style={{ width: col.width }}>
                 {col.title}
               </th>
             ))}
@@ -62,7 +62,7 @@ function DataTableInner<TColumn extends string, TItem>(
                     <div
                       className="skeleton skeleton-h20"
                       style={{
-                        width: ci === 0 ? '70%' : ci === columns.length - 1 ? '40%' : '60%',
+                        width: ci === 0 ? "70%" : ci === columns.length - 1 ? "40%" : "60%",
                       }}
                     />
                   </td>
@@ -74,29 +74,29 @@ function DataTableInner<TColumn extends string, TItem>(
               <td colSpan={columns.length}>
                 <div
                   style={{
-                    padding: '48px 16px',
-                    display: 'grid',
-                    placeItems: 'center',
-                    textAlign: 'center',
+                    padding: "48px 16px",
+                    display: "grid",
+                    placeItems: "center",
+                    textAlign: "center",
                   }}
                 >
                   <div
                     style={{
                       width: 48,
                       height: 48,
-                      borderRadius: '50%',
-                      background: 'var(--primary-soft)',
-                      color: 'var(--primary)',
-                      display: 'grid',
-                      placeItems: 'center',
+                      borderRadius: "50%",
+                      background: "var(--primary-soft)",
+                      color: "var(--primary)",
+                      display: "grid",
+                      placeItems: "center",
                       marginBottom: 12,
-                      fontSize: '1.25rem',
+                      fontSize: "1.25rem",
                     }}
                   >
                     ∅
                   </div>
-                  <h4 style={{ margin: '0 0 6px', fontWeight: 700 }}>{emptyTitle}</h4>
-                  <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>
+                  <h4 style={{ margin: "0 0 6px", fontWeight: 700 }}>{emptyTitle}</h4>
+                  <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.9rem" }}>
                     {emptySubtitle}
                   </p>
                 </div>
@@ -108,7 +108,7 @@ function DataTableInner<TColumn extends string, TItem>(
               <tr
                 key={rowKey(item, index)}
                 onClick={onRowClick ? () => onRowClick(item, index) : undefined}
-                style={onRowClick ? { cursor: 'pointer' } : undefined}
+                style={onRowClick ? { cursor: "pointer" } : undefined}
               >
                 {columns.map((col) => {
                   const rawValue = (item as Record<string, unknown>)[String(col.key)];
@@ -129,13 +129,10 @@ function DataTableInner<TColumn extends string, TItem>(
   );
 }
 
-export const DataTable = React.forwardRef(DataTableInner) as <
-  TColumn extends string,
-  TItem
->(
+export const DataTable = React.forwardRef(DataTableInner) as <TColumn extends string, TItem>(
   props: DataTableProps<TColumn, TItem> & {
     ref?: React.ForwardedRef<HTMLDivElement>;
-  }
+  },
 ) => ReturnType<typeof DataTableInner>;
 
 export default DataTable;

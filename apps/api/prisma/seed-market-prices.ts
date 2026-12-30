@@ -2,14 +2,81 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 
 const UP_DISTRICTS = [
-  "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich",
-  "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr",
-  "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad",
-  "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi",
-  "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kushinagar", "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj",
-  "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh",
-  "Prayagraj", "Rae Bareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar",
-  "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi",
+  "Agra",
+  "Aligarh",
+  "Ambedkar Nagar",
+  "Amethi",
+  "Amroha",
+  "Auraiya",
+  "Ayodhya",
+  "Azamgarh",
+  "Baghpat",
+  "Bahraich",
+  "Ballia",
+  "Balrampur",
+  "Banda",
+  "Barabanki",
+  "Bareilly",
+  "Basti",
+  "Bhadohi",
+  "Bijnor",
+  "Budaun",
+  "Bulandshahr",
+  "Chandauli",
+  "Chitrakoot",
+  "Deoria",
+  "Etah",
+  "Etawah",
+  "Farrukhabad",
+  "Fatehpur",
+  "Firozabad",
+  "Gautam Buddha Nagar",
+  "Ghaziabad",
+  "Ghazipur",
+  "Gonda",
+  "Gorakhpur",
+  "Hamirpur",
+  "Hapur",
+  "Hardoi",
+  "Hathras",
+  "Jalaun",
+  "Jaunpur",
+  "Jhansi",
+  "Kannauj",
+  "Kanpur Dehat",
+  "Kanpur Nagar",
+  "Kasganj",
+  "Kaushambi",
+  "Kushinagar",
+  "Lakhimpur Kheri",
+  "Lalitpur",
+  "Lucknow",
+  "Maharajganj",
+  "Mahoba",
+  "Mainpuri",
+  "Mathura",
+  "Mau",
+  "Meerut",
+  "Mirzapur",
+  "Moradabad",
+  "Muzaffarnagar",
+  "Pilibhit",
+  "Pratapgarh",
+  "Prayagraj",
+  "Rae Bareli",
+  "Rampur",
+  "Saharanpur",
+  "Sambhal",
+  "Sant Kabir Nagar",
+  "Shahjahanpur",
+  "Shamli",
+  "Shravasti",
+  "Siddharthnagar",
+  "Sitapur",
+  "Sonbhadra",
+  "Sultanpur",
+  "Unnao",
+  "Varanasi",
 ] as const;
 
 const CROPS = [
@@ -45,12 +112,16 @@ export async function seedUpMarketPrices(): Promise<number> {
   if (UP_DISTRICTS.length !== 75) {
     throw new Error(`Expected 75 UP districts, found ${UP_DISTRICTS.length}`);
   }
-  const crops = await Promise.all(CROPS.map((crop) => prisma.crop.upsert({
-    where: { slug: crop.slug },
-    update: {},
-    create: { name: crop.name, slug: crop.slug, isActive: true },
-    select: { id: true, slug: true },
-  })));
+  const crops = await Promise.all(
+    CROPS.map((crop) =>
+      prisma.crop.upsert({
+        where: { slug: crop.slug },
+        update: {},
+        create: { name: crop.name, slug: crop.slug, isActive: true },
+        select: { id: true, slug: true },
+      }),
+    ),
+  );
   const cropBySlug = new Map(crops.map((crop) => [crop.slug, crop.id]));
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
@@ -67,7 +138,9 @@ export async function seedUpMarketPrices(): Promise<number> {
     },
     select: { id: true, cropId: true, marketName: true, priceDate: true },
   });
-  const existingKeys = new Set(existing.map((row) => `${row.cropId}|${row.marketName}|${dateKey(row.priceDate)}`));
+  const existingKeys = new Set(
+    existing.map((row) => `${row.cropId}|${row.marketName}|${dateKey(row.priceDate)}`),
+  );
   const insertRows: Prisma.MarketPriceCreateManyInput[] = [];
 
   for (const crop of CROPS) {
@@ -102,6 +175,8 @@ export async function seedUpMarketPrices(): Promise<number> {
   for (let offset = 0; offset < insertRows.length; offset += 1000) {
     await prisma.marketPrice.createMany({ data: insertRows.slice(offset, offset + 1000) });
   }
-  console.info(`[MarketPriceSeed] Inserted ${insertRows.length} missing records; ${existing.length} seed records already existed.`);
+  console.info(
+    `[MarketPriceSeed] Inserted ${insertRows.length} missing records; ${existing.length} seed records already existed.`,
+  );
   return insertRows.length;
 }

@@ -75,7 +75,7 @@ export function estimateStorageLoss(input: LossEstimateInput): LossEstimate {
     ratePer30Days: ratePer30Days.toString(),
     lossFraction: lossFraction.toString(),
     source: "RULE_BASED_ASSUMPTION",
-    assumption: `${(ratePer30Days.mul(100)).toFixed(0)}% estimated loss per 30 days for ${category.toLowerCase()} produce, prorated linearly and capped at 100%; illustrative assumption, not a scientific guarantee.`,
+    assumption: `${ratePer30Days.mul(100).toFixed(0)}% estimated loss per 30 days for ${category.toLowerCase()} produce, prorated linearly and capped at 100%; illustrative assumption, not a scientific guarantee.`,
     reason: null,
   };
 }

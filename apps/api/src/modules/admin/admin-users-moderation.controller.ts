@@ -25,11 +25,7 @@ function getMeta(req: ActorReq) {
   return { ip, userAgent };
 }
 
-export async function listAdminUsersController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function listAdminUsersController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(res, await adminUsersService.listUsers(req.query as unknown as UserQueryParams));
   } catch (error) {
@@ -37,9 +33,16 @@ export async function listAdminUsersController(
   }
 }
 
-export async function verifySuperAdminPasswordController(req: ActorReq, res: Response, next: NextFunction) {
+export async function verifySuperAdminPasswordController(
+  req: ActorReq,
+  res: Response,
+  next: NextFunction,
+) {
   try {
-    await adminUsersService.verifySuperAdminPassword(req.user!.userId, (req.body as { password: string }).password);
+    await adminUsersService.verifySuperAdminPassword(
+      req.user!.userId,
+      (req.body as { password: string }).password,
+    );
     sendSuccess(res, { verified: true });
   } catch (error) {
     next(error);
@@ -50,13 +53,17 @@ export async function createAdminUserController(req: ActorReq, res: Response, ne
   try {
     sendSuccess(
       res,
-      await adminUsersService.createAdmin(getActor(req), req.body as {
-        name: string;
-        email: string;
-        password: string;
-        role: "ADMIN";
-        superAdminPassword: string;
-      }, getMeta(req)),
+      await adminUsersService.createAdmin(
+        getActor(req),
+        req.body as {
+          name: string;
+          email: string;
+          password: string;
+          role: "ADMIN";
+          superAdminPassword: string;
+        },
+        getMeta(req),
+      ),
     );
   } catch (error) {
     next(error);
@@ -69,10 +76,7 @@ export async function getAdminUserDetailController(
   next: NextFunction,
 ) {
   try {
-    sendSuccess(
-      res,
-      await adminUsersService.getUserDetail(getActor(req), req.params.userId!),
-    );
+    sendSuccess(res, await adminUsersService.getUserDetail(getActor(req), req.params.userId!));
   } catch (error) {
     next(error);
   }
@@ -98,11 +102,7 @@ export async function updateAdminManagedUserController(
   }
 }
 
-export async function banAdminUserController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function banAdminUserController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(
       res,
@@ -118,11 +118,7 @@ export async function banAdminUserController(
   }
 }
 
-export async function blockAdminUserController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function blockAdminUserController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(
       res,
@@ -138,11 +134,7 @@ export async function blockAdminUserController(
   }
 }
 
-export async function restoreAdminUserController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function restoreAdminUserController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     const meta = getMeta(req);
     sendSuccess(
@@ -159,29 +151,18 @@ export async function restoreAdminUserController(
   }
 }
 
-export async function submitUserAppealController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function submitUserAppealController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     sendSuccess(
       res,
-      await adminUsersService.submitAppeal(
-        req.user!.userId,
-        (req.body as UserAppealRequest).text,
-      ),
+      await adminUsersService.submitAppeal(req.user!.userId, (req.body as UserAppealRequest).text),
     );
   } catch (error) {
     next(error);
   }
 }
 
-export async function reviewUserAppealController(
-  req: ActorReq,
-  res: Response,
-  next: NextFunction,
-) {
+export async function reviewUserAppealController(req: ActorReq, res: Response, next: NextFunction) {
   try {
     const body = req.body as {
       decision: UserAppealReviewRequest["decision"];

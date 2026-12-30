@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -18,13 +18,13 @@ import {
   UsersRound,
   Warehouse,
   X,
-} from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import type { LucideIcon } from 'lucide-react';
-import type { PublicUserDto } from '@scs/shared-types';
-import { logoutAdmin } from '@/api/client';
-import { clearStoredSession, readStoredSession } from '@/utils/session';
+} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import type { LucideIcon } from "lucide-react";
+import type { PublicUserDto } from "@scs/shared-types";
+import { logoutAdmin } from "@/api/client";
+import { clearStoredSession, readStoredSession } from "@/utils/session";
 
 interface NavigationItem {
   to: string;
@@ -33,19 +33,19 @@ interface NavigationItem {
 }
 
 const navigationItems: NavigationItem[] = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/users', label: 'Users', icon: UsersRound },
-  { to: '/admin/facilities', label: 'Facilities', icon: Warehouse },
-  { to: '/admin/disputes', label: 'Disputes', icon: AlertTriangle },
-  { to: '/admin/orders', label: 'Orders', icon: ClipboardList },
-  { to: '/admin/payments', label: 'Payments', icon: CreditCard },
-  { to: '/admin/transport', label: 'Transport', icon: Truck },
-  { to: '/admin/iot', label: 'IoT Sensors', icon: Radio },
-  { to: '/admin/market-prices', label: 'Market Prices', icon: Tags },
-  { to: '/admin/notifications', label: 'Notifications', icon: Bell },
-  { to: '/admin/analytics', label: 'Analytics', icon: ChartNoAxesCombined },
-  { to: '/admin/audit-logs', label: 'Audit Logs', icon: Activity },
-  { to: '/admin/settings', label: 'Settings', icon: Settings2 },
+  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/users", label: "Users", icon: UsersRound },
+  { to: "/admin/facilities", label: "Facilities", icon: Warehouse },
+  { to: "/admin/disputes", label: "Disputes", icon: AlertTriangle },
+  { to: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { to: "/admin/payments", label: "Payments", icon: CreditCard },
+  { to: "/admin/transport", label: "Transport", icon: Truck },
+  { to: "/admin/iot", label: "IoT Sensors", icon: Radio },
+  { to: "/admin/market-prices", label: "Market Prices", icon: Tags },
+  { to: "/admin/notifications", label: "Notifications", icon: Bell },
+  { to: "/admin/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+  { to: "/admin/audit-logs", label: "Audit Logs", icon: Activity },
+  { to: "/admin/settings", label: "Settings", icon: Settings2 },
 ];
 
 interface CropNestDashboardLayoutProps {
@@ -54,7 +54,7 @@ interface CropNestDashboardLayoutProps {
 }
 
 function readInitialTheme(): boolean {
-  return window.localStorage.getItem('cropnest-theme') === 'dark';
+  return window.localStorage.getItem("cropnest-theme") === "dark";
 }
 
 export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = ({
@@ -68,28 +68,26 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
   const session = readStoredSession();
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-    document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
-    window.localStorage.setItem('cropnest-theme', darkMode ? 'dark' : 'light');
+    document.documentElement.classList.toggle("dark", darkMode);
+    document.documentElement.style.colorScheme = darkMode ? "dark" : "light";
+    window.localStorage.setItem("cropnest-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  const currentItem = navigationItems.find((item) =>
-    location.pathname.startsWith(item.to)
-  );
-  const pageTitle = currentItem?.label ?? 'Dashboard';
-  const displayName = user?.name ?? 'Ritik Singh';
-  const displayRole = user?.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin';
-  const avatar = displayName.trim().charAt(0).toUpperCase() || 'R';
+  const currentItem = navigationItems.find((item) => location.pathname.startsWith(item.to));
+  const pageTitle = currentItem?.label ?? "Dashboard";
+  const displayName = user?.name ?? "Ritik Singh";
+  const displayRole = user?.role === "SUPER_ADMIN" ? "Super Admin" : "Admin";
+  const avatar = displayName.trim().charAt(0).toUpperCase() || "R";
 
   const handleLogout = () => {
     const refreshToken = readStoredSession()?.refreshToken;
     clearStoredSession();
     onLogout();
-    navigate('/login');
+    navigate("/login");
     if (refreshToken) void logoutAdmin(refreshToken).catch(() => undefined);
   };
 
@@ -102,11 +100,13 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
         <NavLink
           key={to}
           to={to}
-          end={to === '/admin/dashboard'}
-          className={({ isActive }) => [
-            'sidebar-nav-link group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-            isActive ? 'sidebar-nav-link--active' : '',
-          ].join(' ')}
+          end={to === "/admin/dashboard"}
+          className={({ isActive }) =>
+            [
+              "sidebar-nav-link group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              isActive ? "sidebar-nav-link--active" : "",
+            ].join(" ")
+          }
         >
           <Icon className="h-5 w-5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
           <span className="truncate">{label}</span>
@@ -132,7 +132,7 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
       className="flex min-h-screen bg-[#F9F8F3] text-[#16423C] transition-colors duration-300 dark:bg-[#0B1311] dark:text-[#F9FAFB]"
       style={{
         backgroundImage: darkMode
-          ? 'none'
+          ? "none"
           : "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2316423C' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
       }}
     >
@@ -146,9 +146,7 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
           <span>CropNext</span>
         </div>
         {renderNavigation()}
-        <div className="sidebar-signout-wrap">
-          {signOutButton()}
-        </div>
+        <div className="sidebar-signout-wrap">{signOutButton()}</div>
       </aside>
 
       {/* Mobile Sidebar */}
@@ -170,7 +168,7 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
               initial={{ x: -320 }}
               animate={{ x: 0 }}
               exit={{ x: -320 }}
-              transition={{ duration: 0.24, ease: 'easeOut' }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
             >
               <div className="sidebar-mobile-heading">
                 <div className="sidebar-brand-lockup">
@@ -187,9 +185,7 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
                 </button>
               </div>
               {renderNavigation()}
-              <div className="sidebar-signout-wrap">
-                {signOutButton()}
-              </div>
+              <div className="sidebar-signout-wrap">{signOutButton()}</div>
             </motion.aside>
           </>
         )}
@@ -217,8 +213,8 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
             <button
               type="button"
               onClick={() => setDarkMode((value) => !value)}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               className="grid h-10 w-10 place-items-center rounded-lg border border-[#D8E4DA] text-[#16423C] transition hover:bg-[#F9F8F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#10B981] dark:border-[#223D35] dark:text-[#10B981] dark:hover:bg-[#1A3A32]/50"
             >
               {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -233,9 +229,7 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
                 <div className="max-w-40 truncate text-sm font-semibold leading-5 text-[#16423C] dark:text-[#F9FAFB]">
                   {displayName}
                 </div>
-                <div className="text-xs text-[#61736A] dark:text-[#A7F3D0]">
-                  {displayRole}
-                </div>
+                <div className="text-xs text-[#61736A] dark:text-[#A7F3D0]">{displayRole}</div>
               </div>
             </div>
           </div>
@@ -249,7 +243,7 @@ export const CropNestDashboardLayout: React.FC<CropNestDashboardLayoutProps> = (
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="mx-auto w-full max-w-[1600px]"
             >
               <Outlet context={{ session, user }} />

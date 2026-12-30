@@ -37,14 +37,17 @@ async function postAnalysis(
   token?: string,
 ): Promise<{ status: number; body: JsonResponse }> {
   const address = server.address() as AddressInfo;
-  const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/farmer/smart-rate/analyze`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const response = await fetch(
+    `http://127.0.0.1:${address.port}/api/v1/farmer/smart-rate/analyze`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload),
-  });
+  );
   return { status: response.status, body: (await response.json()) as JsonResponse };
 }
 
@@ -181,7 +184,9 @@ afterAll(async () => {
   }
   if (cropId) await prisma.crop.deleteMany({ where: { id: cropId } });
   await prisma.storageOwner.deleteMany({ where: { id: ownerId } });
-  await prisma.user.deleteMany({ where: { id: { in: [farmerId, otherFarmerId, buyerId, ownerUserId] } } });
+  await prisma.user.deleteMany({
+    where: { id: { in: [farmerId, otherFarmerId, buyerId, ownerUserId] } },
+  });
 });
 
 describe("Smart Rate HTTP E2E with real PostgreSQL and deterministic routing", () => {
@@ -213,7 +218,11 @@ describe("Smart Rate HTTP E2E with real PostgreSQL and deterministic routing", (
       futurePriceRangePerKg: { low: expect.any(String), high: expect.any(String) },
       futureNetRealizationRange: { low: expect.any(String), high: expect.any(String) },
       storageCost: { status: "AVAILABLE", value: expect.any(String) },
-      transportCost: { status: "AVAILABLE", value: expect.any(String), distanceKm: expect.any(String) },
+      transportCost: {
+        status: "AVAILABLE",
+        value: expect.any(String),
+        distanceKm: expect.any(String),
+      },
       selectedFacility: {
         id: facilityId,
         name: expect.stringContaining("E2E Nashik Store"),
@@ -225,7 +234,9 @@ describe("Smart Rate HTTP E2E with real PostgreSQL and deterministic routing", (
       },
     });
     expect(response.body.data.storeOption.priceForecast.status).toBe("ESTIMATED");
-    expect(response.body.data.storeOption.expectedLoss.assumption).toContain("not a scientific guarantee");
+    expect(response.body.data.storeOption.expectedLoss.assumption).toContain(
+      "not a scientific guarantee",
+    );
     const { sellNow, storeOption } = response.body.data;
     expect(sellNow.marketPricePerKg).toMatch(/^\d+\.\d{5}$/);
     expect(sellNow.currentGrossValue).toMatch(/^\d+\.\d{2}$/);

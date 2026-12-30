@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 244 247 251;
+  --surface: 255 255 255;
+  --surface-2: 234 241 250;
+  --ink: 15 27 43;
+  --muted: 87 104 128;
+  --line: 218 227 239;
+  --brand: 21 58 110;
+  --brand-ink: 244 248 253;
+  --mint: 227 238 252;
+  --mint-strong: 182 208 243;
+  --accent: 222 156 44;
+  --accent-soft: 251 238 211;
+  --on-accent: 34 22 4;
+  --success: 24 122 86;
+  --warning: 166 106 14;
+  --danger: 190 68 56;
+  --info: 37 99 235;
+  --desk: 226 233 243;
+}
+
+.dark {
+  --bg: 9 14 22;
+  --surface: 16 24 36;
+  --surface-2: 23 35 52;
+  --ink: 231 238 248;
+  --muted: 146 163 186;
+  --line: 36 51 72;
+  --brand: 45 96 172;
+  --brand-ink: 244 248 253;
+  --mint: 24 43 70;
+  --mint-strong: 47 80 124;
+  --accent: 236 176 70;
+  --accent-soft: 58 45 22;
+  --on-accent: 26 18 4;
+  --success: 92 191 141;
+  --warning: 233 177 82;
+  --danger: 240 125 110;
+  --info: 122 174 232;
+  --desk: 5 9 14;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  ::placeholder {
+    @apply text-muted/70;
+  }
+}
+
+@layer utilities {
+  .hero-chip {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-brandInk/15 px-2.5 py-1 text-[11px] font-semibold leading-none text-brandInk;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .grain {
+    background-image: radial-gradient(rgb(var(--brand-ink) / 0.09) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--surface-2)) 25%,
+      rgb(var(--line) / 0.7) 50%,
+      rgb(var(--surface-2)) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

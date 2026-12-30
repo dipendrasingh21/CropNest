@@ -1,6 +1,6 @@
-import React from 'react';
+import React from "react";
 
-export type LoadingSkeletonVariant = 'line' | 'card' | 'table';
+export type LoadingSkeletonVariant = "line" | "card" | "table";
 
 export interface LoadingSkeletonProps {
   lines?: number;
@@ -10,20 +10,20 @@ export interface LoadingSkeletonProps {
 
 export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
   lines = 3,
-  variant = 'line',
-  className = '',
+  variant = "line",
+  className = "",
 }) => {
-  if (variant === 'card') {
+  if (variant === "card") {
     return (
       <div className={`admin-card ${className}`.trim()}>
-        <div className="skeleton skeleton-h20" style={{ width: '40%', marginBottom: 16 }} />
-        <div style={{ display: 'grid', gap: 10 }}>
+        <div className="skeleton skeleton-h20" style={{ width: "40%", marginBottom: 16 }} />
+        <div style={{ display: "grid", gap: 10 }}>
           {Array.from({ length: Math.max(lines, 3) }).map((_, i) => (
             <div
               key={i}
               className="skeleton skeleton-h20"
               style={{
-                width: i % 3 === 0 ? '100%' : i % 3 === 1 ? '85%' : '65%',
+                width: i % 3 === 0 ? "100%" : i % 3 === 1 ? "85%" : "65%",
               }}
             />
           ))}
@@ -32,7 +32,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
     );
   }
 
-  if (variant === 'table') {
+  if (variant === "table") {
     const cols = 4;
     const rows = Math.max(lines, 3);
     return (
@@ -44,7 +44,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
                 <th key={`th-${i}`}>
                   <div
                     className="skeleton skeleton-h20"
-                    style={{ width: i === 0 ? '80%' : '60%' }}
+                    style={{ width: i === 0 ? "80%" : "60%" }}
                   />
                 </th>
               ))}
@@ -58,7 +58,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
                     <div
                       className="skeleton skeleton-h20"
                       style={{
-                        width: c === 0 ? '70%' : c === cols - 1 ? '40%' : '55%',
+                        width: c === 0 ? "70%" : c === cols - 1 ? "40%" : "55%",
                       }}
                     />
                   </td>
@@ -72,13 +72,13 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
   }
 
   return (
-    <div style={{ display: 'grid', gap: 10 }} className={className}>
+    <div style={{ display: "grid", gap: 10 }} className={className}>
       {Array.from({ length: lines }).map((_, i) => (
         <div
           key={i}
           className="skeleton skeleton-h20"
           style={{
-            width: i === lines - 1 ? '55%' : i % 2 === 0 ? '100%' : '80%',
+            width: i === lines - 1 ? "55%" : i % 2 === 0 ? "100%" : "80%",
           }}
         />
       ))}

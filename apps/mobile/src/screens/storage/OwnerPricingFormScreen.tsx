@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RouteProp } from "@react-navigation/native";
 import type { CreateStoragePriceRequest } from "@scs/shared-types";
-import { useCreateOwnerFacilityPriceMutation, useUpdateOwnerFacilityPriceMutation, useOwnerFacilityPricingQuery } from "../../hooks/storage";
+import {
+  useCreateOwnerFacilityPriceMutation,
+  useUpdateOwnerFacilityPriceMutation,
+  useOwnerFacilityPricingQuery,
+} from "../../hooks/storage";
 
 type StorageOwnerStackParamList = {
   CreatePricing: { facilityId: string };
@@ -18,23 +31,27 @@ type EditRouteProps = RouteProp<StorageOwnerStackParamList, "EditPricing">;
 export function OwnerPricingFormScreen(): React.ReactElement {
   const route = useRoute();
   const navigation = useNavigation<NavigationProp>();
-  
+
   const isEdit = route.name === "EditPricing";
   const facilityId = (route as CreateRouteProps).params.facilityId;
   const priceId = isEdit ? (route as EditRouteProps).params.priceId : undefined;
-  
+
   const createMutation = useCreateOwnerFacilityPriceMutation();
   const updateMutation = useUpdateOwnerFacilityPriceMutation();
   const { data: existingPrices } = useOwnerFacilityPricingQuery(facilityId);
-  const existingPrice = existingPrices?.find(p => p.id === priceId);
+  const existingPrice = existingPrices?.find((p) => p.id === priceId);
 
   const [formData, setFormData] = useState({
     name: existingPrice?.name || "",
     unit: existingPrice?.unit || "PER_KG_PER_DAY",
     price: existingPrice?.price || "",
     minimumQuantityKg: existingPrice?.minimumQuantityKg || "",
-    effectiveFrom: existingPrice?.effectiveFrom ? new Date(existingPrice.effectiveFrom).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-    effectiveTo: existingPrice?.effectiveTo ? new Date(existingPrice.effectiveTo).toISOString().split('T')[0] : "",
+    effectiveFrom: existingPrice?.effectiveFrom
+      ? new Date(existingPrice.effectiveFrom).toISOString().split("T")[0]
+      : new Date().toISOString().split("T")[0],
+    effectiveTo: existingPrice?.effectiveTo
+      ? new Date(existingPrice.effectiveTo).toISOString().split("T")[0]
+      : "",
     isActive: existingPrice?.isActive !== undefined ? String(existingPrice.isActive) : "true",
   });
 
@@ -47,8 +64,12 @@ export function OwnerPricingFormScreen(): React.ReactElement {
         unit: existingPrice.unit || "PER_KG_PER_DAY",
         price: existingPrice.price || "",
         minimumQuantityKg: existingPrice.minimumQuantityKg || "",
-        effectiveFrom: existingPrice.effectiveFrom ? new Date(existingPrice.effectiveFrom).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-        effectiveTo: existingPrice.effectiveTo ? new Date(existingPrice.effectiveTo).toISOString().split('T')[0] : "",
+        effectiveFrom: existingPrice.effectiveFrom
+          ? new Date(existingPrice.effectiveFrom).toISOString().split("T")[0]
+          : new Date().toISOString().split("T")[0],
+        effectiveTo: existingPrice.effectiveTo
+          ? new Date(existingPrice.effectiveTo).toISOString().split("T")[0]
+          : "",
         isActive: String(existingPrice.isActive !== undefined ? existingPrice.isActive : true),
       });
     }
@@ -56,7 +77,7 @@ export function OwnerPricingFormScreen(): React.ReactElement {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.price || parseFloat(formData.price) <= 0) {
       newErrors.price = "Valid price is required";
     }
@@ -76,7 +97,9 @@ export function OwnerPricingFormScreen(): React.ReactElement {
         name: formData.name || undefined,
         unit: formData.unit as CreateStoragePriceRequest["unit"],
         price: parseFloat(formData.price),
-        minimumQuantityKg: formData.minimumQuantityKg ? parseFloat(formData.minimumQuantityKg) : undefined,
+        minimumQuantityKg: formData.minimumQuantityKg
+          ? parseFloat(formData.minimumQuantityKg)
+          : undefined,
         effectiveFrom: new Date(formData.effectiveFrom || new Date().toISOString()),
         effectiveTo: formData.effectiveTo ? new Date(formData.effectiveTo) : undefined,
         isActive: formData.isActive === "true",
@@ -184,7 +207,9 @@ export function OwnerPricingFormScreen(): React.ReactElement {
           {isSubmitting ? (
             <ActivityIndicator color="#ffffff" />
           ) : (
-            <Text style={styles.submitButtonText}>{isEdit ? "Update Pricing" : "Create Pricing"}</Text>
+            <Text style={styles.submitButtonText}>
+              {isEdit ? "Update Pricing" : "Create Pricing"}
+            </Text>
           )}
         </TouchableOpacity>
       </View>

@@ -426,9 +426,9 @@ describe("FACILITY AND CHAMBER CAPACITY", () => {
   });
 
   it("counts chamber reservations against facility-wide unassigned booking capacity", async () => {
-    jest.mocked(bookingRepository.findFacilityById).mockResolvedValue(
-      makeFacility({ totalCapacityKg: new Prisma.Decimal(100) }),
-    );
+    jest
+      .mocked(bookingRepository.findFacilityById)
+      .mockResolvedValue(makeFacility({ totalCapacityKg: new Prisma.Decimal(100) }));
     jest.mocked(bookingRepository.findOverlappingBookings).mockResolvedValue([
       makeBooking({
         chamberId: CHAMBER_A,
@@ -451,12 +451,12 @@ describe("FACILITY AND CHAMBER CAPACITY", () => {
   });
 
   it("counts unassigned facility reservations against chamber booking capacity", async () => {
-    jest.mocked(bookingRepository.findFacilityById).mockResolvedValue(
-      makeFacility({ totalCapacityKg: new Prisma.Decimal(100) }),
-    );
-    jest.mocked(bookingRepository.findChamberById).mockResolvedValue(
-      makeChamber({ capacityKg: new Prisma.Decimal(60) }),
-    );
+    jest
+      .mocked(bookingRepository.findFacilityById)
+      .mockResolvedValue(makeFacility({ totalCapacityKg: new Prisma.Decimal(100) }));
+    jest
+      .mocked(bookingRepository.findChamberById)
+      .mockResolvedValue(makeChamber({ capacityKg: new Prisma.Decimal(60) }));
     jest.mocked(bookingRepository.findOverlappingBookings).mockResolvedValue([
       makeBooking({
         chamberId: null,
@@ -480,12 +480,12 @@ describe("FACILITY AND CHAMBER CAPACITY", () => {
   });
 
   it("enforces chamber limits and all-chamber facility-wide limits together", async () => {
-    jest.mocked(bookingRepository.findFacilityById).mockResolvedValue(
-      makeFacility({ totalCapacityKg: new Prisma.Decimal(100) }),
-    );
-    jest.mocked(bookingRepository.findChamberById).mockResolvedValue(
-      makeChamber({ capacityKg: new Prisma.Decimal(60) }),
-    );
+    jest
+      .mocked(bookingRepository.findFacilityById)
+      .mockResolvedValue(makeFacility({ totalCapacityKg: new Prisma.Decimal(100) }));
+    jest
+      .mocked(bookingRepository.findChamberById)
+      .mockResolvedValue(makeChamber({ capacityKg: new Prisma.Decimal(60) }));
     jest.mocked(bookingRepository.findOverlappingBookings).mockResolvedValue([
       makeBooking({
         chamberId: CHAMBER_B,

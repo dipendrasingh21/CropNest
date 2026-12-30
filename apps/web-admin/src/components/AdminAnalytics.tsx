@@ -89,12 +89,24 @@ export function AdminDonutChart({
             isAnimationActive={false}
           />
           {centerValue !== undefined && (
-            <text x="50%" y="48%" className="admin-donut-center-value" textAnchor="middle" dominantBaseline="middle">
+            <text
+              x="50%"
+              y="48%"
+              className="admin-donut-center-value"
+              textAnchor="middle"
+              dominantBaseline="middle"
+            >
               {centerValue}
             </text>
           )}
           {centerLabel && (
-            <text x="50%" y="59%" className="admin-donut-center-label" textAnchor="middle" dominantBaseline="middle">
+            <text
+              x="50%"
+              y="59%"
+              className="admin-donut-center-label"
+              textAnchor="middle"
+              dominantBaseline="middle"
+            >
               {centerLabel}
             </text>
           )}
@@ -125,7 +137,10 @@ function AdminChartTooltip({
   return (
     <div className="admin-chart-tooltip">
       {heading && <strong>{heading}</strong>}
-      <span>{formattedValue}{percent === undefined ? "" : ` · ${percent.toFixed(1)}%`}</span>
+      <span>
+        {formattedValue}
+        {percent === undefined ? "" : ` · ${percent.toFixed(1)}%`}
+      </span>
     </div>
   );
 }
@@ -138,7 +153,10 @@ export function AdminChartLegend({ data }: { data: ChartSlice[] }) {
       {data.map((slice) => {
         const percent = total > 0 ? (slice.value / total) * 100 : 0;
         return (
-          <li key={slice.name} title={`${slice.name}: ${slice.value.toLocaleString()} (${percent.toFixed(1)}%)`}>
+          <li
+            key={slice.name}
+            title={`${slice.name}: ${slice.value.toLocaleString()} (${percent.toFixed(1)}%)`}
+          >
             <i style={{ backgroundColor: slice.color }} aria-hidden="true" />
             <span>{slice.name}</span>
             <strong>{slice.value.toLocaleString()}</strong>

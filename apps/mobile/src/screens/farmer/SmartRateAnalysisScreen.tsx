@@ -32,9 +32,10 @@ export function SmartRateAnalysisScreen({ route }: Props): React.ReactElement {
   const [manualTransportCost, setManualTransportCost] = useState("");
   const lots = lotsQuery.data?.items ?? [];
   const selectedLot = lots.find((lot) => lot.id === selectedLotId);
-  const facilities = facilitiesQuery.data?.items.filter(
-    (facility) => facility.status === "ACTIVE" && facility.verificationStatus === "VERIFIED",
-  ) ?? [];
+  const facilities =
+    facilitiesQuery.data?.items.filter(
+      (facility) => facility.status === "ACTIVE" && facility.verificationStatus === "VERIFIED",
+    ) ?? [];
 
   useEffect(() => {
     if (route.params?.lotId) setSelectedLotId(route.params.lotId);
@@ -58,10 +59,20 @@ export function SmartRateAnalysisScreen({ route }: Props): React.ReactElement {
   }
 
   if (lotsQuery.isLoading) {
-    return <FarmerScreen><FarmerLoading /><Text style={styles.loadingText}>Loading your produce lots...</Text></FarmerScreen>;
+    return (
+      <FarmerScreen>
+        <FarmerLoading />
+        <Text style={styles.loadingText}>Loading your produce lots...</Text>
+      </FarmerScreen>
+    );
   }
   if (lotsQuery.isError) {
-    return <FarmerScreen><FarmerError message={farmerErrorMessage(lotsQuery.error)} /><FarmerButton label="Retry" onPress={() => void lotsQuery.refetch()} /></FarmerScreen>;
+    return (
+      <FarmerScreen>
+        <FarmerError message={farmerErrorMessage(lotsQuery.error)} />
+        <FarmerButton label="Retry" onPress={() => void lotsQuery.refetch()} />
+      </FarmerScreen>
+    );
   }
 
   if (lots.length === 0) {
@@ -85,7 +96,7 @@ export function SmartRateAnalysisScreen({ route }: Props): React.ReactElement {
         ? "Unable to connect. Check your connection and try again."
         : apiErrorStatus === 400 || apiErrorStatus === 422
           ? "The server could not validate this analysis. Check the selected lot and duration."
-      : "Something went wrong. Please try again."
+          : "Something went wrong. Please try again."
     : undefined;
 
   return (
@@ -117,12 +128,16 @@ export function SmartRateAnalysisScreen({ route }: Props): React.ReactElement {
         onSubmit={submit}
         isSubmitting={analysis.isPending}
       />
-      {facilitiesQuery.isLoading ? <Text style={styles.loadingText}>Loading storage options...</Text> : null}
+      {facilitiesQuery.isLoading ? (
+        <Text style={styles.loadingText}>Loading storage options...</Text>
+      ) : null}
       {facilitiesError ? <Text style={styles.warning}>{facilitiesError}</Text> : null}
       {analysis.isPending ? (
         <>
           <FarmerLoading />
-          <Text accessibilityRole="progressbar" style={styles.loadingText}>Calculating using market, storage and transport data...</Text>
+          <Text accessibilityRole="progressbar" style={styles.loadingText}>
+            Calculating using market, storage and transport data...
+          </Text>
         </>
       ) : null}
       {analysisError ? (
@@ -137,13 +152,13 @@ export function SmartRateAnalysisScreen({ route }: Props): React.ReactElement {
             <FarmerError message="Not enough market/history data or complete costs for a reliable comparison. Try again after more market prices are recorded or select a verified storage facility." />
           ) : null}
           <SmartRateResultCard result={analysis.data} />
-          <StorageOptionList
-            result={analysis.data.storeOption}
-          />
+          <StorageOptionList result={analysis.data.storeOption} />
           <DecisionExplanation result={analysis.data} />
         </>
       ) : selectedLotId ? (
-        <Text style={styles.emptyPrompt}>Choose a duration, then compare the current and estimated options.</Text>
+        <Text style={styles.emptyPrompt}>
+          Choose a duration, then compare the current and estimated options.
+        </Text>
       ) : (
         <FarmerEmpty message="Select a produce lot to analyze." />
       )}
@@ -152,7 +167,21 @@ export function SmartRateAnalysisScreen({ route }: Props): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
-  loadingText: { color: authColors.muted, fontSize: 14, marginBottom: 14, marginTop: 10, textAlign: "center" },
-  warning: { backgroundColor: "#FFF5DC", borderRadius: 8, color: "#795600", fontSize: 13, lineHeight: 19, marginBottom: 14, padding: 12 },
+  loadingText: {
+    color: authColors.muted,
+    fontSize: 14,
+    marginBottom: 14,
+    marginTop: 10,
+    textAlign: "center",
+  },
+  warning: {
+    backgroundColor: "#FFF5DC",
+    borderRadius: 8,
+    color: "#795600",
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 14,
+    padding: 12,
+  },
   emptyPrompt: { color: authColors.muted, fontSize: 14, lineHeight: 21, marginTop: 14 },
 });

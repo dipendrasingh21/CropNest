@@ -14,8 +14,8 @@ export function TransporterHomeScreen({ navigation }: Props): React.ReactElement
   const query = useTransporterTransportsQuery();
 
   const transports = query.data ?? [];
-  const activeTransports = transports.filter((t) => 
-    ["ASSIGNED", "ACCEPTED", "PICKUP_STARTED", "PICKED_UP", "IN_TRANSIT"].includes(t.status)
+  const activeTransports = transports.filter((t) =>
+    ["ASSIGNED", "ACCEPTED", "PICKUP_STARTED", "PICKED_UP", "IN_TRANSIT"].includes(t.status),
   ).length;
   const completedTransports = transports.filter((t) => t.status === "DELIVERED").length;
   const pendingTransports = transports.filter((t) => t.status === "ASSIGNED").length;
@@ -44,9 +44,7 @@ export function TransporterHomeScreen({ navigation }: Props): React.ReactElement
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Your transports</Text>
-        <Text style={styles.cardCopy}>
-          View and manage your assigned transport jobs.
-        </Text>
+        <Text style={styles.cardCopy}>View and manage your assigned transport jobs.</Text>
         <FarmerButton
           label="View my transports"
           onPress={() => navigation.navigate("TransporterTransports")}

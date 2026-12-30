@@ -9,7 +9,11 @@ function userId(request: Request): string {
   return request.user.userId;
 }
 
-export async function listOrganizationsController(_request: Request, response: Response, next: NextFunction) {
+export async function listOrganizationsController(
+  _request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
     sendSuccess(response, await fpoService.listOrganizations());
   } catch (error) {
@@ -17,15 +21,28 @@ export async function listOrganizationsController(_request: Request, response: R
   }
 }
 
-export async function requestMembershipController(request: Request, response: Response, next: NextFunction) {
+export async function requestMembershipController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.requestMembership(userId(request), request.body.fpoId), "Membership request submitted", 201);
+    sendSuccess(
+      response,
+      await fpoService.requestMembership(userId(request), request.body.fpoId),
+      "Membership request submitted",
+      201,
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function listMembersController(request: Request, response: Response, next: NextFunction) {
+export async function listMembersController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
     sendSuccess(response, await fpoService.listMembers(userId(request)));
   } catch (error) {
@@ -33,15 +50,30 @@ export async function listMembersController(request: Request, response: Response
   }
 }
 
-export async function reviewMembershipController(request: Request, response: Response, next: NextFunction) {
+export async function reviewMembershipController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.reviewMembership(userId(request), request.params.membershipId!, request.body.status));
+    sendSuccess(
+      response,
+      await fpoService.reviewMembership(
+        userId(request),
+        request.params.membershipId!,
+        request.body.status,
+      ),
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function listPayoutsController(request: Request, response: Response, next: NextFunction) {
+export async function listPayoutsController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
     sendSuccess(response, await fpoService.listPayouts(userId(request)));
   } catch (error) {
@@ -49,23 +81,43 @@ export async function listPayoutsController(request: Request, response: Response
   }
 }
 
-export async function requestPayoutController(request: Request, response: Response, next: NextFunction) {
+export async function requestPayoutController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.requestPayout(userId(request), request.body), "Payout submitted for review", 201);
+    sendSuccess(
+      response,
+      await fpoService.requestPayout(userId(request), request.body),
+      "Payout submitted for review",
+      201,
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function listAdminPayoutsController(request: Request, response: Response, next: NextFunction) {
+export async function listAdminPayoutsController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.listAdminPayouts(request.query.status as FPOPayoutStatus | undefined));
+    sendSuccess(
+      response,
+      await fpoService.listAdminPayouts(request.query.status as FPOPayoutStatus | undefined),
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function listAdminOrganizationsController(_request: Request, response: Response, next: NextFunction) {
+export async function listAdminOrganizationsController(
+  _request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
     sendSuccess(response, await fpoService.listAdminOrganizations());
   } catch (error) {
@@ -73,33 +125,75 @@ export async function listAdminOrganizationsController(_request: Request, respon
   }
 }
 
-export async function createAdminOrganizationController(request: Request, response: Response, next: NextFunction) {
+export async function createAdminOrganizationController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.createOrganization(userId(request), request.body), "FPO organization created and queued for verification", 201);
+    sendSuccess(
+      response,
+      await fpoService.createOrganization(userId(request), request.body),
+      "FPO organization created and queued for verification",
+      201,
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function updateAdminOrganizationVerificationController(request: Request, response: Response, next: NextFunction) {
+export async function updateAdminOrganizationVerificationController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.updateOrganizationVerification(request.params.fpoId!, request.body.verificationStatus));
+    sendSuccess(
+      response,
+      await fpoService.updateOrganizationVerification(
+        request.params.fpoId!,
+        request.body.verificationStatus,
+      ),
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function reviewPayoutController(request: Request, response: Response, next: NextFunction) {
+export async function reviewPayoutController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.reviewPayout(userId(request), request.params.payoutId!, request.body.status, request.body.reviewNote));
+    sendSuccess(
+      response,
+      await fpoService.reviewPayout(
+        userId(request),
+        request.params.payoutId!,
+        request.body.status,
+        request.body.reviewNote,
+      ),
+    );
   } catch (error) {
     next(error);
   }
 }
 
-export async function recordManualPayoutController(request: Request, response: Response, next: NextFunction) {
+export async function recordManualPayoutController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
   try {
-    sendSuccess(response, await fpoService.recordManualPayout(userId(request), request.params.payoutId!, request.body.paymentReference));
+    sendSuccess(
+      response,
+      await fpoService.recordManualPayout(
+        userId(request),
+        request.params.payoutId!,
+        request.body.paymentReference,
+      ),
+    );
   } catch (error) {
     next(error);
   }

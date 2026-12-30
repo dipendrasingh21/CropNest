@@ -21,9 +21,9 @@ import { transportEstimationService } from "../src/modules/transport/transport-e
 describe("Transport Estimation Service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(geoapifyService.getCoordinates).mockRejectedValue(
-      new Error("Geoapify API key is not configured"),
-    );
+    jest
+      .mocked(geoapifyService.getCoordinates)
+      .mockRejectedValue(new Error("Geoapify API key is not configured"));
     jest.mocked(geoapifyService.getDistance).mockResolvedValue(0);
     jest.mocked(rateCardService.findBestRate).mockResolvedValue(null);
   });

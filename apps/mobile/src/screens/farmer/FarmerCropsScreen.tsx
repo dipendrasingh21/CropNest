@@ -41,10 +41,7 @@ export function FarmerCropsScreen(): React.ReactElement {
 
   return (
     <ScreenContainer>
-      <SectionHeader
-        title="Crop Catalog"
-        subtitle="Available crops for your produce lots"
-      />
+      <SectionHeader title="Crop Catalog" subtitle="Available crops for your produce lots" />
 
       {crops.length === 0 ? (
         <EmptyState
@@ -76,9 +73,7 @@ function CropCard({ crop }: CropCardProps): React.ReactElement {
             <Text style={styles.cropIcon}>🌾</Text>
           </View>
           <View style={styles.cropInfo}>
-            <Text style={[typography.heading4, { color: colors.textPrimary }]}>
-              {crop.name}
-            </Text>
+            <Text style={[typography.heading4, { color: colors.textPrimary }]}>{crop.name}</Text>
             {crop.nameHindi && (
               <Text style={[typography.bodySmall, { color: colors.textSecondary, marginTop: 4 }]}>
                 {crop.nameHindi}

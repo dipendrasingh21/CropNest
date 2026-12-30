@@ -94,7 +94,12 @@ export const verificationService = {
   async manualOverride(
     actor: { userId: string; role: UserRole },
     userId: string,
-    input: { documentType: string; overrideDays: number; overrideReason: string; auditReason: string },
+    input: {
+      documentType: string;
+      overrideDays: number;
+      overrideReason: string;
+      auditReason: string;
+    },
     metadata: { ipAddress?: string; userAgent?: string },
   ) {
     if (actor.role !== "SUPER_ADMIN") {

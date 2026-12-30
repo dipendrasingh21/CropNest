@@ -29,29 +29,29 @@ function formatDate(value?: string | Date | null): string {
     day: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
 function formatAmount(amount: string): string {
   const num = Number(amount);
   if (Number.isNaN(num)) return amount;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
   }).format(num);
 }
 
 function getOrderStatusClass(status: string): string {
   const statusColors: Record<string, string> = {
-    PENDING: 'status-badge--warning',
-    CONFIRMED: 'status-badge--info',
-    PROCESSING: 'status-badge--warning',
-    COMPLETED: 'status-badge--success',
-    CANCELLED: 'status-badge--danger',
+    PENDING: "status-badge--warning",
+    CONFIRMED: "status-badge--info",
+    PROCESSING: "status-badge--warning",
+    COMPLETED: "status-badge--success",
+    CANCELLED: "status-badge--danger",
   };
-  return statusColors[status] || 'status-badge--muted';
+  return statusColors[status] || "status-badge--muted";
 }
 
 interface AdminOrderItem {
@@ -61,7 +61,13 @@ interface AdminOrderItem {
   totalAmount: string;
   buyer?: { id: string; name: string; email: string } | null;
   farmer?: { id: string; name: string; email: string } | null;
-  items?: { id: string; lotNumber: string; quantityKg: string; pricePerKg: string; totalAmount: string }[];
+  items?: {
+    id: string;
+    lotNumber: string;
+    quantityKg: string;
+    pricePerKg: string;
+    totalAmount: string;
+  }[];
   payments?: { id: string; paymentNumber: string; amount: string; status: string; type: string }[];
   transports?: { id: string; status: string; quantityKg: string; price: string }[];
   disputes?: {
@@ -153,7 +159,9 @@ export function OrderManagementPage() {
     setMutationLoading(true);
     setMutationNotice(null);
     try {
-      const updated = await updateAdminOrderStatus<AdminOrderItem>(selectedOrder.id, { status: mutationStatus });
+      const updated = await updateAdminOrderStatus<AdminOrderItem>(selectedOrder.id, {
+        status: mutationStatus,
+      });
       setSelectedOrder(updated);
       setMutationNotice("Order status updated successfully.");
       void loadOrders(page);
@@ -193,26 +201,66 @@ export function OrderManagementPage() {
   );
 
   // Calculate KPIs
-  const cancelledOrders = orders.filter(o => o.status === 'CANCELLED').length;
+  const cancelledOrders = orders.filter((o) => o.status === "CANCELLED").length;
   const totalValue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
   const orderStatusData: ChartSlice[] = [
-    { name: "Completed", value: orders.filter((order) => order.status === "COMPLETED").length, color: "#16A34A" },
+    {
+      name: "Completed",
+      value: orders.filter((order) => order.status === "COMPLETED").length,
+      color: "#16A34A",
+    },
     { name: "Cancelled", value: cancelledOrders, color: "#DC2626" },
-    { name: "Pending", value: orders.filter((order) => ["PENDING", "PAYMENT_PENDING"].includes(order.status)).length, color: "#D97706" },
-    { name: "Confirmed", value: orders.filter((order) => order.status === "CONFIRMED").length, color: "#2563EB" },
-    { name: "Processing", value: orders.filter((order) => ["PROCESSING", "PAID", "READY_FOR_DISPATCH", "DISPATCHED", "IN_TRANSIT", "DELIVERED"].includes(order.status)).length, color: "#7C3AED" },
+    {
+      name: "Pending",
+      value: orders.filter((order) => ["PENDING", "PAYMENT_PENDING"].includes(order.status)).length,
+      color: "#D97706",
+    },
+    {
+      name: "Confirmed",
+      value: orders.filter((order) => order.status === "CONFIRMED").length,
+      color: "#2563EB",
+    },
+    {
+      name: "Processing",
+      value: orders.filter((order) =>
+        [
+          "PROCESSING",
+          "PAID",
+          "READY_FOR_DISPATCH",
+          "DISPATCHED",
+          "IN_TRANSIT",
+          "DELIVERED",
+        ].includes(order.status),
+      ).length,
+      color: "#7C3AED",
+    },
   ];
   const categorizedOrders = orderStatusData.reduce((sum, slice) => sum + slice.value, 0);
   if (orders.length > categorizedOrders) {
-    orderStatusData.push({ name: "Other", value: orders.length - categorizedOrders, color: "#6B7280" });
+    orderStatusData.push({
+      name: "Other",
+      value: orders.length - categorizedOrders,
+      color: "#6B7280",
+    });
   }
 
   if (isLoading) {
-    return <LoadingState title="Loading Order Management" message="Fetching orders from the admin API…" />;
+    return (
+      <LoadingState
+        title="Loading Order Management"
+        message="Fetching orders from the admin API…"
+      />
+    );
   }
 
   if (error) {
-    return <ErrorState title="Orders could not be loaded" message={error} onRetry={() => void loadOrders()} />;
+    return (
+      <ErrorState
+        title="Orders could not be loaded"
+        message={error}
+        onRetry={() => void loadOrders()}
+      />
+    );
   }
 
   return (
@@ -231,7 +279,11 @@ export function OrderManagementPage() {
       <div className="admin-kpi-chart-layout">
         <div className="admin-kpi-column">
           <AdminMetricCard label="Total Orders" value={total} detail="Matching current filter" />
-          <AdminMetricCard label="Total Order Value" value={formatAmount(totalValue.toString())} detail="Current page value" />
+          <AdminMetricCard
+            label="Total Order Value"
+            value={formatAmount(totalValue.toString())}
+            detail="Current page value"
+          />
         </div>
         <section className="admin-chart-panel" aria-label="Order status breakdown">
           <header className="admin-chart-panel-header">
@@ -241,7 +293,12 @@ export function OrderManagementPage() {
             </div>
           </header>
           <div className="admin-status-chart-body">
-            <AdminDonutChart data={orderStatusData} centerValue={orders.length} centerLabel="Orders" chartLabel="Order status breakdown" />
+            <AdminDonutChart
+              data={orderStatusData}
+              centerValue={orders.length}
+              centerLabel="Orders"
+              chartLabel="Order status breakdown"
+            />
             <AdminChartLegend data={orderStatusData} />
           </div>
         </section>
@@ -253,11 +310,13 @@ export function OrderManagementPage() {
           aria-label="Order status filter"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as OrderStatus | "ALL")}
-          style={{ minWidth: '160px' }}
+          style={{ minWidth: "160px" }}
         >
           <option value="ALL">All statuses</option>
           {ORDER_STATUSES.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
         </select>
       </div>
@@ -270,40 +329,71 @@ export function OrderManagementPage() {
             <table>
               <thead>
                 <tr>
-                  <th style={{ width: '15%' }}>Order #</th>
-                  <th style={{ width: '18%' }}>Buyer Name</th>
-                  <th style={{ width: '18%' }}>Farmer Name</th>
-                  <th style={{ width: '14%' }}>Total Amount</th>
-                  <th style={{ width: '13%' }}>Status</th>
-                  <th style={{ width: '14%' }}>Created</th>
-                  <th style={{ width: '8%' }}>Action</th>
+                  <th style={{ width: "15%" }}>Order #</th>
+                  <th style={{ width: "18%" }}>Buyer Name</th>
+                  <th style={{ width: "18%" }}>Farmer Name</th>
+                  <th style={{ width: "14%" }}>Total Amount</th>
+                  <th style={{ width: "13%" }}>Status</th>
+                  <th style={{ width: "14%" }}>Created</th>
+                  <th style={{ width: "8%" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--primary)', fontFamily: 'monospace' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                          color: "var(--primary)",
+                          fontFamily: "monospace",
+                        }}
+                      >
                         {order.orderNumber}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         {order.buyer?.name ?? "—"}
                       </div>
                       {order.buyer?.email && (
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                        <div
+                          style={{
+                            fontSize: "0.75rem",
+                            color: "var(--text-secondary)",
+                            marginTop: "2px",
+                          }}
+                        >
                           {order.buyer.email}
                         </div>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         {order.farmer?.name ?? "—"}
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: "0.95rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
                         {formatAmount(order.totalAmount)}
                       </div>
                     </td>
@@ -313,14 +403,14 @@ export function OrderManagementPage() {
                         {order.status}
                       </span>
                     </td>
-                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <td style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                       {formatDate(order.createdAt)}
                     </td>
                     <td>
                       <button
                         onClick={() => void openDetail(order.id)}
                         className="ghost-button"
-                        style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                        style={{ padding: "6px 12px", fontSize: "0.85rem" }}
                       >
                         View Details
                       </button>
@@ -340,7 +430,11 @@ export function OrderManagementPage() {
                 <button
                   className="page-btn"
                   disabled={page <= 1}
-                  onClick={() => { const next = page - 1; setPage(next); void loadOrders(next); }}
+                  onClick={() => {
+                    const next = page - 1;
+                    setPage(next);
+                    void loadOrders(next);
+                  }}
                 >
                   Previous
                 </button>
@@ -348,7 +442,11 @@ export function OrderManagementPage() {
                 <button
                   className="page-btn"
                   disabled={page >= totalPages}
-                  onClick={() => { const next = page + 1; setPage(next); void loadOrders(next); }}
+                  onClick={() => {
+                    const next = page + 1;
+                    setPage(next);
+                    void loadOrders(next);
+                  }}
                 >
                   Next
                 </button>
@@ -363,71 +461,222 @@ export function OrderManagementPage() {
           <div className="drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-header">
               <h3 className="drawer-title">Order Details — {selectedOrder.orderNumber}</h3>
-              <button onClick={() => setSelectedOrder(null)} className="drawer-close-btn" aria-label="Close">
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="drawer-close-btn"
+                aria-label="Close"
+              >
                 ✕
               </button>
             </div>
             <div className="drawer-body">
               {detailLoading ? (
-                <p style={{ color: 'var(--text-secondary)' }}>Loading order details…</p>
+                <p style={{ color: "var(--text-secondary)" }}>Loading order details…</p>
               ) : detailError ? (
-                <p style={{ color: 'var(--danger)' }}>{detailError}</p>
+                <p style={{ color: "var(--danger)" }}>{detailError}</p>
               ) : (
                 <>
-                  <div style={{ display: 'grid', gap: '16px', marginBottom: '24px' }}>
+                  <div style={{ display: "grid", gap: "16px", marginBottom: "24px" }}>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Order ID</strong>
-                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.85rem' }}>{selectedOrder.id}</p>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Order ID
+                      </strong>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: "var(--text-secondary)",
+                          fontFamily: "monospace",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        {selectedOrder.id}
+                      </p>
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Status</strong>
+                      <strong
+                        style={{
+                          color: "var(--text-primary)",
+                          display: "block",
+                          marginBottom: "4px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Status
+                      </strong>
                       <span className={`status-badge ${getOrderStatusClass(selectedOrder.status)}`}>
                         <span className="status-badge-dot"></span>
                         {selectedOrder.status}
                       </span>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Buyer</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Buyer
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}
+                        >
                           {selectedOrder.buyer ? `${selectedOrder.buyer.name}` : "—"}
                         </p>
                         {selectedOrder.buyer?.email && (
-                          <p style={{ margin: '2px 0 0', color: 'var(--muted)', fontSize: '0.75rem' }}>{selectedOrder.buyer.email}</p>
+                          <p
+                            style={{
+                              margin: "2px 0 0",
+                              color: "var(--muted)",
+                              fontSize: "0.75rem",
+                            }}
+                          >
+                            {selectedOrder.buyer.email}
+                          </p>
                         )}
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Farmer</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Farmer
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}
+                        >
                           {selectedOrder.farmer ? `${selectedOrder.farmer.name}` : "—"}
                         </p>
                         {selectedOrder.farmer?.email && (
-                          <p style={{ margin: '2px 0 0', color: 'var(--muted)', fontSize: '0.75rem' }}>{selectedOrder.farmer.email}</p>
+                          <p
+                            style={{
+                              margin: "2px 0 0",
+                              color: "var(--muted)",
+                              fontSize: "0.75rem",
+                            }}
+                          >
+                            {selectedOrder.farmer.email}
+                          </p>
                         )}
                       </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
+                    <div
+                      style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}
+                    >
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Total Amount</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>{formatAmount(selectedOrder.totalAmount)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Total Amount
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "1.1rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {formatAmount(selectedOrder.totalAmount)}
+                        </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Items</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>{(selectedOrder.items ?? []).length}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Items
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "1.1rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {(selectedOrder.items ?? []).length}
+                        </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Payments</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '1.1rem', fontWeight: 600 }}>{(selectedOrder.payments ?? []).length}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Payments
+                        </strong>
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "var(--text-secondary)",
+                            fontSize: "1.1rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {(selectedOrder.payments ?? []).length}
+                        </p>
                       </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Created</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatDate(selectedOrder.createdAt)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Created
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
+                          {formatDate(selectedOrder.createdAt)}
+                        </p>
                       </div>
                       <div>
-                        <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px', fontSize: '0.85rem' }}>Updated</strong>
-                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatDate(selectedOrder.updatedAt)}</p>
+                        <strong
+                          style={{
+                            color: "var(--text-primary)",
+                            display: "block",
+                            marginBottom: "4px",
+                            fontSize: "0.85rem",
+                          }}
+                        >
+                          Updated
+                        </strong>
+                        <p
+                          style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.85rem" }}
+                        >
+                          {formatDate(selectedOrder.updatedAt)}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -435,9 +684,20 @@ export function OrderManagementPage() {
                   {allowedTransitions.length > 0 && (
                     <form onSubmit={(e) => void handleStatusUpdate(e)} style={{ marginTop: 24 }}>
                       <div className="section-divider" />
-                      <h4 style={{ margin: '16px 0 12px', fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>Update Status</h4>
+                      <h4
+                        style={{
+                          margin: "16px 0 12px",
+                          fontSize: "1rem",
+                          fontWeight: 600,
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Update Status
+                      </h4>
                       <div className="form-field-2x">
-                        <label className="form-label" htmlFor="order-status-select">Update Status</label>
+                        <label className="form-label" htmlFor="order-status-select">
+                          Update Status
+                        </label>
                         <select
                           id="order-status-select"
                           className="form-select"
@@ -446,19 +706,27 @@ export function OrderManagementPage() {
                         >
                           <option value="">— Select transition —</option>
                           {allowedTransitions.map((s) => (
-                            <option key={s} value={s}>{s}</option>
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
                           ))}
                         </select>
                       </div>
                       {mutationNotice && (
-                        <p style={{ 
-                          margin: '12px 0 0', 
-                          padding: '8px 12px', 
-                          borderRadius: '8px',
-                          background: mutationNotice.includes("successfully") ? 'var(--success-soft)' : 'var(--danger-soft)',
-                          color: mutationNotice.includes("successfully") ? '#047857' : 'var(--danger)',
-                          fontSize: '0.9rem'
-                        }}>
+                        <p
+                          style={{
+                            margin: "12px 0 0",
+                            padding: "8px 12px",
+                            borderRadius: "8px",
+                            background: mutationNotice.includes("successfully")
+                              ? "var(--success-soft)"
+                              : "var(--danger-soft)",
+                            color: mutationNotice.includes("successfully")
+                              ? "#047857"
+                              : "var(--danger)",
+                            fontSize: "0.9rem",
+                          }}
+                        >
                           {mutationNotice}
                         </p>
                       )}
@@ -466,7 +734,7 @@ export function OrderManagementPage() {
                         type="submit"
                         className="primary-button"
                         disabled={mutationLoading || !mutationStatus}
-                        style={{ marginTop: 12, width: '100%' }}
+                        style={{ marginTop: 12, width: "100%" }}
                       >
                         {mutationLoading ? "Updating…" : "Update Status"}
                       </button>
@@ -482,17 +750,33 @@ export function OrderManagementPage() {
                   {pendingReport && (
                     <div style={{ marginTop: 24 }}>
                       <div className="section-divider" />
-                      <h4 style={{ margin: '16px 0 8px', fontSize: '1rem', fontWeight: 600, color: 'var(--danger)' }}>
+                      <h4
+                        style={{
+                          margin: "16px 0 8px",
+                          fontSize: "1rem",
+                          fontWeight: 600,
+                          color: "var(--danger)",
+                        }}
+                      >
                         ⚠️ Pending Report — {pendingReport.status}
                       </h4>
-                      <div className="alert-banner alert-banner--warning" style={{ marginBottom: 16 }}>
+                      <div
+                        className="alert-banner alert-banner--warning"
+                        style={{ marginBottom: 16 }}
+                      >
                         <div className="alert-banner-content">
                           <p style={{ margin: 0, fontWeight: 600 }}>{pendingReport.reason}</p>
-                          {pendingReport.description && <p style={{ margin: '4px 0 0', fontSize: '0.9rem' }}>{pendingReport.description}</p>}
+                          {pendingReport.description && (
+                            <p style={{ margin: "4px 0 0", fontSize: "0.9rem" }}>
+                              {pendingReport.description}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="form-field-2x">
-                        <label className="form-label" htmlFor="report-resolution-notes">Resolution Notes <span style={{ color: 'var(--danger)' }}>*</span></label>
+                        <label className="form-label" htmlFor="report-resolution-notes">
+                          Resolution Notes <span style={{ color: "var(--danger)" }}>*</span>
+                        </label>
                         <p className="form-hint">Minimum 5 characters required</p>
                         <textarea
                           id="report-resolution-notes"
@@ -505,7 +789,14 @@ export function OrderManagementPage() {
                           placeholder="Explain the resolution decision..."
                         />
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: 12 }}>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: "12px",
+                          marginTop: 12,
+                        }}
+                      >
                         <button
                           type="button"
                           className="danger-button"

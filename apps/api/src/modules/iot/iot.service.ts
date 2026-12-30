@@ -130,9 +130,13 @@ async function resolveThresholds(
     },
     select: { crop: { select: { name: true } } },
   });
-  const commodityKeys = [...new Set(bookings
-    .map((booking) => normalizeCommodityKey(booking.crop.name))
-    .filter((key): key is string => key !== null))];
+  const commodityKeys = [
+    ...new Set(
+      bookings
+        .map((booking) => normalizeCommodityKey(booking.crop.name))
+        .filter((key): key is string => key !== null),
+    ),
+  ];
   if (commodityKeys.length === 0) return fallback;
   const bands = await prisma.commoditySafeBand.findMany({
     where: { commodityKey: { in: commodityKeys }, isActive: true },
@@ -297,7 +301,11 @@ export const iotService = {
     }
 
     // Authorization check: Facility owner or ADMIN can submit telemetry
-    if (userRole !== "ADMIN" && userRole !== "SUPER_ADMIN" && device.facility?.owner?.userId !== userId) {
+    if (
+      userRole !== "ADMIN" &&
+      userRole !== "SUPER_ADMIN" &&
+      device.facility?.owner?.userId !== userId
+    ) {
       throw new AppError("You are not authorized to submit telemetry for this device", {
         code: "FORBIDDEN",
         statusCode: 403,
@@ -589,7 +597,11 @@ export const iotService = {
     }
 
     // Authorization
-    if (userRole !== "ADMIN" && userRole !== "SUPER_ADMIN" && device.facility?.owner?.userId !== userId) {
+    if (
+      userRole !== "ADMIN" &&
+      userRole !== "SUPER_ADMIN" &&
+      device.facility?.owner?.userId !== userId
+    ) {
       if (userRole === "FARMER") {
         const hasAccess = await iotRepository.hasUserBookingAccess(
           userId,
@@ -647,7 +659,11 @@ export const iotService = {
     }
 
     // Authorization
-    if (userRole !== "ADMIN" && userRole !== "SUPER_ADMIN" && device.facility?.owner?.userId !== userId) {
+    if (
+      userRole !== "ADMIN" &&
+      userRole !== "SUPER_ADMIN" &&
+      device.facility?.owner?.userId !== userId
+    ) {
       if (userRole === "FARMER") {
         const hasAccess = await iotRepository.hasUserBookingAccess(
           userId,

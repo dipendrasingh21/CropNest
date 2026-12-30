@@ -68,3 +68,8 @@ temp/
 
 # TypeScript
 *.tsbuildinfo
+
+.test-db.env
+.test-db-info
+*.backup
+_incoming/

@@ -51,18 +51,21 @@ export function TransporterTransportsScreen({ navigation }: Props): React.ReactE
 
   return (
     <View style={styles.container}>
-      <TransporterTitle title="My Transports" subtitle="View and manage your transport assignments." />
+      <TransporterTitle
+        title="My Transports"
+        subtitle="View and manage your transport assignments."
+      />
       <TransporterButton label="Refresh" onPress={() => void query.refetch()} />
       <FlatList
         data={query.data ?? []}
         keyExtractor={(transport) => transport.id}
-        ListEmptyComponent={
-          <TransporterEmpty message="You have no transport assignments yet." />
-        }
+        ListEmptyComponent={<TransporterEmpty message="You have no transport assignments yet." />}
         renderItem={({ item }) => (
           <TransportRow
             transport={item}
-            onPress={() => navigation.navigate("TransporterTransportDetail", { transportId: item.id })}
+            onPress={() =>
+              navigation.navigate("TransporterTransportDetail", { transportId: item.id })
+            }
           />
         )}
         scrollEnabled={false}

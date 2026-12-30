@@ -1,7 +1,10 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useTransporterTransportQuery, useUpdateTransportStatusMutation } from "../../hooks/transport";
+import {
+  useTransporterTransportQuery,
+  useUpdateTransportStatusMutation,
+} from "../../hooks/transport";
 import { authColors } from "../auth/AuthLayout";
 import {
   TransporterButton,
